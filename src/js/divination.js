@@ -1479,7 +1479,8 @@
     const r = document.getElementById('div-result');
     if (!r) return;
     if (m === 'meihua' && mh) { renderMeihuaInto(r, mh, question, summary); return; }
-    const labels = labelsIn || (MODE_LABELS[m] && MODE_LABELS[m][cards.length]) || [];
+    // 2026-11-23：修 `labelsIn` 未定义——雷诺曼走 renderDrawResult 时必然 ReferenceError（塔罗有牌阵时走另一条路，才没暴露）
+    const labels = (MODE_LABELS[m] && MODE_LABELS[m][cards.length]) || [];
     let html = '<div class="div-spread">';
     cards.forEach((c, i) => {
       html += '<div class="div-mini' + (cards.length === 1 ? ' div-mini-single' : '') + '" style="animation-delay:' + (i * 120) + 'ms">' +

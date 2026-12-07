@@ -29,7 +29,7 @@
     'rn-prob': 20, 'touch-prob': 5,
     'sticker-prob': 10, 'emoji-prob': 5, 'image-prob': 5, 'voice-prob': 10,
     'kaomoji-prob': 5, 'quote-prob': 30,
-    'rc-prob': 25, 'rc-refix': 35, 'rc-en': 1, 'cf-prob': 20,
+    'rc-prob': 25, 'rc-view-prob': 40, 'rc-refix': 35, 'rc-en': 1, 'cf-prob': 20,
     'py-en': 1, 'py-prob': 50, 'py-min': 2, 'py-max': 5,
     // #650：多字卡「拼接随机标点」——py-punct-en 总开关（默认开）；六个拼接符号池开关
     //（py-punct-space 空格 / py-punct-dou ，/ py-punct-per 。/ py-punct-ex ！/ py-punct-q ？
