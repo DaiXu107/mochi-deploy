@@ -3526,6 +3526,7 @@
             <div class="gs-row"><span>引用概率</span><div class="stepper" data-k="quote-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="quote-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>撤回后补发消息</span><label class="toggle"><input type="checkbox" id="rc-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>撤回概率</span><div class="stepper" data-k="rc-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="rc-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-row"><span>查看撤回概率</span><div class="stepper" data-k="rc-view-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="rc-view-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>撤回补发概率</span><div class="stepper" data-k="rc-refix" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="rc-refix-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-sub">撤回后补发总开关（默认开）。效果举例：TA 发「今晚一起去吃火锅好不好」→ 撤回了一半 → 按「撤回补发概率」再发一条新的（如「明天去逛街吧」）。把本开关关闭＝TA 撤回后什么都不再发；开着＝TA 撤回后有「撤回补发概率」的机会补一条新消息（这条不计入「回复条数」上限）</div>
           </div>
@@ -7349,6 +7350,10 @@
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5v-6.1a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v6.1"/><path d="M3.5 17.5h17M6 17.5v2.2M18 17.5v2.2"/><path d="M7 9.4V7.1a1.1 1.1 0 0 1 1.1-1.1h3.4"/><path d="M17.3 4.1a2.6 2.6 0 1 0 2.4 4.1 3.1 3.1 0 0 1-2.4-4.1z"/></svg></span>
             <span>睡眠小屋</span>
           </button>
+          <button class="more-item" id="more-fridge" data-mcat="chat" title="冰箱（取出 / 补货，TA 会自己拿也会催你补）">
+            <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 10h12"/><path d="M9 6.5v2M9 13.5v2"/></svg></span>
+            <span>冰箱</span>
+          </button>
           <button class="more-item" id="more-ck" data-mcat="tool" title="寻踪（打开 TA 的日常）">
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M12 3a9 9 0 000 18"/></svg></span>
             <span>寻踪</span>
@@ -7929,6 +7934,18 @@
        入口见 src/js/sleeproom.js（桌面图标 / 聊天更多功能），返回由 iframe 内按钮 postMessage。 -->
   <div class="sleeproom-shell" id="sleeproom-shell" hidden>
     <iframe class="sr-frame" id="sleeproom-frame" title="睡眠小屋 3D"></iframe>
+  </div>
+  <!-- 2026-11-23：冰箱（全屏层，三维页 fridge/index.html；数据与 TA 逻辑在本页） -->
+  <div class="fridge-shell" id="fridge-shell" hidden>
+    <iframe class="fridge-frame" id="fridge-frame" title="冰箱" allow="fullscreen"></iframe>
+    <div class="fr-loading" id="fr-loading" hidden>
+      <div class="fr-loading-in">
+        <div class="fr-loading-ico">🧊</div>
+        <div class="fr-loading-bar"><i></i></div>
+        <p id="fr-loading-tx">正在开冰箱…</p>
+      </div>
+    </div>
+    <div class="fr-toast" id="fr-toast"></div>
   </div>
   </div>
 
