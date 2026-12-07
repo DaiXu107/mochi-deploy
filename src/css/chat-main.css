@@ -1971,3 +1971,22 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 .ch-id { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px; }
 .ch-id .ch-name { flex:none; font-size:16px; }
 .ch-status { font-size:10.5px; color:var(--muted,#9aa3ad); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* 裸图消息（冰箱小票）：不要气泡外框，直接一块纸 */
+.msg-bare {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+.msg-bare .msg-img.msg-img-big {
+  width: auto !important;
+  max-width: min(186px, 48vw) !important;
+  max-height: 300px !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .10) !important;
+  cursor: zoom-in !important;
+}
