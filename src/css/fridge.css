@@ -1,0 +1,46 @@
+/* ===== 冰箱（全屏 iframe；三维页自带样式） ===== */
+.fridge-shell { position: absolute; inset: 0; z-index: 1200; background: #f2f2f2; border-radius: inherit; overflow: hidden; }
+.fridge-shell[hidden] { display: none !important; }
+.fridge-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #f2f2f2; }
+
+.fr-toast {
+  position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(6px); background: rgba(17,17,17,.92); color: #fff;
+  padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none;
+  transition: .18s; z-index: 10;
+}
+.fr-toast.show { opacity: 1; transform: translateX(-50%); }
+
+/* 更多功能入口：有待补货请求时一个小红点 */
+#more-fridge { position: relative; }
+#more-fridge.has-req::after {
+  content: ''; position: absolute; top: 6px; right: 8px;
+  width: 7px; height: 7px; border-radius: 50%; background: #c2543f;
+  box-shadow: 0 0 0 2px var(--card-bg, #fff);
+}
+
+/* 进入冰箱的加载条：三维页要几秒装配模型，先给个进度，避免像卡死 */
+.fr-loading {
+  position: fixed; inset: 0; z-index: 1301; opacity: 1;
+  display: flex; align-items: center; justify-content: center;
+  background: #f2f2f2; color: #161616;
+  transition: opacity .25s ease;
+}
+.fr-loading[hidden] { display: none !important; }
+.fr-loading.is-done { opacity: 0; pointer-events: none; }
+.fridge-shell { isolation: isolate; }
+.fr-loading-in { width: min(240px, 72vw); text-align: center; }
+.fr-loading-ico { font-size: 30px; margin-bottom: 10px; }
+.fr-loading-bar { height: 6px; border-radius: 999px; background: #e3e3e3; overflow: hidden; }
+.fr-loading-bar i {
+  display: block; width: 40%; height: 100%; border-radius: inherit; background: #161616;
+  animation: fr-load 1.1s ease-in-out infinite;
+}
+@keyframes fr-load {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+.fr-loading p { margin: 10px 0 0; font-size: 12px; color: #6e6e6e; }
+
+/* 加载中先把三维页藏起来，避免半透明叠影 */
+.fridge-shell.is-loading .fridge-frame { opacity: 0; }
