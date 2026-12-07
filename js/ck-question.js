@@ -311,6 +311,14 @@ if (Date.now() - last < cool * 60000) return false;
 if (window.interactGateOk && !window.interactGateOk()) return false;
 let prob = 8;
 if (typeof c['ckq-prob'] === 'number' && c['ckq-prob'] > 0) prob = (window.dcpEff ? window.dcpEff(c['ckq-prob']) : c['ckq-prob']);
+try {
+var pp = (typeof c['ckq-photo-prob'] === 'number') ? c['ckq-photo-prob'] : 5;
+if (pp > 0 && Math.random() * 100 < pp && window.chatAddPhotoCheck) {
+window.chatAddPhotoCheck();
+try { store.set('ckq-last-at', String(Date.now())); } catch (e) {}
+return true;
+}
+} catch (e) {}
 if (Math.random() * 100 >= prob) return false;
 return pushCkQuestion(c);
 } catch (e) { return false; }
