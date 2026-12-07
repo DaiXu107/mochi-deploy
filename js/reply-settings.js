@@ -14,7 +14,7 @@ const DEFAULTS = {
 'rn-prob': 20, 'touch-prob': 5,
 'sticker-prob': 10, 'emoji-prob': 5, 'image-prob': 5, 'voice-prob': 10,
 'kaomoji-prob': 5, 'quote-prob': 30,
-'rc-prob': 25, 'rc-refix': 35, 'rc-en': 1, 'cf-prob': 20,
+'rc-prob': 25, 'rc-view-prob': 40, 'rc-refix': 35, 'rc-en': 1, 'cf-prob': 20,
 'py-en': 1, 'py-prob': 50, 'py-min': 2, 'py-max': 5,
 'py-punct-en': 1,
 'py-punct-space': 1, 'py-punct-dou': 1, 'py-punct-per': 1, 'py-punct-ex': 1, 'py-punct-q': 1, 'py-punct-el': 1,

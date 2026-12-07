@@ -3172,6 +3172,23 @@ border:1.5px solid transparent; background:var(--btn-bg,#111); color:var(--btn-i
 .ch-id { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px; }
 .ch-id .ch-name { flex:none; font-size:16px; }
 .ch-status { font-size:10.5px; color:var(--muted,#9aa3ad); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.msg-bare {
+padding: 0 !important;
+background: transparent !important;
+border: 0 !important;
+box-shadow: none !important;
+border-radius: 0 !important;
+overflow: visible !important;
+}
+.msg-bare .msg-img.msg-img-big {
+width: auto !important;
+max-width: min(186px, 48vw) !important;
+max-height: 300px !important;
+border-radius: 4px !important;
+background: transparent !important;
+box-shadow: 0 2px 6px rgba(0, 0, 0, .10) !important;
+cursor: zoom-in !important;
+}
 #page-wxhome { background: var(--bg,#F7F6F9); }
 .wx-head { display:flex; align-items:center; gap:9px; padding:10px 16px 6px; }
 .wx-title { flex:1; font-size:20px; font-weight:700; letter-spacing:.4px; color:var(--ink,#111); }
@@ -14220,6 +14237,44 @@ color: var(--gh-faint);
 #page-garden.gh .gh-dex-art { width: 48px; height: 48px; }
 #page-garden.gh .garden-dex-item { min-height: 104px; }
 }
+.fridge-shell { position: absolute; inset: 0; z-index: 1200; background: #f2f2f2; border-radius: inherit; overflow: hidden; }
+.fridge-shell[hidden] { display: none !important; }
+.fridge-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #f2f2f2; }
+.fr-toast {
+position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+transform: translateX(-50%) translateY(6px); background: rgba(17,17,17,.92); color: #fff;
+padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none;
+transition: .18s; z-index: 10;
+}
+.fr-toast.show { opacity: 1; transform: translateX(-50%); }
+#more-fridge { position: relative; }
+#more-fridge.has-req::after {
+content: ''; position: absolute; top: 6px; right: 8px;
+width: 7px; height: 7px; border-radius: 50%; background: #c2543f;
+box-shadow: 0 0 0 2px var(--card-bg, #fff);
+}
+.fr-loading {
+position: fixed; inset: 0; z-index: 1301; opacity: 1;
+display: flex; align-items: center; justify-content: center;
+background: #f2f2f2; color: #161616;
+transition: opacity .25s ease;
+}
+.fr-loading[hidden] { display: none !important; }
+.fr-loading.is-done { opacity: 0; pointer-events: none; }
+.fridge-shell { isolation: isolate; }
+.fr-loading-in { width: min(240px, 72vw); text-align: center; }
+.fr-loading-ico { font-size: 30px; margin-bottom: 10px; }
+.fr-loading-bar { height: 6px; border-radius: 999px; background: #e3e3e3; overflow: hidden; }
+.fr-loading-bar i {
+display: block; width: 40%; height: 100%; border-radius: inherit; background: #161616;
+animation: fr-load 1.1s ease-in-out infinite;
+}
+@keyframes fr-load {
+0% { transform: translateX(-100%); }
+100% { transform: translateX(260%); }
+}
+.fr-loading p { margin: 10px 0 0; font-size: 12px; color: #6e6e6e; }
+.fridge-shell.is-loading .fridge-frame { opacity: 0; }
 </style>
 </head>
 <body>
@@ -14726,7 +14781,7 @@ color: var(--gh-faint);
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1795493917152" data-version="v8.7">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1796646105775" data-version="v8.7">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -17718,6 +17773,7 @@ color: var(--gh-faint);
             <div class="gs-row"><span>引用概率</span><div class="stepper" data-k="quote-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="quote-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>撤回后补发消息</span><label class="toggle"><input type="checkbox" id="rc-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>撤回概率</span><div class="stepper" data-k="rc-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="rc-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-row"><span>查看撤回概率</span><div class="stepper" data-k="rc-view-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="rc-view-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>撤回补发概率</span><div class="stepper" data-k="rc-refix" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="rc-refix-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-sub">撤回后补发总开关（默认开）。效果举例：TA 发「今晚一起去吃火锅好不好」→ 撤回了一半 → 按「撤回补发概率」再发一条新的（如「明天去逛街吧」）。把本开关关闭＝TA 撤回后什么都不再发；开着＝TA 撤回后有「撤回补发概率」的机会补一条新消息（这条不计入「回复条数」上限）</div>
           </div>
@@ -21541,6 +21597,10 @@ color: var(--gh-faint);
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5v-6.1a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v6.1"/><path d="M3.5 17.5h17M6 17.5v2.2M18 17.5v2.2"/><path d="M7 9.4V7.1a1.1 1.1 0 0 1 1.1-1.1h3.4"/><path d="M17.3 4.1a2.6 2.6 0 1 0 2.4 4.1 3.1 3.1 0 0 1-2.4-4.1z"/></svg></span>
             <span>睡眠小屋</span>
           </button>
+          <button class="more-item" id="more-fridge" data-mcat="chat" title="冰箱（取出 / 补货，TA 会自己拿也会催你补）">
+            <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 10h12"/><path d="M9 6.5v2M9 13.5v2"/></svg></span>
+            <span>冰箱</span>
+          </button>
           <button class="more-item" id="more-ck" data-mcat="tool" title="寻踪（打开 TA 的日常）">
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M12 3a9 9 0 000 18"/></svg></span>
             <span>寻踪</span>
@@ -22122,6 +22182,18 @@ color: var(--gh-faint);
   <div class="sleeproom-shell" id="sleeproom-shell" hidden>
     <iframe class="sr-frame" id="sleeproom-frame" title="睡眠小屋 3D"></iframe>
   </div>
+  <!-- 2026-11-23：冰箱（全屏层，三维页 fridge/index.html；数据与 TA 逻辑在本页） -->
+  <div class="fridge-shell" id="fridge-shell" hidden>
+    <iframe class="fridge-frame" id="fridge-frame" title="冰箱" allow="fullscreen"></iframe>
+    <div class="fr-loading" id="fr-loading" hidden>
+      <div class="fr-loading-in">
+        <div class="fr-loading-ico">🧊</div>
+        <div class="fr-loading-bar"><i></i></div>
+        <p id="fr-loading-tx">正在开冰箱…</p>
+      </div>
+    </div>
+    <div class="fr-toast" id="fr-toast"></div>
+  </div>
   </div>
 
 <!-- （#477）tabbar 原先位于本注释处＝.phone 闭合之后＝body 直子（跑到右侧的根因）。勿移回此处。 -->
@@ -22167,7 +22239,7 @@ color: var(--gh-faint);
   // v3.5.123：readonly 起手（防 Chrome 密码弹条破坏表单签名）——这里立即解除，
   // 早于所有功能模块，任何设备都不会出现输入框不可用的情况
   (function () { var _ci = document.getElementById('chat-input'); if (_ci) _ci.readOnly = false; })();
-window.__jsErrors = window.__jsErrors || []; window.__mochiLoaded = window.__mochiLoaded || []; window.__mochiErrLoaded = window.__mochiErrLoaded || []; window.__mochiBootAt = Date.now(); window.__mochiJsFiles = ["device.js","splash-opening.js","paper-skin.js","entry-notice.js","idb.js","contacts.js","applock.js","card-lock.js","dcp-master.js","media-pool.js","storage-slim.js","perf-check.js","energy-check.js","flash-check.js","img-compress.js","img-ingest.js","clock.js","tabs.js","desktop-slider.js","quote-cards.js","personalize.js","chat.js","group-chat.js","chatcard.js","chat-settings.js","reply-settings.js","settings-hub.js","fav-settings.js","default-cards-data.js","dict-ext-data.js","default-cards.js","quote-spell.js","dream-free.js","mood-followup-data.js","mood-reply-cards.js","ta-mood-data.js","ta-mood.js","music-player.js","calendar.js","lunar.js","birthday.js","divination.js","avatar-lib.js","ta-ask.js","ck-question.js","incoming-requests.js","ta-invite.js","bg-keep.js","records.js","call.js","mail.js","mail-postal.js","feed.js","loc-lib.js","p2-features.js","gift-shop.js","memo-app.js","memo-arc.js","my-arc.js","period.js","accounting.js","garden.js","garden-herbarium.js","bar-presets.js","bar-fusions.js","bar-names.js","bar-render.js","bar.js","room-core.js","room-iso.js","room.js","sleeproom.js","drift-bottle.js","decision.js","group-decision.js","pong.js","snake-game.js","breakout.js","connect-four.js","coop-mine.js","fishing.js","memory-game.js","gomoku.js","linkup.js","match3.js","auction.js","flight-chess.js","arcade.js","mood-diary.js","sfx.js","fullscreen.js","data-backup.js","feature-data.js","pwa.js","cjian.js","feature-hub.js","app-market.js","badminton.js","settings-help.js","onboarding.js","page-coach.js","card-audit.js","storage-guide.js","mobile-adapt.js","records-hub.js","home-wechat.js","app-merge.js"]; window.__mochiExtFiles = ["splash-opening.js","paper-skin.js","entry-notice.js","idb.js","contacts.js","applock.js","card-lock.js","dcp-master.js","media-pool.js","storage-slim.js","perf-check.js","energy-check.js","flash-check.js","img-compress.js","img-ingest.js","clock.js","tabs.js","desktop-slider.js","quote-cards.js","personalize.js","chat.js","group-chat.js","chatcard.js","chat-settings.js","reply-settings.js","settings-hub.js","fav-settings.js","default-cards-data.js","dict-ext-data.js","default-cards.js","quote-spell.js","dream-free.js","mood-followup-data.js","mood-reply-cards.js","ta-mood-data.js","ta-mood.js","music-player.js","calendar.js","lunar.js","birthday.js","divination.js","avatar-lib.js","ta-ask.js","ck-question.js","incoming-requests.js","ta-invite.js","bg-keep.js","records.js","call.js","mail.js","mail-postal.js","feed.js","loc-lib.js","p2-features.js","gift-shop.js","memo-app.js","memo-arc.js","my-arc.js","period.js","accounting.js","garden.js","garden-herbarium.js","bar-presets.js","bar-fusions.js","bar-names.js","bar-render.js","bar.js","room-core.js","room-iso.js","room.js","sleeproom.js","drift-bottle.js","decision.js","group-decision.js","pong.js","snake-game.js","breakout.js","connect-four.js","coop-mine.js","fishing.js","memory-game.js","gomoku.js","linkup.js","match3.js","auction.js","flight-chess.js","arcade.js","mood-diary.js","sfx.js","fullscreen.js","data-backup.js","feature-data.js","cjian.js","feature-hub.js","app-market.js","badminton.js","settings-help.js","onboarding.js","page-coach.js","card-audit.js","storage-guide.js","mobile-adapt.js","records-hub.js","home-wechat.js","app-merge.js"];
+window.__jsErrors = window.__jsErrors || []; window.__mochiLoaded = window.__mochiLoaded || []; window.__mochiErrLoaded = window.__mochiErrLoaded || []; window.__mochiBootAt = Date.now(); window.__mochiJsFiles = ["device.js","splash-opening.js","paper-skin.js","entry-notice.js","idb.js","contacts.js","applock.js","card-lock.js","dcp-master.js","media-pool.js","storage-slim.js","perf-check.js","energy-check.js","flash-check.js","img-compress.js","img-ingest.js","clock.js","tabs.js","desktop-slider.js","quote-cards.js","personalize.js","chat.js","group-chat.js","chatcard.js","chat-settings.js","reply-settings.js","settings-hub.js","fav-settings.js","default-cards-data.js","dict-ext-data.js","default-cards.js","quote-spell.js","dream-free.js","mood-followup-data.js","mood-reply-cards.js","ta-mood-data.js","ta-mood.js","music-player.js","calendar.js","lunar.js","birthday.js","divination.js","avatar-lib.js","ta-ask.js","ck-question.js","incoming-requests.js","ta-invite.js","bg-keep.js","records.js","call.js","mail.js","mail-postal.js","feed.js","loc-lib.js","p2-features.js","gift-shop.js","memo-app.js","memo-arc.js","my-arc.js","period.js","accounting.js","garden.js","garden-herbarium.js","bar-presets.js","bar-fusions.js","bar-names.js","bar-render.js","bar.js","room-core.js","room-iso.js","room.js","sleeproom.js","drift-bottle.js","decision.js","group-decision.js","pong.js","snake-game.js","breakout.js","connect-four.js","coop-mine.js","fishing.js","memory-game.js","gomoku.js","linkup.js","match3.js","auction.js","flight-chess.js","arcade.js","mood-diary.js","sfx.js","fullscreen.js","data-backup.js","feature-data.js","pwa.js","cjian.js","feature-hub.js","app-market.js","badminton.js","settings-help.js","onboarding.js","page-coach.js","card-audit.js","storage-guide.js","mobile-adapt.js","records-hub.js","home-wechat.js","app-merge.js","fridge.js"]; window.__mochiExtFiles = ["splash-opening.js","paper-skin.js","entry-notice.js","idb.js","contacts.js","applock.js","card-lock.js","dcp-master.js","media-pool.js","storage-slim.js","perf-check.js","energy-check.js","flash-check.js","img-compress.js","img-ingest.js","clock.js","tabs.js","desktop-slider.js","quote-cards.js","personalize.js","chat.js","group-chat.js","chatcard.js","chat-settings.js","reply-settings.js","settings-hub.js","fav-settings.js","default-cards-data.js","dict-ext-data.js","default-cards.js","quote-spell.js","dream-free.js","mood-followup-data.js","mood-reply-cards.js","ta-mood-data.js","ta-mood.js","music-player.js","calendar.js","lunar.js","birthday.js","divination.js","avatar-lib.js","ta-ask.js","ck-question.js","incoming-requests.js","ta-invite.js","bg-keep.js","records.js","call.js","mail.js","mail-postal.js","feed.js","loc-lib.js","p2-features.js","gift-shop.js","memo-app.js","memo-arc.js","my-arc.js","period.js","accounting.js","garden.js","garden-herbarium.js","bar-presets.js","bar-fusions.js","bar-names.js","bar-render.js","bar.js","room-core.js","room-iso.js","room.js","sleeproom.js","drift-bottle.js","decision.js","group-decision.js","pong.js","snake-game.js","breakout.js","connect-four.js","coop-mine.js","fishing.js","memory-game.js","gomoku.js","linkup.js","match3.js","auction.js","flight-chess.js","arcade.js","mood-diary.js","sfx.js","fullscreen.js","data-backup.js","feature-data.js","cjian.js","feature-hub.js","app-market.js","badminton.js","settings-help.js","onboarding.js","page-coach.js","card-audit.js","storage-guide.js","mobile-adapt.js","records-hub.js","home-wechat.js","app-merge.js","fridge.js"];
 (function () { try {
 (function () {
 try { window.__jsErrors = window.__jsErrors || []; } catch (e0) {}
@@ -27089,6 +27161,7 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 <script defer src="js/records-hub.js" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('records-hub.js')"></script>
 <script defer src="js/home-wechat.js" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('home-wechat.js')"></script>
 <script defer src="js/app-merge.js" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('app-merge.js')"></script>
+<script defer src="js/fridge.js" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fridge.js')"></script>
 <!-- PERF-PLAN 阶段 1：上一行是 ext 外置脚本 defer 注入锚，构建时被整体替换为 35 个外置 js 标签；本行说明必须连同注释符号一起整体留在注释内，勿删。#797 教训：说明若写在注释结尾之外＝变正文裸文本（全页面右侧白色乱码条），其中的标签样本会被浏览器当真开标签，吞掉其后全部尾部 DOM -->
 
   <!-- PWA 安装到桌面按钮（Chrome/Edge 触发 beforeinstallprompt 时显示） -->
@@ -27111,4 +27184,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mwu6px40 -->
+<!-- __MOCHI_EOF__ mxd8pbjj -->
