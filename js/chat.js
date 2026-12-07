@@ -5011,6 +5011,7 @@ b.dataset.orig = rec.orig || retractSafeHtml(rec); // FIX #572d：仍是「快�
 b.innerHTML = '<span style="opacity:.6;font-size:12px;cursor:pointer">' + (rec.side === 'out' ? '我' : '对方') + '撤回了一条消息</span>';
 bindToggle(b, rec.side);
 } else if (rec.type === 'sticker' || rec.type === 'image') {
+if (rec.bare) b.classList.add('msg-bare');
 b.style.padding = '6px';
 b.style.background = '';
 b.style.border = '';
@@ -5021,7 +5022,7 @@ b.innerHTML = (rec.quote ? quoteHtml(rec.quote, rec.qside) : '') + (rec.type ===
 if (rec.type === 'image') {
 b.querySelector('.msg-img-big').addEventListener('click', (e) => {
 e.stopPropagation();
-if (window.viewChatImage) window.viewChatImage(rec.text);
+if (window.viewChatImage) window.viewChatImage(e.currentTarget && e.currentTarget.src ? e.currentTarget.src : rec.text);
 });
 }
 bindMediaFailPlaceholder(b);
@@ -6403,7 +6404,20 @@ sessionChangedIdx.add(idx); // v3.6.x：标记本会话变更，防 loadMsgs 合
 chatTailDrop(msgs[idx]); // #180：撤回消息从尾巴日志摘除，防刷新后回放复活
 chatColdTouched(idx); // 旧块里的撤回必须取全后整组重写
 saveMsgs();
-if (msgs[idx].side === 'out') syncLastMineText();
+if (msgs[idx].side === 'out') {
+try {
+var _p = Number((window.replyCfg && window.replyCfg()['rc-view-prob']) || 0);
+if (_p > 0 && hit(_p)) {
+setTimeout(function () {
+try {
+var nm = (window.chatPartnerName && window.chatPartnerName()) || 'TA';
+window.chatAddSystem(nm + '查看了一条你撤回的消息');
+} catch (e) {}
+}, 900 + Math.floor(Math.random() * 1400));
+}
+} catch (e) {}
+syncLastMineText();
+}
 }
 b.dataset.orig = b.innerHTML; // FIX #572d：撤回瞬间把渲染快照留住（原行为），点开就地展开这份快照
 b.innerHTML = '<span style="opacity:.6;font-size:12px;cursor:pointer">' + (side === 'out' ? '我' : '对方') + '撤回了一条消息</span>';

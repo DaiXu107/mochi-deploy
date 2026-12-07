@@ -1343,7 +1343,7 @@ function renderDrawResult(cards, m, question, summary, mh) {
 const r = document.getElementById('div-result');
 if (!r) return;
 if (m === 'meihua' && mh) { renderMeihuaInto(r, mh, question, summary); return; }
-const labels = labelsIn || (MODE_LABELS[m] && MODE_LABELS[m][cards.length]) || [];
+const labels = (MODE_LABELS[m] && MODE_LABELS[m][cards.length]) || [];
 let html = '<div class="div-spread">';
 cards.forEach((c, i) => {
 html += '<div class="div-mini' + (cards.length === 1 ? ' div-mini-single' : '') + '" style="animation-delay:' + (i * 120) + 'ms">' +
