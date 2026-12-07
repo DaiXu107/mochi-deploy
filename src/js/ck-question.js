@@ -396,6 +396,15 @@
       let prob = 8;
       // #518：套「系统预设字卡总档」缩放（>0 才采用存盘值的口径不变，0/未设仍走兜底 8 再被总档缩放）
       if (typeof c['ckq-prob'] === 'number' && c['ckq-prob'] > 0) prob = (window.dcpEff ? window.dcpEff(c['ckq-prob']) : c['ckq-prob']);
+      // 2026-11-23：照片查岗概率（默认 5%）——命中就发拍照查岗卡，不再走问题卡
+      try {
+        var pp = (typeof c['ckq-photo-prob'] === 'number') ? c['ckq-photo-prob'] : 5;
+        if (pp > 0 && Math.random() * 100 < pp && window.chatAddPhotoCheck) {
+          window.chatAddPhotoCheck();
+          try { store.set('ckq-last-at', String(Date.now())); } catch (e) {}
+          return true;
+        }
+      } catch (e) {}
       if (Math.random() * 100 >= prob) return false;
       return pushCkQuestion(c);
     } catch (e) { return false; }
