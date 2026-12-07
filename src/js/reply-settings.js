@@ -171,7 +171,7 @@
     // ck-question.js 的兜底默认已从 15 对齐为 8
     // v3.20.x：跨桌面查岗默认概率 8% → 2%（用户要求降低，含把已写盘的旧值 8 一并迁移为 2，
     // 见文件尾的旧值迁移逻辑）
-    'ckq-en': 1, 'ckq-prob': 2, 'ckq-popup-prob': 70, 'ckq-cool': 30,
+    'ckq-en': 1, 'ckq-prob': 2, 'ckq-photo-prob': 5, 'ckq-popup-prob': 70, 'ckq-cool': 30,
     // v3.20.x：跨桌面来电独立概率（reply-desk-call-prob，随联系人隔离；跨桌面来电与
     // 跨桌面查岗对齐：默认 2% + 独立 30 分钟冷却，触发逻辑在 incoming-requests.js）
     'desk-call-prob': 2,
@@ -1439,6 +1439,7 @@
       { k: 'tcu-prob', def: 5, blob: 'ta-curious', name: 'TA的好奇' },
       { k: 'tr-prob', def: 5, blob: 'ta-roast', name: 'TA的吐槽' },
       { k: 'ckq-prob', def: 2, pre: 'reply-', name: 'TA的查岗' },
+      { k: 'ckq-photo-prob', def: 5, pre: 'reply-', name: '照片查岗' },
       { k: 'ai-rps-prob', def: 8, pre: 'reply-', name: '猜拳邀请' },
       { k: 'ai-game-prob', def: 5, pre: 'reply-', name: '游戏邀请' },
       { k: 'ai-cuddle-prob', def: 5, pre: 'reply-', name: '贴贴邀请' }

@@ -1577,3 +1577,9 @@ img.media-tok-missing { background: rgba(0,0,0,.06); min-width: 48px; min-height
 
 /* FIX 2026-09-20 #913 手机发烫收口②：切后台全局暂停动画的落点（mobile-adapt.js 在 document.hidden 时挂类；回前台移除即刻恢复） */
 body.mochi-bg-pause *, body.mochi-bg-pause *::before, body.mochi-bg-pause *::after { animation-play-state: paused !important; }
+
+/* 设置页说明默认收起：分区标题后的「详情」标签展开 */
+.set-group:not(.sg-open) > .gs-sub,
+.set-group:not(.sg-open) > .sm-set-hint { display:none !important; }
+.gs-detail-chip { margin-left:8px; border:1px solid var(--line,#e4dfd2); background:transparent; color:var(--muted,#8a8578); font-size:10.5px; padding:1px 7px; border-radius:999px; cursor:pointer; vertical-align:2px; }
+.gs-detail-chip:active { transform:scale(.96); }

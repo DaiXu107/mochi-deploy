@@ -6403,6 +6403,51 @@ appendMsg(m);
 maybeScrollChatBottom(rec.side);
 return m;
 }
+// 2026-11-23：拍照查岗卡（TA 发来 → 你拍照 / 拒绝）
+if (rec.special === 'photo-check') {
+  m.className = 'msg-ask';
+  const st = rec.pcStatus || 'pending';
+  const btns = st === 'pending'
+    ? '<div class="pc-acts"><button class="pc-btn primary" data-pc="shoot">拍一张</button><button class="pc-btn" data-pc="refuse">拒绝</button></div>'
+    : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
+  m.innerHTML = '<div class="msg-photo-card">' +
+    '<div class="pc-hd">📷 紧急查岗</div>' +
+    '<p class="pc-tx">' + escTxt(T(rec.text || '')) + '</p>' + btns + '</div>';
+  m.dataset.idx = __msgAt;
+  const shoot = m.querySelector('[data-pc="shoot"]');
+  if (shoot) shoot.addEventListener('click', function () {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
+    inp.onchange = function () {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = function () {
+        const raw = String(rd.result || '');
+        const done = function (url) {
+          rec.pcStatus = 'done';
+          try { addRec({ side: 'out', type: 'image', text: url, ts: Date.now() }); } catch (e) {}
+          try { addIn(PHOTO_CHECK_OK[Math.floor(Math.random() * PHOTO_CHECK_OK.length)]); } catch (e) {}
+          try { saveMsgs(); } catch (e) {}
+          m.querySelector('.pc-acts').outerHTML = '<div class="pc-state">已拍照</div>';
+        };
+        if (window.mochiImgCompressTo) window.mochiImgCompressTo(raw, { maxSide: 1400, quality: 0.72 }).then(function (u) { done(u || raw); }).catch(function () { done(raw); });
+        else done(raw);
+      };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  });
+  m.querySelector('[data-pc="refuse"]') && m.querySelector('[data-pc="refuse"]').addEventListener('click', function () {
+    rec.pcStatus = 'refused';
+    try { addIn(PHOTO_CHECK_NO[Math.floor(Math.random() * PHOTO_CHECK_NO.length)]); } catch (e) {}
+    try { saveMsgs(); } catch (e) {}
+    m.querySelector('.pc-acts').outerHTML = '<div class="pc-state">你拒绝了这次查岗</div>';
+  });
+  appendMsg(m);
+  maybeScrollChatBottom('in');
+  return m;
+}
 if (rec.special === 'poke' || rec.special === 'ask-msg') {
 // 2026-11-17：存量来信通知可能丢了 mailNotice 标记（旧尾巴日志只存四字段），
 // 按正文兜底认出「寄信/回信」通知——否则历史里那条会退化成不可点的纯通知。
@@ -7743,6 +7788,58 @@ try { if (chatVisible()) renderWindow(true); else refreshNickNodesInPlace(); } c
 if (S.legacy && oldName !== S.legacy && hist.indexOf(S.legacy) < 0) window.chatSysNickChanged(S.legacy, slot);
 } catch (e) {}
 };
+
+// 拍照查岗文案
+const PHOTO_CHECK_ASK = [
+  '紧急查岗！拍一下离你最近的东西，让我看看你在干嘛。',
+  '突然查岗：随手拍一张你眼前的东西，不许挑角度。',
+  '紧急查岗，别动，拍一张你现在面前的东西发我。',
+  '查岗时间到～拍一下离你最近的东西，证明你在好好待着。',
+  '现在、立刻，拍一张你身边最近的东西给我看看。',
+  '突击查岗：镜头对准离你最近的东西，拍一张。'
+];
+const PHOTO_CHECK_OK = [
+  '这还差不多，看着挺乖的。',
+  '行吧，这次信你了。',
+  '嗯，看到就放心了。',
+  '还算老实，记你一功。',
+  '不错不错，继续保持。'
+];
+const PHOTO_CHECK_NO = [
+  '这次先放过你，下次可没这么好运。',
+  '行吧，这次就算了。',
+  '哼，先记着，下次一起算。',
+  '不给看就算了，我记小本本上了。'
+];
+window.chatAddPhotoCheck = function () {
+  try {
+    return window.chatAddSystem(PHOTO_CHECK_ASK[Math.floor(Math.random() * PHOTO_CHECK_ASK.length)], { special: 'photo-check', nightAllow: true });
+  } catch (e) { return null; }
+};
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('#more-photock');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  try { window.chatUserPhotoCheck(); } catch (err) {}
+});
+window.chatUserPhotoCheck = function () {
+  try {
+    addOut('拍张照给我看看？我想看看你那边。');
+    setTimeout(function () {
+      let img = '';
+      try {
+        const raw = window.xyStore('xy-home-v2').get('feed-posts');
+        const arr = raw ? JSON.parse(raw) : [];
+        const imgs = [];
+        (arr || []).forEach(function (p) { if (p && p.img) imgs.push(p.img); if (p && p.images) p.images.forEach(function (u) { imgs.push(u); }); });
+        if (imgs.length) img = imgs[Math.floor(Math.random() * imgs.length)];
+      } catch (e) {}
+      if (img) { try { addRec({ side: 'in', type: 'image', text: img, ts: Date.now() }); } catch (e) {} }
+      else addIn('我这边乱糟糟的，等我收拾好再拍给你。');
+    }, 1200);
+  } catch (e) {}
+};
+
 window.chatAddSystem = function (text, opts) {
 opts = opts || {};
 // #673：silent 透传——此前本函数只挑白名单字段转发，调用方传的 { silent: true } 被就地吞掉：
@@ -10556,7 +10653,7 @@ if (!grid.__moreItems) grid.__moreItems = Array.from(grid.querySelectorAll('.mor
 { const oldPages = grid.querySelectorAll('.more-page'); for (let i = 0; i < oldPages.length; i++) oldPages[i].remove(); }
 const items = grid.__moreItems;
 items.forEach(function (it) { grid.appendChild(it); }); // 先按原顺序放回网格，再重新分页
-const shown = items.filter(function (it) { return !it.hidden; });
+const shown = items.filter(function (it) { return !it.hidden && it.dataset.alwaysHide !== '1'; });
 for (let i = 0; i < shown.length; i += MORE_PAGE_SIZE) {
 const page = document.createElement('div');
 page.className = 'more-page';
@@ -10583,7 +10680,8 @@ if (cat === 'ask') moreBuildPages(moreGridAsk);
 if (moreGridFun) {
 moreGridFun.hidden = cat === 'ask';
 moreGridFun.querySelectorAll('.more-item').forEach(it => {
-if (moreGroupMode) it.hidden = !GROUP_MORE_ITEM_IDS.has(it.id); // 群聊模式只显允许的 4 项
+if (it.dataset.alwaysHide === '1') it.hidden = true; // 合并后永久隐藏的项，永不占位
+else if (moreGroupMode) it.hidden = !GROUP_MORE_ITEM_IDS.has(it.id); // 群聊模式只显允许的 4 项
 else it.hidden = it.dataset.mcat !== cat || it.id === 'more-gdecide' || (it.id === 'more-ck' && window.checkinEnabled && !window.checkinEnabled()); // 单人聊天不显示「多人决定」（群聊模式仍保留）；#823 寻踪关闭时收起
 });
 moreBuildPages(moreGridFun);
