@@ -1956,6 +1956,23 @@ if (!document.getElementById('gift-mine-entry')) {
 const catsNode3 = document.getElementById('gift-cats');
 if (catsNode3) catsNode3.insertAdjacentHTML('beforebegin', '<div class="gift-mine-row" id="gift-mine-entry"><button id="gift-mine-add" type="button">＋ 上传我的商品</button></div>');
 }
+if (!document.getElementById('gift-box-entry')) {
+const catsNode4 = document.getElementById('gift-cats');
+if (catsNode4) catsNode4.insertAdjacentHTML('beforebegin', '<div class="gift-mine-row gift-box-row" id="gift-box-entry"><button id="gift-box-open" type="button">🎁 打开心意柜</button></div>');
+}
+const giftBoxOpen = document.getElementById('gift-box-open');
+if (giftBoxOpen && !giftBoxOpen.dataset.b) {
+giftBoxOpen.dataset.b = '1';
+giftBoxOpen.addEventListener('click', function () {
+closeGiftPanel();
+const mp = document.getElementById('chat-more-panel');
+if (mp) mp.hidden = true;
+window.__giftboxFrom = 'chat';
+boxTab = 'in';
+openPage(giftboxPage);
+renderBox();
+});
+}
 const mineAddBtn = document.getElementById('gift-mine-add');
 if (mineAddBtn) mineAddBtn.addEventListener('click', function () { openAddGiftForm(null); });
 const gwBtn = document.getElementById('gift-wish-ta');

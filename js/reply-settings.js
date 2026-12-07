@@ -41,7 +41,7 @@ const DEFAULTS = {
 'ai-cuddle-en': 1, 'ai-cuddle-prob': 5,
 'ai-cc-en': 1, 'ai-cc-prob': 4,
 'rp-thx-en': 1, 'rp-thx-prob': 60, 'rp-thx-mode': 2,
-'ckq-en': 1, 'ckq-prob': 2, 'ckq-popup-prob': 70, 'ckq-cool': 30,
+'ckq-en': 1, 'ckq-prob': 2, 'ckq-photo-prob': 5, 'ckq-popup-prob': 70, 'ckq-cool': 30,
 'desk-call-prob': 2,
 'ml-min-cards': 20, 'ml-max-cards': 50,
 'ml-write-prob': 30, 'ml-write-min': 1, 'ml-write-max': 480,
@@ -1035,6 +1035,7 @@ const DCP_ROWS = [
 { k: 'tcu-prob', def: 5, blob: 'ta-curious', name: 'TA的好奇' },
 { k: 'tr-prob', def: 5, blob: 'ta-roast', name: 'TA的吐槽' },
 { k: 'ckq-prob', def: 2, pre: 'reply-', name: 'TA的查岗' },
+{ k: 'ckq-photo-prob', def: 5, pre: 'reply-', name: '照片查岗' },
 { k: 'ai-rps-prob', def: 8, pre: 'reply-', name: '猜拳邀请' },
 { k: 'ai-game-prob', def: 5, pre: 'reply-', name: '游戏邀请' },
 { k: 'ai-cuddle-prob', def: 5, pre: 'reply-', name: '贴贴邀请' }

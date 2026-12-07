@@ -293,7 +293,10 @@ document.body.classList.toggle('home-wx', wx);
 syncWxBar();
 enforceHomeInvariant();
 var oldBar = document.querySelector('.phone > .tabbar') || document.querySelector('.tabbar');
-if (oldBar) oldBar.style.display = wx ? 'none' : '';
+if (oldBar) {
+oldBar.style.display = wx ? 'none' : '';
+if (wx) oldBar.setAttribute('hidden', ''); else oldBar.removeAttribute('hidden');
+}
 if (wx) {
 var phone = document.getElementById('page-phone');
 if (phone && !phone.hidden) showWxHome();
