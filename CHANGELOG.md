@@ -5,6 +5,8 @@
 >
 > 返回 [README.md](README.md)
 
+- **2026-12-18**：**查岗文案扩到 15 版（5 类，标题+正文成对随机）**（用户：「多写几版查岗卡片文案，例如撒娇的，傲娇的不同类型」）。`PHOTO_CHECK_ASK` 从 1 句改为 15 组 `{t: 标题, x: 正文}`：撒娇 3 / 傲娇 3 / 温柔 3 / 正经查岗 3 / 俏皮 3；`chatAddPhotoCheck` 抽一组后正文进 `rec.text`、标题进 `rec.pcTitle`（`chatAddSystem` 白名单与 `addIn` 的 `addRec` 各加一处透传）；渲染时标题读 `rec.pcTitle`，老卡片无此字段回落「想看看你现在在哪」。正文仍走「斜体 + 中文双引号」渲染。源码：`src/js/chat.js`。
+
 - **2026-12-18**：**查岗卡正文排版微调**（用户：「第二行比第一行减小一个字号，改为斜体。加个双引号」）。`.pc-tx` 字号 14→13px、`font-style:italic`；渲染时在正文外包中文双引号 `“…”`（历史卡片文本不变也一并显示引号）。源码：`src/js/chat.js`、`src/css/chat-main.css`。
 
 - **2026-12-18**：**查岗卡改用普通聊天气泡**（用户要求「查岗卡片我希望是像对话那样，用的是聊天气泡」）。原来整张卡是居中白卡（`m.className='msg-ask'` + `.msg-photo-card` 自带圆角/边框/阴影）。现在直接按普通来信渲染：`msg msg-in` + 左侧头像（`fillAvatar`）+ 时间 + `.msg-bubble`，卡片内容（标题/正文/按钮/状态/语音条）放在气泡里；`.msg-photo-card` 不再画底板（去 width/max-width/圆角/边框/背景/阴影），浅色/深色/纸页皮肤都跟现有气泡走。源码：`src/js/chat.js`、`src/css/chat-main.css`。
