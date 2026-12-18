@@ -5,6 +5,8 @@
 >
 > 返回 [README.md](README.md)
 
+- **2026-12-18**：**查岗卡正文排版微调**（用户：「第二行比第一行减小一个字号，改为斜体。加个双引号」）。`.pc-tx` 字号 14→13px、`font-style:italic`；渲染时在正文外包中文双引号 `“…”`（历史卡片文本不变也一并显示引号）。源码：`src/js/chat.js`、`src/css/chat-main.css`。
+
 - **2026-12-18**：**查岗卡改用普通聊天气泡**（用户要求「查岗卡片我希望是像对话那样，用的是聊天气泡」）。原来整张卡是居中白卡（`m.className='msg-ask'` + `.msg-photo-card` 自带圆角/边框/阴影）。现在直接按普通来信渲染：`msg msg-in` + 左侧头像（`fillAvatar`）+ 时间 + `.msg-bubble`，卡片内容（标题/正文/按钮/状态/语音条）放在气泡里；`.msg-photo-card` 不再画底板（去 width/max-width/圆角/边框/背景/阴影），浅色/深色/纸页皮肤都跟现有气泡走。源码：`src/js/chat.js`、`src/css/chat-main.css`。
 
 - **2026-12-18**：**修「先发句语音也行」点了直接变拒绝**（用户报「发语音为什么是直接拒绝，发语音就是发语音」）。原实现把 `data-pc="refuse"` 的点击接到拒绝流程（`pcStatus='refused'` + `PHOTO_CHECK_NO`），文案却写着「先发句语音也行」。现在改为真发语音：点按→打开底部录音面板（`openVoicePanelFor`）→ 录完点「发送到聊天」→ `rec.pcStatus='voice'`、`rec.voice=dataUrl`、`rec.pcVoiceDur=dur` 落盘；卡片操作区换成同一套语音条（`fillVoiceBubble`，点播放回听），不发独立聊天气泡（用户确认）；TA 回新增语音专属 5 句（`PHOTO_CHECK_VOICE_OK`）。旧数据里 `pcStatus='refused'` 仍按原样显示拒绝文案。源码：`src/js/chat.js`、`src/css/chat-main.css`。
