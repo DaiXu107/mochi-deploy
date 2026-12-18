@@ -6422,7 +6422,7 @@ if (rec.special === 'photo-check') {
       : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'voice' ? '已发语音' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
   m.querySelector('.msg-bubble').innerHTML = '<div class="msg-photo-card">' +
     '<div class="pc-hd">想看看你现在在哪</div>' +
-    '<p class="pc-tx">' + escTxt(T(rec.text || '')) + '</p>' + btns + '</div>';
+    '<p class="pc-tx">“' + escTxt(T(rec.text || '')) + '”</p>' + btns + '</div>';
   m.dataset.idx = __msgAt;
   const pcv = m.querySelector('.pc-voice');
   if (pcv && rec.voice) {

@@ -1994,7 +1994,7 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 /* 拍照查岗卡（内容在聊天气泡 .msg-bubble 里，自身不再画底板） */
 .msg-photo-card { color:#242220; }
 .msg-photo-card .pc-hd { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:#242220; }
-.msg-photo-card .pc-tx { margin:6px 0 0; font-size:14px; line-height:1.6; color:#8a8578; }
+.msg-photo-card .pc-tx { margin:6px 0 0; font-size:13px; line-height:1.6; font-style:italic; color:#8a8578; }
 .pc-acts { margin-top:12px; display:flex; align-items:center; gap:8px; }
 .pc-btn { flex:1; min-width:0; border:none; border-radius:12px; padding:10px 12px; background:#f4f1ea; color:#242220; font-size:14px; text-align:center; cursor:pointer; transition:background .15s ease, transform .15s ease; }
 .pc-btn.primary { flex:0 0 44px; width:44px; height:44px; border-radius:999px; background:#242220; color:#fff; font-size:14px; padding:0; display:flex; align-items:center; justify-content:center; transition:transform .15s ease, opacity .15s ease; }
