@@ -502,6 +502,24 @@ var st = stock();
 saveStock(st); push(); toast('过期食材已清掉');
 return;
 }
+if (d.type === 'mochi:fridge-custom-add') {
+var itm = d.item || {};
+var cname = String(itm.name || '').trim();
+if (!cname) return;
+if (!ITEMS.some(function (x) { return x.id === itm.base; })) return;
+var clist = customs();
+if (clist.some(function (x) { return x.name === cname; })) { toast('已经有一个「' + cname + '」了'); return; }
+var cmax = Math.max(1, Math.min(9, parseInt(itm.max, 10) || 3));
+var cunit = String(itm.unit || '').trim().slice(0, 2);
+var nid = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 90);
+clist.push({ id: nid, name: cname, base: itm.base, max: cmax, unit: cunit });
+wr('fridge-custom', clist);
+syncCustom();
+try { sessionStorage.setItem('fr-new-custom', nid); } catch (e) {}
+try { if (frame && frame.contentWindow) frame.contentWindow.location.reload(); } catch (e) {}
+toast('已添加「' + cname + '」');
+return;
+}
 if (d.type === 'mochi:fridge-delete') {
 var it = byId[d.id];
 var st2 = stock();
@@ -571,6 +589,13 @@ return;
 function bind() {
 var btn = $('more-fridge');
 if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
+document.addEventListener('contact-switched', function () {
+try {
+var f = $('fridge-frame');
+if (f) f.src = 'fridge/index.html?cid=' + encodeURIComponent(cid());
+ready = false;
+} catch (e) {}
+});
 setInterval(function () { try { if (opened) tick(false); } catch (e) {} }, 10 * 60000);
 setInterval(function () { try { tick(false); } catch (e) {} }, 20 * 60000);
 setInterval(function () { try { flushPending(); } catch (e) {} }, 2 * 60000);
