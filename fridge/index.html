@@ -217,19 +217,25 @@
       .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
       .brand-title { font-size: 20px; }
       .brand-sub { font-size: 10px; }
-      #viewport { inset: 0 0 calc(42dvh + 12px) 0; }
+      #viewport { inset: 0 0 calc(56dvh + 18px) 0; }
       .scene-meta { left: 18px; top: 75px; }
       .scene-meta .eyebrow, .scene-meta h1, .temperature { display: none; }
-      .inventory-panel { top: auto; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; height: 41dvh; border-radius: 18px; }
-      .panel-header { padding: 14px 18px 10px; }
-      .panel-title { font-size: 17px; }
+      /* 2026-12-18：手机端库存面板加高（41dvh→55dvh），并压紧头部——原来列表区只剩 155px（约 2 行） */
+      .inventory-panel { top: auto; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; height: 55dvh; border-radius: 18px; }
+      .panel-header { padding: 12px 14px 8px; }
+      .panel-title { font-size: 16px; white-space: nowrap; }
+      .panel-title-row { gap: 8px; margin-bottom: 8px; }
+      .title-actions { gap: 4px; }
+      .title-actions .mini-fill { padding: 4px 6px; font-size: 11px; }
+      .count-badge { min-width: 46px; padding: 4px 6px; font-size: 12px; }
       .panel-caption { display: none; }
       .inventory-filters { margin-bottom: 8px; }
-      .inventory-filters button { min-height: 44px; }
-      .panel-title-row { margin-bottom: 9px; }
+      .inventory-filters button { min-height: 40px; }
       .capacity-label { display: none; }
       .inventory-list { padding: 0 14px; }
       .inventory-row { min-height: 65px; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; }
+      .inventory-row.just-added { animation: frJustAdded 2.4s ease-out; }
+      @keyframes frJustAdded { 0%, 55% { background: #e3f3e6; } 100% { background: transparent; } }
       .food-icon { width: 36px; height: 36px; border-radius: 10px; }
       .step-button { width: 42px; height: 44px; }
       .panel-footer { padding: 10px 14px 12px; }

@@ -158,6 +158,8 @@ window.addEventListener('message', (event) => {
   if (d.type === 'mochi:fridge-stock') {
     reqInfo = d.req || null;
     applyStock(d.stock, d.plan, d.trip);
+    // 2026-12-18：新加的自定义商品——等这一轮渲染落定再滚到它并高亮
+    setTimeout(focusNewCustom, 350);
   }
   if (d.type === 'mochi:fridge-req') { reqInfo = d.req || null; renderReq(); }
 });
@@ -170,11 +172,15 @@ function renderInventory() {
     const count = state[type.id];
     const planned = plan[type.id] || 0;
     const low = count > 0 && count <= Math.max(1, Math.floor(type.max * 0.25));
+    // 2026-12-18：dl=null（库存 0/没开始保鲜计时）不再当成「已过期」——原写法 null<=0 为真，刚加的自定义食材会显示已过期
+    const ex = expiry[type.id];
+    const dl = ex && typeof ex.dl === 'number' ? ex.dl : null;
+    const shelfTxt = ex ? ((dl == null ? '' : (dl <= 0 ? '已过期' : '剩 ' + dl + ' 天')) + (ex.shelf ? (dl == null ? '保质期 ' : ' · 保质期 ') + ex.shelf + ' 天' : '')) : '';
     return `<div class="inventory-row" data-food-row="${type.id}">
       <div class="food-icon"><i data-lucide="${type.icon}"></i></div>
       <div class="food-copy">
         <div class="food-name-line"><span class="food-name" title="${type.note}">${type.name}</span>${low ? '<span class="low-stock">偏低</span>' : ''}${planned ? `<span class="plan-tag">计划 +${planned}</span>` : ''}</div>
-        <div class="food-quantity"><strong>${count}</strong> / ${type.max} ${type.unit}<span class="shelf${expiry[type.id] && expiry[type.id].dl <= 0 ? ' bad' : ''}">${expiry[type.id] ? (expiry[type.id].dl <= 0 ? '已过期' : '剩 ' + expiry[type.id].dl + ' 天') + (expiry[type.id].shelf ? ' · 保质期 ' + expiry[type.id].shelf + ' 天' : '') : ''}</span></div>
+        <div class="food-quantity"><strong>${count}</strong> / ${type.max} ${type.unit}<span class="shelf${ex && dl != null && dl <= 0 ? ' bad' : ''}">${shelfTxt}</span></div>
       </div>
       <div class="stepper">
         <button class="step-button" type="button" data-action="take" data-food="${type.id}" aria-label="拿出一份${type.name}" ${count === 0 ? 'disabled' : ''}><i data-lucide="Minus"></i></button>
@@ -202,6 +208,21 @@ function renderInventory() {
     button.setAttribute('aria-pressed', String(active));
   });
   refreshIcons();
+  // 2026-12-18：新加的自定义商品重载后自动滚到它、并高亮一下（sessionStorage 由主应用置位）
+  // ——实际触发在 focusNewCustom（收到 stock 后延时调，避开后续重渲染把滚动位置冲掉）
+}
+function focusNewCustom() {
+  try {
+    const fc = sessionStorage.getItem('fr-new-custom');
+    if (!fc) return;
+    const list = document.getElementById('inventory-list');
+    const nrow = list && list.querySelector('[data-food-row="' + fc + '"]');
+    if (!nrow) return;
+    sessionStorage.removeItem('fr-new-custom');
+    nrow.scrollIntoView({ block: 'center' });
+    nrow.classList.add('just-added');
+    setTimeout(function () { nrow.classList.remove('just-added'); }, 2600);
+  } catch (e) {}
 }
 
 function cancelSlotAnimation(slot) {
@@ -411,10 +432,11 @@ document.getElementById('custom-save').addEventListener('click', function () {
   var base = document.getElementById('custom-base').value;
   var max = Math.max(1, Math.min(9, parseInt(document.getElementById('custom-max').value, 10) || 3));
   var unit = (document.getElementById('custom-unit').value || '').trim();
-  var list = customList();
-  list.push({ id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 90), name: name, base: base, max: max, unit: unit });
-  try { localStorage.setItem(CKEY, JSON.stringify(list)); } catch (e) {}
-  location.reload();
+  document.getElementById('custom-sheet').hidden = true;
+  // 2026-12-18：改由主应用落库（xyStore：内存/LS/IDB 三处一致）并重载本页——
+  // 原来直接写 localStorage 再 location.reload，主应用内存缓存/IDB 拿不到新条目，
+  // 用户报「自添加食材没显示在清单里」
+  post({ type: 'mochi:fridge-custom-add', item: { name: name, base: base, max: max, unit: unit } });
 });
 document.getElementById('list-sheet').addEventListener('click', (e) => {
   if (e.target.closest('[data-list-close]')) { closeList(); return; }
