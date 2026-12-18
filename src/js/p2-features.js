@@ -3379,6 +3379,20 @@ if (ckRefresh) {
   const DEF_EAT_REMIND_NIGHT_CARE = ['夜宵吃的什么呀？说给我听听', '吃饱了就快去睡，别熬太晚', '吃完夜宵记得刷个牙再睡哦', '太晚就别吃太辣的，伤胃', '夜宵吃完了就躺下吧，我守着'];
   // 饭点窗口（分钟）：早 06:30–09:30 / 午 11:00–13:30 / 晚 17:00–19:30 / 夜宵 21:30–23:30
   const EAT_REMIND_WINDOWS = [['breakfast', 390, 570], ['lunch', 660, 810], ['dinner', 1020, 1170], ['nightcap', 1290, 1410]];
+  // 2026-12-18：饭点推荐菜色卡片——吃饭提醒发出后按概率再弹一张菜色卡（菜名随机取自「吃什么」当前菜单）
+  const EAT_MEAL_CARD_PROB = 50; // 提醒发出后再弹卡片的概率（%）
+  const EAT_MEAL_CARD_COMMENTS = ['热热的，也不麻烦。', '简单又顶饱。', '想想就香，来一份吧。', '不折腾，吃完正好。', '暖暖胃，刚刚好。'];
+  function eatMealCardFire() {
+    const dishes = eatDishes();
+    if (!dishes.length) return;
+    const dish = dishes[Math.floor(Math.random() * dishes.length)];
+    const comment = EAT_MEAL_CARD_COMMENTS[Math.floor(Math.random() * EAT_MEAL_CARD_COMMENTS.length)];
+    const desc = dish + '怎么样？' + comment;
+    if (window.chatAddIn) { try { window.chatAddIn(desc, { special: 'meal-pick', mealDish: dish, mealComment: comment, silent: true }); } catch (e) {} }
+  }
+  // 供 chat.js 的菜色卡按钮调用：换一样（取当前菜单）/就吃这个（记进吃什么历史）
+  window.eatMealCardDishes = function () { try { return eatDishes(); } catch (e) { return []; } };
+  window.eatMealCardAccept = function (dish) { try { if (dish) eatPushHistory(dish); } catch (e) {} };
   function eatDayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function eatRemindEn() { const s = curStore(); const v = s && s.get('eat-remind-en'); return v === null ? true : v === '1'; }
   function eatRemindSetEn(on) { const s = curStore(); if (s) try { s.set('eat-remind-en', on ? '1' : '0'); } catch (e) {} }
@@ -3407,6 +3421,8 @@ if (ckRefresh) {
     // 各发一条、去重指纹异步登记来不及拦，导致后台弹两条通知（「TA」+「TA的吃饭提醒」）。
     // v3.14.x：带「吃饭提醒」标签 chip（addIn opts.tag），来源可辨识
     if (window.chatAddIn) { try { window.chatAddIn(text, { tag: '吃饭提醒' }); } catch (e) {} }
+    // 2026-12-18：提醒发出后按概率再弹一张「推荐菜色」卡片（菜名来自「吃什么」当前菜单）
+    if (Math.random() * 100 < EAT_MEAL_CARD_PROB) { try { eatMealCardFire(); } catch (e) {} }
     try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) {}
     // 35% 概率隔一小会儿再补一句「追问关心」（第 2+ 条不重复响提示音，同回复链惯例）
     // v3.32.x #132：吃饭字卡概率接 dcf-eat（默认 35%=原值，单值替换非叠加）
