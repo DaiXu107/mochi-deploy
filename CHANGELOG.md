@@ -5,6 +5,8 @@
 >
 > 返回 [README.md](README.md)
 
+- **2026-12-18**：**从压缩包提取新增食材建模**（用户：「我增加了一些建模，你从文件夹里提取」；附 Kimi_Agent_双门冰箱交互.zip）。① `fridge/src/food.js`：FOOD_TYPES 28 → 37 类（新增 `chips` 原味薯片、`cheeseSticks` 奶酪棒、`cantaloupe` 哈密瓜、`strawberry` 草莓、`cherry` 樱桃、`starfruit` 杨桃、`hotpot` 火锅底料、`meat` 冷鲜肉排、`friedShrimp` 炸虾球），并同步压缩包里的新摆放 x 坐标；新增 9 个建模函数（网纹瓜纹、带叶草莓、带柄樱桃、五角杨桃、火锅包装、托盘覆膜肉排、炸虾球、奶酪棒、袋装薯片）与 builders 映射（本地保留自己的 `createFoodInstances`：xOff/zOff/modelId 供自定义商品套模型）。② `src/js/fridge.js`：主应用 ITEMS/PRICE/emojiOf 同步到 37 类（除 9 类新的，还补上原来只在 3D 页的 chicken/peas/corn 3 类，之前主应用库存/价格里没有它们）；新增 `seedNewItems()`：首次打开冰箱给这 12 类一次性初始库存（写 `fridge-seed-v2` 标记，只跑一次）让新建模直接可见。③ `fridge/index.html` 副标题「28 类食材」→「37 类食材」。压缩包里的冰箱主体与本地一致（仅 import 写法不同）未改；包里的 scene.js 本地功能更多，未覆盖。
+
 - **2026-12-18**：**手机端「冰箱库存」面板可上下拖拉调高**（用户：「我想要冰箱库存页面可以上下划拉」）。面板顶部新增拖动条 `.panel-grip`（仅 ≤760px 显示），`pointerdown/move/up` 拖动时改 `--inv-h`（面板 `height: var(--inv-h, 55dvh)`、`#viewport` 底距 `calc(var(--inv-h) + 24px)` 跟随缩放）并调 `resize()` 让 3D 画布同步；高度自由 20%~92%（屏高）不吸附；不记忆——刷新/打开回默认 55dvh；窗体重排/转屏（非拖动中）也清回默认。源码：`fridge/index.html`、`fridge/src/scene.js`。
 
 - **2026-12-18**：**冰箱两处修复**（用户报「冰箱食材弹窗在手机上显示空间太小」「自添加食材并没有显示在清单里」）。① 手机端底部「冰箱库存」面板 41dvh → 55dvh（`#viewport` 底距同步 `calc(56dvh + 18px)`），头部压紧（标题 nowrap 不再折成两行、按钮字号/间距收小、筛选钮 44→40px）：列表可视区从 ≈155px（≈2 行）增到约 5 行；② 自定义商品保存改由主应用落库（`mochi:fridge-custom-add` → `wr('fridge-custom', ...)` 走 xyStore 内存/LS/IDB 一致 → `syncCustom()` → 重载 3D 页），不再由 3D 页直接写 localStorage + `location.reload()`；重载后 3D 页按 `sessionStorage` 的 `fr-new-custom` 自动滚到新条目并高亮 2.4s；重名会提示；③ 顺带：切换联系人时重设 iframe 的 `?cid=`（以前换人后冰箱仍读写旧联系人数据）；④ 顺带：库存 0 的食材（含新加的自定义）不再被误显成「已过期」（dl=null 被 null<=0 命中），只显示「保质期 N 天」。源码：`fridge/index.html`、`fridge/src/scene.js`、`src/js/fridge.js`。
