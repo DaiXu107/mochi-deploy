@@ -4692,6 +4692,11 @@ maybeScrollChatBottom(rec.side);
 return m;
 }
 if (rec.special === 'photo-check') {
+let pcCardOnly = false;
+try { pcCardOnly = store.get('cs-photock-card') === '1'; } catch (e) {}
+if (pcCardOnly) {
+m.className = 'msg-ask';
+} else {
 m.className = 'msg ' + (rec.side === 'out' ? 'msg-out' : 'msg-in');
 const pcTime = rec.ts ? '<span class="msg-time">' + fmtTime(rec.ts) + '</span>' : '';
 const pcSide = '<div class="msg-side"><div class="msg-av"></div>' + pcTime + '</div>';
@@ -4699,15 +4704,18 @@ m.innerHTML = rec.side === 'out'
 ? '<div class="msg-bubble"></div>' + pcSide
 : pcSide + '<div class="msg-bubble"></div>';
 try { fillAvatar(m.querySelector('.msg-av'), rec.side === 'out' ? 'cs-avatar-user' : 'cs-avatar-partner'); } catch (e) {}
+}
 const st = rec.pcStatus || 'pending';
 const btns = st === 'pending'
 ? '<div class="pc-acts"><button class="pc-btn primary" data-pc="shoot">拍</button><button class="pc-btn" data-pc="voice">先发句语音也行</button></div>'
 : (st === 'voice' && rec.voice)
 ? '<div class="pc-voice"></div>'
 : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'voice' ? '已发语音' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
-m.querySelector('.msg-bubble').innerHTML = '<div class="msg-photo-card">' +
+const pcInner = '<div class="msg-photo-card">' +
 '<div class="pc-hd">' + escTxt(T(rec.pcTitle || '想看看你现在在哪')) + '</div>' +
 '<p class="pc-tx">“' + escTxt(T(rec.text || '')) + '”</p>' + btns + '</div>';
+if (pcCardOnly) m.innerHTML = pcInner;
+else m.querySelector('.msg-bubble').innerHTML = pcInner;
 m.dataset.idx = __msgAt;
 const pcv = m.querySelector('.pc-voice');
 if (pcv && rec.voice) {
@@ -13996,6 +14004,7 @@ if (voicePanel && !voicePanel.hidden && !voicePanel.contains(e.target) && micBtn
 });
 document.addEventListener('contact-switched', () => { closeVoicePanel(); syncMicBtn(); });
 document.addEventListener('voice-send-changed', syncMicBtn);
+document.addEventListener('photock-card-changed', function () { try { if (chatVisible()) renderWindow(true); } catch (e) {} });
 syncMicBtn();
 document.querySelectorAll('.emoji-tab').forEach(t => t.addEventListener('click', (e) => {
 e.stopPropagation();

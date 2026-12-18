@@ -2293,6 +2293,19 @@ toast(csVs.checked ? '已开启：聊天输入栏左侧显示「麦克风」按�
 document.addEventListener('contact-switched', syncVs);
 document.addEventListener('mochi-wrj-heal', syncVs);
 }
+const csPc = document.getElementById('cs-photock-card');
+if (csPc) {
+const pcGet = () => { try { return store.get('cs-photock-card') === '1'; } catch (e) { return false; } };
+const syncPc = () => { const v = pcGet(); if (v !== csPc.checked) csPc.checked = v; };
+syncPc();
+csPc.addEventListener('change', () => {
+try { store.set('cs-photock-card', csPc.checked ? '1' : '0'); } catch (e) {}
+try { document.dispatchEvent(new Event('photock-card-changed')); } catch (e) {}
+toast(csPc.checked ? '已开启：查岗卡片不套用聊天气泡（独立卡片样式）' : '已关闭：查岗卡片按聊天消息气泡显示');
+});
+document.addEventListener('contact-switched', syncPc);
+document.addEventListener('mochi-wrj-heal', syncPc);
+}
 const IO_META = {
 mic: { label: '录音（语音消息）', sub: '开关：聊天设置 →「我可发送语音」' },
 continue: { label: '继续说', sub: '开关：回复设置 →「聊天栏继续说按钮」' },

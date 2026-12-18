@@ -3193,25 +3193,33 @@ background: transparent !important;
 box-shadow: 0 2px 6px rgba(0, 0, 0, .10) !important;
 cursor: zoom-in !important;
 }
-.msg-photo-card { color:#242220; }
-.msg-photo-card .pc-hd { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:#242220; }
-.msg-photo-card .pc-tx { margin:6px 0 0; font-size:13px; line-height:1.6; font-style:italic; color:#8a8578; }
+.msg-photo-card { color:inherit; }
+.msg-photo-card .pc-hd { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:inherit; }
+.msg-photo-card .pc-tx { margin:6px 0 0; font-size:13px; line-height:1.6; font-style:italic; color:inherit; opacity:.55; }
 .pc-acts { margin-top:12px; display:flex; align-items:center; gap:8px; }
-.pc-btn { flex:1; min-width:0; border:none; border-radius:12px; padding:10px 12px; background:#f4f1ea; color:#242220; font-size:14px; text-align:center; cursor:pointer; transition:background .15s ease, transform .15s ease; }
-.pc-btn.primary { flex:0 0 44px; width:44px; height:44px; border-radius:999px; background:#242220; color:#fff; font-size:14px; padding:0; display:flex; align-items:center; justify-content:center; transition:transform .15s ease, opacity .15s ease; }
+.pc-btn { flex:1; min-width:0; border:none; border-radius:12px; padding:10px 12px; background:rgba(127,127,127,.14); color:inherit; font-size:14px; text-align:center; cursor:pointer; transition:background .15s ease, transform .15s ease; }
+.pc-btn.primary { flex:0 0 44px; width:44px; height:44px; border-radius:999px; background:currentColor; color:inherit; -webkit-text-fill-color:var(--cs-in-surface, var(--msg-in-bg, #ffffff)); font-size:14px; padding:0; display:flex; align-items:center; justify-content:center; transition:transform .15s ease, opacity .15s ease; }
 .pc-btn.primary:active { transform:scale(.96); opacity:.9; }
-.pc-btn:not(.primary):active { transform:scale(.98); background:#e8e3d7; }
-.pc-state { margin-top:12px; font-size:13px; line-height:1.5; color:#8a8578; }
-.pc-voice { margin-top:12px; color:#242220; }
+.pc-btn:not(.primary):active { transform:scale(.98); background:rgba(127,127,127,.24); }
+.pc-state { margin-top:12px; font-size:13px; line-height:1.5; color:inherit; opacity:.55; }
+.pc-voice { margin-top:12px; color:inherit; }
 .pc-voice .msg-voice { max-width:100%; }
-[data-theme="dark"] .msg-photo-card { color:#f0f0f0; }
-[data-theme="dark"] .msg-photo-card .pc-hd { color:#f0f0f0; }
-[data-theme="dark"] .msg-photo-card .pc-tx { color:#9a9a9a; }
-[data-theme="dark"] .msg-photo-card .pc-btn { background:#2a2a2a; color:#f0f0f0; }
-[data-theme="dark"] .msg-photo-card .pc-btn.primary { background:#f0f0f0; color:#161616; }
-[data-theme="dark"] .msg-photo-card .pc-btn:not(.primary):active { background:#3a3a3a; }
-[data-theme="dark"] .msg-photo-card .pc-state { color:#9a9a9a; }
-[data-theme="dark"] .msg-photo-card .pc-voice { color:#f0f0f0; }
+@supports (background: color-mix(in srgb, currentColor 10%, transparent)) {
+.msg-bubble .msg-photo-card .pc-btn:not(.primary) { background:color-mix(in srgb, currentColor 10%, transparent); }
+.msg-bubble .msg-photo-card .pc-btn:not(.primary):active { background:color-mix(in srgb, currentColor 20%, transparent); }
+}
+.msg-ask .msg-photo-card { width:100%; max-width:320px; border-radius:18px; padding:14px; border:1px solid rgba(0,0,0,.08); background:#fff; color:#242220; box-sizing:border-box; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+.msg-ask .msg-photo-card .pc-tx { opacity:1; color:#8a8578; }
+.msg-ask .msg-photo-card .pc-btn { background:#f4f1ea; color:#242220; }
+.msg-ask .msg-photo-card .pc-btn.primary { background:#242220; color:#fff; -webkit-text-fill-color:#fff; }
+.msg-ask .msg-photo-card .pc-btn:not(.primary):active { background:#e8e3d7; }
+.msg-ask .msg-photo-card .pc-state { opacity:1; color:#8a8578; }
+[data-theme="dark"] .msg-ask .msg-photo-card { background:#1e1e1e; border-color:rgba(255,255,255,.1); color:#f0f0f0; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-tx { color:#9a9a9a; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-btn { background:#2a2a2a; color:#f0f0f0; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-btn.primary { background:#f0f0f0; color:#161616; -webkit-text-fill-color:#161616; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-btn:not(.primary):active { background:#3a3a3a; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-state { color:#9a9a9a; }
 #page-wxhome { background: var(--bg,#F7F6F9); }
 .wx-head { display:flex; align-items:center; gap:9px; padding:10px 16px 6px; }
 .wx-title { flex:1; font-size:20px; font-weight:700; letter-spacing:.4px; color:var(--ink,#111); }
@@ -14804,7 +14812,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797603000536" data-version="v8.16">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797603541213" data-version="v8.17">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -16448,7 +16456,7 @@ animation: fr-load 1.1s ease-in-out infinite;
         <div class="set-row" id="row-changelog">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 12c0-5.5 3.5-10 10-10 3.7 0 7 2 8.8 5M22 12c0 5.5-3.5 10-10 10-3.7 0-7-2-8.8-5"/></svg></div>
           <div class="txt">版本与更新<span class="sub">当前版本 · 一键更新到最新（更新摘要见开屏公告）</span></div>
-          <div class="val" id="about-ver-val">v8.16</div>
+          <div class="val" id="about-ver-val">v8.17</div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
         </div>
         <!-- #606 开源与致谢：开源/私有部署说明 + 灵感来源与致谢（内容与功能介绍页同源，做成独立入口） -->
@@ -16539,7 +16547,7 @@ animation: fr-load 1.1s ease-in-out infinite;
         </div>
       </div>
       </div><!-- /them-sec about -->
-      <div class="ver">Mochi 字卡传讯 v8.16</div>
+      <div class="ver">Mochi 字卡传讯 v8.17</div>
       <div class="ver-credit">原版小红书@言序（1842523578）</div>
       <!-- v3.27.x：设置页底部防骗声明 -->
       <div class="set-alert">
@@ -16938,7 +16946,7 @@ animation: fr-load 1.1s ease-in-out infinite;
             <div class="lic-hero-top">
               <div class="lic-title">Mochi 字卡传讯</div>
               <span class="lic-badge">原版</span>
-              <span class="lic-ver">v8.16</span>
+              <span class="lic-ver">v8.17</span>
             </div>
             <div class="lic-p">原创极简风情侣字卡传讯，不是小手机：黑白灰简约设计，数据全部保存在本地、无需联网；所有内容均为代码触发、按概率运行，联系方可主动发送聊天消息。代码从零编写并完全开源——本作即原版。</div>
             <!-- v3.26.x #648：原版口径澄清——唯一原版使用网站＋其他版本均为开放二传二改产生的二传/二改版 -->
@@ -21986,6 +21994,15 @@ animation: fr-load 1.1s ease-in-out infinite;
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
           <div class="txt">我可发送语音<span class="sub">聊天输入栏左侧出现「麦克风」按钮：点击打开录音窗口，最长录 60 秒，可先试听再发送为语音消息</span></div>
           <label class="toggle"><input type="checkbox" id="cs-voice-send"><span class="tk"></span></label>
+        </div>
+      </div>
+      <!-- 2026-12-18：查岗卡片不套用聊天气泡（默认关闭=按聊天气泡显示，每联系人独立） -->
+      <div class="gs-title" data-tag="msg">查岗卡片</div>
+      <div class="set-group glass" data-tag="msg">
+        <div class="set-row" id="cs-photock-card-row">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.2"/></svg></div>
+          <div class="txt">卡片不套用聊天气泡<span class="sub">关闭时查岗卡片按普通来信气泡显示（按钮颜色跟气泡走）；开启后改为居中独立卡片，不随聊天气泡配色变化</span></div>
+          <label class="toggle"><input type="checkbox" id="cs-photock-card"><span class="tk"></span></label>
         </div>
       </div>
       <!-- v3.27.x #660：输入栏按钮位置（统一管理）——底部输入栏这一排按钮（含「开关型」的
@@ -27213,4 +27230,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mxt2ew9k -->
+<!-- __MOCHI_EOF__ mxt2qhgd -->
