@@ -7718,6 +7718,15 @@
           <label class="toggle"><input type="checkbox" id="cs-voice-send"><span class="tk"></span></label>
         </div>
       </div>
+      <!-- 2026-12-18：查岗卡片不套用聊天气泡（默认关闭=按聊天气泡显示，每联系人独立） -->
+      <div class="gs-title" data-tag="msg">查岗卡片</div>
+      <div class="set-group glass" data-tag="msg">
+        <div class="set-row" id="cs-photock-card-row">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.2"/></svg></div>
+          <div class="txt">卡片不套用聊天气泡<span class="sub">关闭时查岗卡片按普通来信气泡显示（按钮颜色跟气泡走）；开启后改为居中独立卡片，不随聊天气泡配色变化</span></div>
+          <label class="toggle"><input type="checkbox" id="cs-photock-card"><span class="tk"></span></label>
+        </div>
+      </div>
       <!-- v3.27.x #660：输入栏按钮位置（统一管理）——底部输入栏这一排按钮（含「开关型」的
            麦克风/继续说/批量发送与输入框本身）的左右顺序可自定义；点行开排序面板（chat-settings.js
            openInputOrderPanel），顺序存 cs-input-order（每联系人独立，与 cs-voice-send/cs-batch-send

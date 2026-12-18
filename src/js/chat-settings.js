@@ -2928,6 +2928,22 @@
     document.addEventListener('mochi-wrj-heal', syncVs);
   }
 
+  // 2026-12-18：查岗卡片不套用聊天气泡（默认关闭=按聊天气泡显示，每联系人独立）。
+  // 存 cs-photock-card；chat.js 读同一键决定查岗卡渲染为独立卡片还是聊天气泡。
+  const csPc = document.getElementById('cs-photock-card');
+  if (csPc) {
+    const pcGet = () => { try { return store.get('cs-photock-card') === '1'; } catch (e) { return false; } };
+    const syncPc = () => { const v = pcGet(); if (v !== csPc.checked) csPc.checked = v; };
+    syncPc();
+    csPc.addEventListener('change', () => {
+      try { store.set('cs-photock-card', csPc.checked ? '1' : '0'); } catch (e) {}
+      try { document.dispatchEvent(new Event('photock-card-changed')); } catch (e) {}
+      toast(csPc.checked ? '已开启：查岗卡片不套用聊天气泡（独立卡片样式）' : '已关闭：查岗卡片按聊天消息气泡显示');
+    });
+    document.addEventListener('contact-switched', syncPc);
+    document.addEventListener('mochi-wrj-heal', syncPc);
+  }
+
   // v3.27.x #660：输入栏按钮位置（统一管理）——底部输入栏这一排按钮（含「开关型」的
   // 麦克风/继续说/批量发送与输入框本身）的左右顺序，点行进排序面板。顺序存 cs-input-order
   // （每联系人独立，与 cs-voice-send/cs-batch-send 同域），chat.js 用 flex order 应用到聊天页

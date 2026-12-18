@@ -1991,23 +1991,33 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
   cursor: zoom-in !important;
 }
 
-/* 拍照查岗卡（内容在聊天气泡 .msg-bubble 里，自身不再画底板） */
-.msg-photo-card { color:#242220; }
-.msg-photo-card .pc-hd { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:#242220; }
-.msg-photo-card .pc-tx { margin:6px 0 0; font-size:13px; line-height:1.6; font-style:italic; color:#8a8578; }
+/* 拍照查岗卡：默认跟聊天气泡走（内容在 .msg-bubble 里，不自己画底板）；
+   文字与按键重点色都从气泡提取：气泡字色=重点色（圆钮底色），气泡底色=按钮字色 */
+.msg-photo-card { color:inherit; }
+.msg-photo-card .pc-hd { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:inherit; }
+.msg-photo-card .pc-tx { margin:6px 0 0; font-size:13px; line-height:1.6; font-style:italic; color:inherit; opacity:.55; }
 .pc-acts { margin-top:12px; display:flex; align-items:center; gap:8px; }
-.pc-btn { flex:1; min-width:0; border:none; border-radius:12px; padding:10px 12px; background:#f4f1ea; color:#242220; font-size:14px; text-align:center; cursor:pointer; transition:background .15s ease, transform .15s ease; }
-.pc-btn.primary { flex:0 0 44px; width:44px; height:44px; border-radius:999px; background:#242220; color:#fff; font-size:14px; padding:0; display:flex; align-items:center; justify-content:center; transition:transform .15s ease, opacity .15s ease; }
+.pc-btn { flex:1; min-width:0; border:none; border-radius:12px; padding:10px 12px; background:rgba(127,127,127,.14); color:inherit; font-size:14px; text-align:center; cursor:pointer; transition:background .15s ease, transform .15s ease; }
+.pc-btn.primary { flex:0 0 44px; width:44px; height:44px; border-radius:999px; background:currentColor; color:inherit; -webkit-text-fill-color:var(--cs-in-surface, var(--msg-in-bg, #ffffff)); font-size:14px; padding:0; display:flex; align-items:center; justify-content:center; transition:transform .15s ease, opacity .15s ease; }
 .pc-btn.primary:active { transform:scale(.96); opacity:.9; }
-.pc-btn:not(.primary):active { transform:scale(.98); background:#e8e3d7; }
-.pc-state { margin-top:12px; font-size:13px; line-height:1.5; color:#8a8578; }
-.pc-voice { margin-top:12px; color:#242220; }
+.pc-btn:not(.primary):active { transform:scale(.98); background:rgba(127,127,127,.24); }
+.pc-state { margin-top:12px; font-size:13px; line-height:1.5; color:inherit; opacity:.55; }
+.pc-voice { margin-top:12px; color:inherit; }
 .pc-voice .msg-voice { max-width:100%; }
-[data-theme="dark"] .msg-photo-card { color:#f0f0f0; }
-[data-theme="dark"] .msg-photo-card .pc-hd { color:#f0f0f0; }
-[data-theme="dark"] .msg-photo-card .pc-tx { color:#9a9a9a; }
-[data-theme="dark"] .msg-photo-card .pc-btn { background:#2a2a2a; color:#f0f0f0; }
-[data-theme="dark"] .msg-photo-card .pc-btn.primary { background:#f0f0f0; color:#161616; }
-[data-theme="dark"] .msg-photo-card .pc-btn:not(.primary):active { background:#3a3a3a; }
-[data-theme="dark"] .msg-photo-card .pc-state { color:#9a9a9a; }
-[data-theme="dark"] .msg-photo-card .pc-voice { color:#f0f0f0; }
+@supports (background: color-mix(in srgb, currentColor 10%, transparent)) {
+  .msg-bubble .msg-photo-card .pc-btn:not(.primary) { background:color-mix(in srgb, currentColor 10%, transparent); }
+  .msg-bubble .msg-photo-card .pc-btn:not(.primary):active { background:color-mix(in srgb, currentColor 20%, transparent); }
+}
+/* 聊天设置→「查岗卡片不套用聊天气泡」开启时：居中独立卡片（不跟气泡配色走） */
+.msg-ask .msg-photo-card { width:100%; max-width:320px; border-radius:18px; padding:14px; border:1px solid rgba(0,0,0,.08); background:#fff; color:#242220; box-sizing:border-box; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+.msg-ask .msg-photo-card .pc-tx { opacity:1; color:#8a8578; }
+.msg-ask .msg-photo-card .pc-btn { background:#f4f1ea; color:#242220; }
+.msg-ask .msg-photo-card .pc-btn.primary { background:#242220; color:#fff; -webkit-text-fill-color:#fff; }
+.msg-ask .msg-photo-card .pc-btn:not(.primary):active { background:#e8e3d7; }
+.msg-ask .msg-photo-card .pc-state { opacity:1; color:#8a8578; }
+[data-theme="dark"] .msg-ask .msg-photo-card { background:#1e1e1e; border-color:rgba(255,255,255,.1); color:#f0f0f0; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-tx { color:#9a9a9a; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-btn { background:#2a2a2a; color:#f0f0f0; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-btn.primary { background:#f0f0f0; color:#161616; -webkit-text-fill-color:#161616; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-btn:not(.primary):active { background:#3a3a3a; }
+[data-theme="dark"] .msg-ask .msg-photo-card .pc-state { color:#9a9a9a; }

@@ -6405,14 +6405,21 @@ return m;
 }
 // 2026-11-23：拍照查岗卡（TA 发来 → 你拍照 / 发语音）
 if (rec.special === 'photo-check') {
-  // 2026-12-18：改用普通聊天气泡（msg-in 左侧 + 头像 + 时间 + msg-bubble），不再用居中卡片
-  m.className = 'msg ' + (rec.side === 'out' ? 'msg-out' : 'msg-in');
-  const pcTime = rec.ts ? '<span class="msg-time">' + fmtTime(rec.ts) + '</span>' : '';
-  const pcSide = '<div class="msg-side"><div class="msg-av"></div>' + pcTime + '</div>';
-  m.innerHTML = rec.side === 'out'
-    ? '<div class="msg-bubble"></div>' + pcSide
-    : pcSide + '<div class="msg-bubble"></div>';
-  try { fillAvatar(m.querySelector('.msg-av'), rec.side === 'out' ? 'cs-avatar-user' : 'cs-avatar-partner'); } catch (e) {}
+  // 2026-12-18：默认按普通来信气泡渲染（msg-in + 头像 + 时间 + msg-bubble）；
+  // 聊天设置「卡片不套用聊天气泡」（cs-photock-card=1）时回到居中独立卡片
+  let pcCardOnly = false;
+  try { pcCardOnly = store.get('cs-photock-card') === '1'; } catch (e) {}
+  if (pcCardOnly) {
+    m.className = 'msg-ask';
+  } else {
+    m.className = 'msg ' + (rec.side === 'out' ? 'msg-out' : 'msg-in');
+    const pcTime = rec.ts ? '<span class="msg-time">' + fmtTime(rec.ts) + '</span>' : '';
+    const pcSide = '<div class="msg-side"><div class="msg-av"></div>' + pcTime + '</div>';
+    m.innerHTML = rec.side === 'out'
+      ? '<div class="msg-bubble"></div>' + pcSide
+      : pcSide + '<div class="msg-bubble"></div>';
+    try { fillAvatar(m.querySelector('.msg-av'), rec.side === 'out' ? 'cs-avatar-user' : 'cs-avatar-partner'); } catch (e) {}
+  }
   const st = rec.pcStatus || 'pending';
   // 2026-12-18：状态行——语音分支显示可回听的语音条（rec.voice）；其余为文字状态
   const btns = st === 'pending'
@@ -6420,9 +6427,11 @@ if (rec.special === 'photo-check') {
     : (st === 'voice' && rec.voice)
       ? '<div class="pc-voice"></div>'
       : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'voice' ? '已发语音' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
-  m.querySelector('.msg-bubble').innerHTML = '<div class="msg-photo-card">' +
+  const pcInner = '<div class="msg-photo-card">' +
     '<div class="pc-hd">' + escTxt(T(rec.pcTitle || '想看看你现在在哪')) + '</div>' +
     '<p class="pc-tx">“' + escTxt(T(rec.text || '')) + '”</p>' + btns + '</div>';
+  if (pcCardOnly) m.innerHTML = pcInner;
+  else m.querySelector('.msg-bubble').innerHTML = pcInner;
   m.dataset.idx = __msgAt;
   const pcv = m.querySelector('.pc-voice');
   if (pcv && rec.voice) {
@@ -17463,6 +17472,8 @@ if (voicePanel && !voicePanel.hidden && !voicePanel.contains(e.target) && micBtn
 });
 document.addEventListener('contact-switched', () => { closeVoicePanel(); syncMicBtn(); });
 document.addEventListener('voice-send-changed', syncMicBtn);
+// 2026-12-18：聊天设置「查岗卡片不套用聊天气泡」切换后立即重渲染当前聊天
+document.addEventListener('photock-card-changed', function () { try { if (chatVisible()) renderWindow(true); } catch (e) {} });
 syncMicBtn();
 document.querySelectorAll('.emoji-tab').forEach(t => t.addEventListener('click', (e) => {
 e.stopPropagation();
