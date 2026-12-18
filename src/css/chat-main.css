@@ -1991,8 +1991,8 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
   cursor: zoom-in !important;
 }
 
-/* 拍照查岗卡 */
-.msg-photo-card { width:100%; max-width:320px; border-radius:18px; padding:14px; border:1px solid rgba(0,0,0,.08); background:#fff; color:#242220; box-sizing:border-box; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+/* 拍照查岗卡（内容在聊天气泡 .msg-bubble 里，自身不再画底板） */
+.msg-photo-card { color:#242220; }
 .msg-photo-card .pc-hd { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:#242220; }
 .msg-photo-card .pc-tx { margin:6px 0 0; font-size:14px; line-height:1.6; color:#8a8578; }
 .pc-acts { margin-top:12px; display:flex; align-items:center; gap:8px; }
@@ -2003,7 +2003,7 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 .pc-state { margin-top:12px; font-size:13px; line-height:1.5; color:#8a8578; }
 .pc-voice { margin-top:12px; color:#242220; }
 .pc-voice .msg-voice { max-width:100%; }
-[data-theme="dark"] .msg-photo-card { background:#1e1e1e; border-color:rgba(255,255,255,.1); color:#f0f0f0; }
+[data-theme="dark"] .msg-photo-card { color:#f0f0f0; }
 [data-theme="dark"] .msg-photo-card .pc-hd { color:#f0f0f0; }
 [data-theme="dark"] .msg-photo-card .pc-tx { color:#9a9a9a; }
 [data-theme="dark"] .msg-photo-card .pc-btn { background:#2a2a2a; color:#f0f0f0; }

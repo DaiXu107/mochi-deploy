@@ -6405,7 +6405,14 @@ return m;
 }
 // 2026-11-23：拍照查岗卡（TA 发来 → 你拍照 / 发语音）
 if (rec.special === 'photo-check') {
-  m.className = 'msg-ask';
+  // 2026-12-18：改用普通聊天气泡（msg-in 左侧 + 头像 + 时间 + msg-bubble），不再用居中卡片
+  m.className = 'msg ' + (rec.side === 'out' ? 'msg-out' : 'msg-in');
+  const pcTime = rec.ts ? '<span class="msg-time">' + fmtTime(rec.ts) + '</span>' : '';
+  const pcSide = '<div class="msg-side"><div class="msg-av"></div>' + pcTime + '</div>';
+  m.innerHTML = rec.side === 'out'
+    ? '<div class="msg-bubble"></div>' + pcSide
+    : pcSide + '<div class="msg-bubble"></div>';
+  try { fillAvatar(m.querySelector('.msg-av'), rec.side === 'out' ? 'cs-avatar-user' : 'cs-avatar-partner'); } catch (e) {}
   const st = rec.pcStatus || 'pending';
   // 2026-12-18：状态行——语音分支显示可回听的语音条（rec.voice）；其余为文字状态
   const btns = st === 'pending'
@@ -6413,7 +6420,7 @@ if (rec.special === 'photo-check') {
     : (st === 'voice' && rec.voice)
       ? '<div class="pc-voice"></div>'
       : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'voice' ? '已发语音' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
-  m.innerHTML = '<div class="msg-photo-card">' +
+  m.querySelector('.msg-bubble').innerHTML = '<div class="msg-photo-card">' +
     '<div class="pc-hd">想看看你现在在哪</div>' +
     '<p class="pc-tx">' + escTxt(T(rec.text || '')) + '</p>' + btns + '</div>';
   m.dataset.idx = __msgAt;
