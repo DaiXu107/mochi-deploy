@@ -7,30 +7,39 @@ export const FOOD_TYPES = [
   { id: 'water', name: '矿泉水', short: '矿泉水', category: '饮料', zone: 'fresh', unit: '瓶', max: 6, initial: 4, shelf: 1.525, x: -0.19, icon: 'GlassWater', color: '#75aeb8', note: '饮用天然水 · 日常补水', columns: 3, spacing: 0.048 },
   { id: 'juice', name: '橙汁', short: '橙汁', category: '饮料', zone: 'fresh', unit: '盒', max: 4, initial: 2, shelf: 1.525, x: 0.030, icon: 'GlassWater', color: '#e5a04b', note: '非浓缩还原 · 冷藏风味更佳', columns: 2, spacing: 0.060 },
   { id: 'soda', name: '气泡水', short: '气泡水', category: '饮料', zone: 'fresh', unit: '罐', max: 6, initial: 4, shelf: 1.525, x: 0.255, icon: 'CupSoda', color: '#6c9fa3', note: '无糖气泡水 · 青柠风味', columns: 3, spacing: 0.048 },
-  { id: 'yogurt', name: '原味酸奶', short: '酸奶', category: '乳饮', zone: 'fresh', unit: '杯', max: 6, initial: 4, shelf: 1.235, x: -0.39, icon: 'CupSoda', color: '#b68fa9', note: '低温发酵乳 · 醇厚原味', columns: 3, spacing: 0.047 },
-  { id: 'eggs', name: '鲜鸡蛋', short: '鸡蛋', category: '蛋白', zone: 'fresh', unit: '盒', max: 2, initial: 1, shelf: 1.235, x: -0.195, icon: 'Egg', color: '#b9a88e', note: '每盒 6 枚 · 尖头朝下存放', columns: 2, spacing: 0.090, scale: 0.8 },
-  { id: 'butter', name: '淡味黄油', short: '黄油', category: '乳品', zone: 'fresh', unit: '块', max: 3, initial: 2, shelf: 1.235, x: 0.005, icon: 'Cheese', color: '#e6c878', note: '淡味动物黄油 · 烘焙烹饪两用', columns: 3, spacing: 0.052 },
-  { id: 'cheese', name: '高达芝士', short: '芝士', category: '乳品', zone: 'fresh', unit: '块', max: 3, initial: 2, shelf: 1.235, x: 0.200, icon: 'Cheese', color: '#e3bd57', note: '熟成芝士 · 奶香浓郁', columns: 3, spacing: 0.055, scale: 0.8 },
-  { id: 'leftovers', name: '保鲜餐盒', short: '餐盒', category: '熟食', zone: 'fresh', unit: '盒', max: 4, initial: 3, shelf: 1.235, x: 0.385, icon: 'Package', color: '#8da9a0', note: '熟食密封冷藏 · 建议尽快食用', columns: 2, spacing: 0.070 },
-  { id: 'bread', name: '全麦面包', short: '面包', category: '早餐', zone: 'fresh', unit: '袋', max: 2, initial: 1, shelf: 0.930, x: -0.37, icon: 'Package', color: '#c99c61', note: '全麦切片 · 早餐搭配', columns: 2, spacing: 0.095 },
-  { id: 'watermelon', name: '小西瓜', short: '西瓜', category: '果蔬', zone: 'fresh', unit: '个', max: 1, initial: 1, shelf: 0.930, x: -0.095, icon: 'Citrus', color: '#6c9b5c', note: '整颗小西瓜 · 放在宽搁架中央', columns: 1, spacing: 0.05 },
-  { id: 'banana', name: '香蕉', short: '香蕉', category: '果蔬', zone: 'fresh', unit: '把', max: 3, initial: 2, shelf: 0.930, x: 0.205, icon: 'Citrus', color: '#e4c957', note: '成熟香蕉 · 建议尽快食用', columns: 3, spacing: 0.060 },
-  { id: 'cucumber', name: '黄瓜', short: '黄瓜', category: '果蔬', zone: 'fresh', unit: '份', max: 4, initial: 3, shelf: 0.930, x: 0.390, icon: 'Sprout', color: '#639567', note: '清脆黄瓜 · 洗净擦干冷藏', columns: 2, spacing: 0.055 },
-  { id: 'apple', name: '红苹果', short: '苹果', category: '果蔬', zone: 'fresh', unit: '个', max: 6, initial: 4, shelf: 0.720, x: -0.37, icon: 'Apple', color: '#d86658', note: '清脆多汁 · 左侧果蔬抽屉', columns: 3, spacing: 0.052, scale: 0.9 },
-  { id: 'tomato', name: '小番茄', short: '番茄', category: '果蔬', zone: 'fresh', unit: '份', max: 8, initial: 5, shelf: 0.720, x: -0.145, icon: 'Citrus', color: '#d97a55', note: '每份约 100g · 酸甜适口', columns: 4, spacing: 0.040, scale: 0.85 },
-  { id: 'broccoli', name: '西兰花', short: '西兰花', category: '果蔬', zone: 'fresh', unit: '颗', max: 3, initial: 2, shelf: 0.720, x: 0.075, icon: 'Sprout', color: '#56845d', note: '新鲜西兰花 · 高湿抽屉保鲜', columns: 3, spacing: 0.055 },
-  { id: 'carrot', name: '胡萝卜', short: '胡萝卜', category: '果蔬', zone: 'fresh', unit: '把', max: 4, initial: 3, shelf: 0.720, x: 0.240, icon: 'Carrot', color: '#d88b48', note: '带叶胡萝卜 · 清甜爽脆', columns: 2, spacing: 0.060, scale: 0.75 },
-  { id: 'blueberry', name: '蓝莓', short: '蓝莓', category: '果蔬', zone: 'fresh', unit: '盒', max: 4, initial: 2, shelf: 0.720, x: 0.400, icon: 'Grape', color: '#7182ad', note: '当季蓝莓 · 果粉完整', columns: 2, spacing: 0.055, scale: 0.75 },
+  { id: 'chips', name: '原味薯片', short: '薯片', category: '零食', zone: 'fresh', unit: '袋', max: 3, initial: 2, shelf: 1.525, x: 0.435, icon: 'Package', color: '#d6b84f', note: '原味薯片 · 放在干燥搁架', columns: 2, spacing: 0.055, scale: 0.85 },
+  { id: 'yogurt', name: '原味酸奶', short: '酸奶', category: '乳饮', zone: 'fresh', unit: '杯', max: 6, initial: 4, shelf: 1.235, x: -0.420, icon: 'CupSoda', color: '#b68fa9', note: '低温发酵乳 · 醇厚原味', columns: 3, spacing: 0.047 },
+  { id: 'eggs', name: '鲜鸡蛋', short: '鸡蛋', category: '蛋白', zone: 'fresh', unit: '盒', max: 2, initial: 1, shelf: 1.235, x: -0.260, icon: 'Egg', color: '#b9a88e', note: '每盒 6 枚 · 尖头朝下存放', columns: 2, spacing: 0.090, scale: 0.8 },
+  { id: 'butter', name: '淡味黄油', short: '黄油', category: '乳品', zone: 'fresh', unit: '块', max: 3, initial: 2, shelf: 1.235, x: -0.090, icon: 'Cheese', color: '#e6c878', note: '淡味动物黄油 · 烘焙烹饪两用', columns: 3, spacing: 0.052 },
+  { id: 'cheese', name: '高达芝士', short: '芝士', category: '乳品', zone: 'fresh', unit: '块', max: 3, initial: 2, shelf: 1.235, x: 0.080, icon: 'Cheese', color: '#e3bd57', note: '熟成芝士 · 奶香浓郁', columns: 3, spacing: 0.055, scale: 0.8 },
+  { id: 'leftovers', name: '保鲜餐盒', short: '餐盒', category: '熟食', zone: 'fresh', unit: '盒', max: 4, initial: 3, shelf: 1.235, x: 0.250, icon: 'Package', color: '#8da9a0', note: '熟食密封冷藏 · 建议尽快食用', columns: 2, spacing: 0.070 },
+  { id: 'cheeseSticks', name: '奶酪棒', short: '奶酪棒', category: '乳品', zone: 'fresh', unit: '袋', max: 3, initial: 2, shelf: 1.235, x: 0.420, icon: 'Cheese', color: '#7da2c1', note: '独立小包装 · 冷藏即食', columns: 2, spacing: 0.052, scale: 0.8 },
+  { id: 'bread', name: '全麦面包', short: '面包', category: '早餐', zone: 'fresh', unit: '袋', max: 2, initial: 1, shelf: 0.930, x: -0.420, icon: 'Package', color: '#c99c61', note: '全麦切片 · 早餐搭配', columns: 2, spacing: 0.095 },
+  { id: 'watermelon', name: '小西瓜', short: '西瓜', category: '果蔬', zone: 'fresh', unit: '个', max: 1, initial: 1, shelf: 0.930, x: -0.230, icon: 'Citrus', color: '#6c9b5c', note: '整颗小西瓜 · 放在宽搁架中央', columns: 1, spacing: 0.05 },
+  { id: 'banana', name: '香蕉', short: '香蕉', category: '果蔬', zone: 'fresh', unit: '把', max: 3, initial: 2, shelf: 0.930, x: 0.000, icon: 'Citrus', color: '#e4c957', note: '成熟香蕉 · 建议尽快食用', columns: 3, spacing: 0.060 },
+  { id: 'cucumber', name: '黄瓜', short: '黄瓜', category: '果蔬', zone: 'fresh', unit: '份', max: 4, initial: 3, shelf: 0.930, x: 0.160, icon: 'Sprout', color: '#639567', note: '清脆黄瓜 · 洗净擦干冷藏', columns: 2, spacing: 0.055 },
+  { id: 'cantaloupe', name: '哈密瓜', short: '哈密瓜', category: '水果', zone: 'fresh', unit: '个', max: 1, initial: 1, shelf: 0.930, x: 0.335, icon: 'Citrus', color: '#c7b875', note: '网纹哈密瓜 · 成熟后冷藏', columns: 1, spacing: 0.05, scale: 0.85 },
+  { id: 'strawberry', name: '草莓', short: '草莓', category: '水果', zone: 'fresh', unit: '盒', max: 3, initial: 2, shelf: 0.930, x: 0.455, icon: 'Apple', color: '#d95e62', note: '当季草莓 · 带叶盒装', columns: 2, spacing: 0.045, scale: 0.75 },
+  { id: 'apple', name: '红苹果', short: '苹果', category: '果蔬', zone: 'fresh', unit: '个', max: 6, initial: 4, shelf: 0.720, x: -0.420, icon: 'Apple', color: '#d86658', note: '清脆多汁 · 左侧果蔬抽屉', columns: 3, spacing: 0.052, scale: 0.9 },
+  { id: 'tomato', name: '小番茄', short: '番茄', category: '果蔬', zone: 'fresh', unit: '份', max: 8, initial: 5, shelf: 0.720, x: -0.280, icon: 'Citrus', color: '#d97a55', note: '每份约 100g · 酸甜适口', columns: 4, spacing: 0.040, scale: 0.85 },
+  { id: 'broccoli', name: '西兰花', short: '西兰花', category: '果蔬', zone: 'fresh', unit: '颗', max: 3, initial: 2, shelf: 0.720, x: -0.140, icon: 'Sprout', color: '#56845d', note: '新鲜西兰花 · 高湿抽屉保鲜', columns: 3, spacing: 0.055 },
+  { id: 'carrot', name: '胡萝卜', short: '胡萝卜', category: '果蔬', zone: 'fresh', unit: '把', max: 4, initial: 3, shelf: 0.720, x: 0.000, icon: 'Carrot', color: '#d88b48', note: '带叶胡萝卜 · 清甜爽脆', columns: 2, spacing: 0.060, scale: 0.75 },
+  { id: 'blueberry', name: '蓝莓', short: '蓝莓', category: '果蔬', zone: 'fresh', unit: '盒', max: 4, initial: 2, shelf: 0.720, x: 0.140, icon: 'Grape', color: '#7182ad', note: '当季蓝莓 · 果粉完整', columns: 2, spacing: 0.055, scale: 0.75 },
+  { id: 'cherry', name: '樱桃', short: '樱桃', category: '水果', zone: 'fresh', unit: '盒', max: 3, initial: 2, shelf: 0.720, x: 0.280, icon: 'Apple', color: '#b84f5d', note: '带柄樱桃 · 小巧盒装', columns: 2, spacing: 0.045, scale: 0.75 },
+  { id: 'starfruit', name: '杨桃', short: '杨桃', category: '水果', zone: 'fresh', unit: '个', max: 3, initial: 2, shelf: 0.720, x: 0.420, icon: 'Citrus', color: '#d6c34f', note: '五角杨桃 · 切片可见星形', columns: 2, spacing: 0.050, scale: 0.75 },
 
   // Lower freezer: six drawers in two independent columns.
-  { id: 'dumplings', name: '速冻饺子', short: '饺子', category: '冷冻面点', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.545, x: -0.38, icon: 'Snowflake', color: '#6f9e9a', note: '冷冻面点 · 建议 -18°C 保存', columns: 3, spacing: 0.055, scale: 0.65 },
-  { id: 'icecream', name: '香草冰淇淋', short: '冰淇淋', category: '冷冻甜品', zone: 'freezer', unit: '桶', max: 2, initial: 1, shelf: 0.545, x: -0.145, icon: 'IceCreamBowl', color: '#b69cc5', note: '香草风味 · 冷冻保存', columns: 2, spacing: 0.075, scale: 0.9 },
-  { id: 'pizza', name: '速冻披萨', short: '披萨', category: '冷冻即食', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.545, x: 0.145, icon: 'Package', color: '#c9875e', note: '芝士披萨 · 烤箱加热即食', columns: 3, spacing: 0.055, scale: 0.85 },
-  { id: 'fries', name: '冷冻薯条', short: '薯条', category: '冷冻即食', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.545, x: 0.375, icon: 'Package', color: '#d7ad55', note: '原切薯条 · 无需解冻油炸', columns: 3, spacing: 0.052 },
-  { id: 'buns', name: '小笼包', short: '小笼包', category: '冷冻面点', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.345, x: -0.38, icon: 'Package', color: '#c6aa7d', note: '手工包制 · 蒸热即食', columns: 3, spacing: 0.055, scale: 0.65 },
-  { id: 'salmon', name: '三文鱼排', short: '三文鱼', category: '冷冻海鲜', zone: 'freezer', unit: '块', max: 2, initial: 1, shelf: 0.345, x: -0.145, icon: 'Fish', color: '#df896d', note: '厚切鱼排 · 独立包装', columns: 2, spacing: 0.080, scale: 0.75 },
-  { id: 'shrimp', name: '鲜冻虾仁', short: '虾仁', category: '冷冻海鲜', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.345, x: 0.145, icon: 'Shrimp', color: '#df998d', note: '去壳虾仁 · 冷冻保存', columns: 3, spacing: 0.055, scale: 0.65 },
-  { id: 'chicken', name: '冷冻鸡翅', short: '鸡翅', category: '冷冻肉类', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.345, x: 0.375, icon: 'Package', color: '#d6a18a', note: '生鲜鸡翅 · 分装冷冻保存', columns: 3, spacing: 0.052 },
+  { id: 'dumplings', name: '速冻饺子', short: '饺子', category: '冷冻面点', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.545, x: -0.420, icon: 'Snowflake', color: '#6f9e9a', note: '冷冻面点 · 建议 -18°C 保存', columns: 3, spacing: 0.055, scale: 0.65 },
+  { id: 'icecream', name: '香草冰淇淋', short: '冰淇淋', category: '冷冻甜品', zone: 'freezer', unit: '桶', max: 2, initial: 1, shelf: 0.545, x: -0.250, icon: 'IceCreamBowl', color: '#b69cc5', note: '香草风味 · 冷冻保存', columns: 2, spacing: 0.075, scale: 0.9 },
+  { id: 'pizza', name: '速冻披萨', short: '披萨', category: '冷冻即食', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.545, x: -0.050, icon: 'Package', color: '#c9875e', note: '芝士披萨 · 烤箱加热即食', columns: 3, spacing: 0.055, scale: 0.85 },
+  { id: 'hotpot', name: '火锅底料', short: '火锅底料', category: '冷冻调味', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.545, x: 0.180, icon: 'Package', color: '#b94f3f', note: '牛油麻辣 · 冷冻锁香', columns: 2, spacing: 0.055, scale: 0.8 },
+  { id: 'fries', name: '冷冻薯条', short: '薯条', category: '冷冻即食', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.545, x: 0.400, icon: 'Package', color: '#d7ad55', note: '原切薯条 · 无需解冻油炸', columns: 3, spacing: 0.052 },
+  { id: 'buns', name: '小笼包', short: '小笼包', category: '冷冻面点', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.345, x: -0.430, icon: 'Package', color: '#c6aa7d', note: '手工包制 · 蒸热即食', columns: 3, spacing: 0.055, scale: 0.65 },
+  { id: 'salmon', name: '三文鱼排', short: '三文鱼', category: '冷冻海鲜', zone: 'freezer', unit: '块', max: 2, initial: 1, shelf: 0.345, x: -0.260, icon: 'Fish', color: '#df896d', note: '厚切鱼排 · 独立包装', columns: 2, spacing: 0.080, scale: 0.75 },
+  { id: 'shrimp', name: '鲜冻虾仁', short: '虾仁', category: '冷冻海鲜', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.345, x: -0.090, icon: 'Shrimp', color: '#df998d', note: '去壳虾仁 · 冷冻保存', columns: 3, spacing: 0.055, scale: 0.65 },
+  { id: 'meat', name: '冷鲜肉排', short: '肉排', category: '冷冻肉类', zone: 'freezer', unit: '盘', max: 3, initial: 2, shelf: 0.345, x: 0.090, icon: 'Package', color: '#b96c68', note: '分切肉排 · 托盘覆膜冷冻', columns: 2, spacing: 0.055, scale: 0.7 },
+  { id: 'friedShrimp', name: '炸虾球', short: '炸虾球', category: '冷冻即食', zone: 'freezer', unit: '盒', max: 3, initial: 2, shelf: 0.345, x: 0.270, icon: 'Shrimp', color: '#d4a55c', note: '酥炸虾球 · 加热即食', columns: 2, spacing: 0.055, scale: 0.7 },
+  { id: 'chicken', name: '冷冻鸡翅', short: '鸡翅', category: '冷冻肉类', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.345, x: 0.430, icon: 'Package', color: '#d6a18a', note: '生鲜鸡翅 · 分装冷冻保存', columns: 3, spacing: 0.052 },
   { id: 'peas', name: '速冻青豆', short: '青豆', category: '冷冻蔬菜', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.145, x: -0.255, icon: 'Sprout', color: '#70a071', note: '速冻锁鲜 · 无需解冻直接烹饪', columns: 3, spacing: 0.055, scale: 0.8 },
   { id: 'corn', name: '甜玉米粒', short: '玉米粒', category: '冷冻蔬菜', zone: 'freezer', unit: '袋', max: 3, initial: 2, shelf: 0.145, x: 0.255, icon: 'Sprout', color: '#d8b957', note: '甜玉米粒 · 炒饭沙拉皆宜', columns: 3, spacing: 0.055 },
 ];
@@ -373,7 +382,142 @@ function cornModel(seed = 0) {
   return g;
 }
 
-const builders = { dumplings: dumplingsModel, icecream: icecreamModel, peas: peasModel, shrimp: shrimpModel, buns: bunsModel, salmon: salmonModel, milk: milkModel, juice: juiceModel, soda: sodaModel, eggs: eggsModel, yogurt: yogurtModel, cheese: cheeseModel, apple: appleModel, tomato: tomatoModel, blueberry: blueberryModel, carrot: carrotModel, water: waterModel, butter: butterModel, leftovers: leftoversModel, bread: breadModel, watermelon: watermelonModel, banana: bananaModel, cucumber: cucumberModel, broccoli: broccoliModel, pizza: pizzaModel, fries: friesModel, chicken: chickenModel, corn: cornModel };
+function cantaloupeModel() {
+  const g = new THREE.Group();
+  const r = 0.082;
+  mesh(new THREE.SphereGeometry(r, 32, 22), mat('#cbbb7b', 0.76), g, [0, r, 0], [1, 0.90, 1.10]);
+  for (let band = 0; band < 9; band++) {
+    const angle = band * Math.PI / 9;
+    const points = [];
+    for (let i = 0; i <= 28; i++) {
+      const a = i / 28 * Math.PI * 2;
+      points.push(new THREE.Vector3(Math.cos(a) * Math.cos(angle) * (r + .001), r + Math.sin(a) * (r * .90 + .001), Math.cos(a) * Math.sin(angle) * (r * 1.10 + .001)));
+    }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 40, .0014, 4, true), mat('#eee0ac', .86), g);
+  }
+  for (const y of [-.045, -.020, .010, .038]) {
+    const ring = mesh(new THREE.TorusGeometry(Math.sqrt(r*r-y*y)*1.04, .0015, 4, 36), mat('#e6d79c', .86), g, [0, r+y, 0]);
+    ring.rotation.x = Math.PI/2;
+    ring.scale.z = 1.1;
+  }
+  mesh(new THREE.CylinderGeometry(.005, .007, .020, 9), mat('#7d784a', .9), g, [0, .164, 0]);
+  return g;
+}
+
+function strawberryModel() {
+  const g = new THREE.Group();
+  mesh(new RoundedBoxGeometry(.105, .014, .082, 3, .004), mat('#d9c9ad', .85), g, [0, .007, 0]);
+  const positions = [[-.027,-.020],[.025,-.018],[-.030,.022],[.025,.022],[0,.002]];
+  positions.forEach(([x,z], i) => {
+    const berry = mesh(new THREE.SphereGeometry(.023, 18, 14), mat(i%2 ? '#c9444c' : '#df5558', .48), g, [x,.035,z], [1,.85,1]);
+    berry.rotation.y = i*.8;
+    mesh(new THREE.ConeGeometry(.010,.023,12), mat('#c9444c',.5), g, [x,.013,z]).rotation.z = Math.PI;
+    for (let seed=0; seed<5; seed++) {
+      const a=seed*Math.PI*.4;
+      mesh(new THREE.SphereGeometry(.0016,5,4),mat('#f3d39a',.65),g,[x+Math.cos(a)*.018,.037+(seed%2)*.009,z+Math.sin(a)*.018]);
+    }
+    for(let leaf=0;leaf<4;leaf++){
+      const a=leaf*Math.PI/2;
+      const l=mesh(new THREE.ConeGeometry(.005,.020,5),mat('#4f7b49',.8),g,[x+Math.cos(a)*.006,.057,z+Math.sin(a)*.006]);
+      l.rotation.z=Math.PI/2; l.rotation.y=-a;
+    }
+  });
+  return g;
+}
+
+function cherryModel() {
+  const g = new THREE.Group();
+  mesh(new RoundedBoxGeometry(.095,.014,.075,3,.004),mat('#d7c4ab',.85),g,[0,.007,0]);
+  for(let i=0;i<5;i++){
+    const x=-.027+(i%3)*.027,z=-.018+Math.floor(i/3)*.034;
+    mesh(new THREE.SphereGeometry(.017,18,12),mat(i%2?'#9e3044':'#bd4050',.35),g,[x,.025,z],[1,.94,1]);
+    const stem=mesh(new THREE.CylinderGeometry(.0013,.0016,.032,6),mat('#526340',.88),g,[x+.005,.047,z]);
+    stem.rotation.z=-.35;
+  }
+  return g;
+}
+
+function starfruitModel(seed=0) {
+  const g=new THREE.Group();
+  const shape=new THREE.Shape();
+  for(let i=0;i<10;i++){
+    const a=Math.PI/2+i*Math.PI/5;
+    const r=i%2===0?.055:.023;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;
+    if(i===0) shape.moveTo(x,y); else shape.lineTo(x,y);
+  }
+  shape.closePath();
+  const geo=new THREE.ExtrudeGeometry(shape,{depth:.036,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:2});
+  const fruit=mesh(geo,mat(seed%2?'#d8c74f':'#e1d261',.48),g,[0,.057,-.018]);
+  fruit.rotation.y=seed*.35;
+  const edge=mesh(new THREE.TorusGeometry(.038,.0015,5,5),mat('#7f9b4c',.75),g,[0,.057,.021]);
+  edge.scale.set(1,1,.3);
+  return g;
+}
+
+function hotpotModel() {
+  const g=new THREE.Group();
+  mesh(new RoundedBoxGeometry(.080,.100,.030,3,.006),mat('#a94235',.72),g,[0,.050,0]);
+  mesh(new RoundedBoxGeometry(.083,.009,.032,2,.002),mat('#d6aa76',.45,.25),g,[0,.096,0]);
+  mesh(new RoundedBoxGeometry(.083,.009,.032,2,.002),mat('#d6aa76',.45,.25),g,[0,.005,0]);
+  addLabel(g,'火锅','#b13e31',.066,.046,.051,.016);
+  for(const x of [-.018,.018]){
+    const chili=mesh(new THREE.TorusGeometry(.010,.003,6,14,Math.PI*1.25),mat('#d76545',.6),g,[x,.020,.018]);
+    chili.rotation.z=.5;
+  }
+  return g;
+}
+
+function meatModel() {
+  const g=new THREE.Group();
+  mesh(new RoundedBoxGeometry(.120,.018,.085,3,.005),mat('#e7e0d5',.65),g,[0,.009,0]);
+  const steak=mesh(new THREE.SphereGeometry(.043,24,16),mat('#a95454',.55),g,[0,.027,0],[1.20,.22,.80]);
+  steak.rotation.y=.18;
+  const fat=mesh(new THREE.TorusGeometry(.037,.004,8,28),mat('#ead5c1',.65),g,[0,.035,0]);
+  fat.rotation.x=Math.PI/2; fat.scale.set(1.15,.78,1);
+  const film=new THREE.MeshPhysicalMaterial({color:'#edf3ef',transparent:true,opacity:.20,roughness:.15,depthWrite:false});
+  mesh(new RoundedBoxGeometry(.122,.006,.087,2,.003),film,g,[0,.040,0]);
+  return g;
+}
+
+function friedShrimpModel() {
+  const g=new THREE.Group();
+  mesh(new RoundedBoxGeometry(.112,.014,.080,3,.004),mat('#a5b8ae',.65),g,[0,.007,0]);
+  for(let i=0;i<4;i++){
+    const x=-.034+(i%2)*.060,z=-.020+Math.floor(i/2)*.040;
+    mesh(new THREE.SphereGeometry(.023,16,12),mat(i%2?'#d9a54e':'#e4b65d',.88),g,[x,.032,z],[1,.85,1]);
+    for(let crumb=0;crumb<3;crumb++) mesh(new THREE.SphereGeometry(.003,6,5),mat('#f0cc7b',.9),g,[x-.010+crumb*.009,.050,z+.004]);
+    const tail=mesh(new THREE.ConeGeometry(.010,.025,5),mat('#dc8575',.7),g,[x+.025,.035,z]);
+    tail.rotation.z=-Math.PI/2;
+  }
+  return g;
+}
+
+function cheeseSticksModel() {
+  const g=new THREE.Group();
+  mesh(new RoundedBoxGeometry(.080,.105,.026,3,.005),mat('#7299b9',.65),g,[0,.0525,0]);
+  addLabel(g,'奶酪','#658ca9',.062,.034,.069,.014);
+  for(let i=0;i<3;i++){
+    const x=-.021+i*.021;
+    mesh(new THREE.CylinderGeometry(.004,.004,.046,8),mat('#f2e9cd',.7),g,[x,.026,.016]);
+    mesh(new THREE.SphereGeometry(.006,10,8),mat('#e3c75f',.65),g,[x,.052,.016],[1,1.3,.5]);
+  }
+  return g;
+}
+
+function chipsModel() {
+  const g=new THREE.Group();
+  mesh(new RoundedBoxGeometry(.080,.115,.036,4,.010),mat('#d8b83e',.48,.08),g,[0,.0575,0]);
+  for(const y of [.006,.110]) mesh(new RoundedBoxGeometry(.086,.010,.038,2,.002),mat('#b99a33',.45,.12),g,[0,y,0]);
+  addLabel(g,'薯片','#87934a',.066,.042,.064,.019);
+  for(const [x,y] of [[-.018,.028],[.015,.030]]){
+    const chip=mesh(new THREE.CylinderGeometry(.015,.015,.002,20),mat('#edd77e',.75),g,[x,y,.021]);
+    chip.rotation.x=Math.PI/2; chip.scale.x=1.2;
+  }
+  return g;
+}
+
+const builders = { dumplings: dumplingsModel, icecream: icecreamModel, peas: peasModel, shrimp: shrimpModel, buns: bunsModel, salmon: salmonModel, milk: milkModel, juice: juiceModel, soda: sodaModel, eggs: eggsModel, yogurt: yogurtModel, cheese: cheeseModel, apple: appleModel, tomato: tomatoModel, blueberry: blueberryModel, carrot: carrotModel, water: waterModel, butter: butterModel, leftovers: leftoversModel, bread: breadModel, watermelon: watermelonModel, banana: bananaModel, cucumber: cucumberModel, broccoli: broccoliModel, pizza: pizzaModel, fries: friesModel, chicken: chickenModel, corn: cornModel, cantaloupe: cantaloupeModel, strawberry: strawberryModel, cherry: cherryModel, starfruit: starfruitModel, hotpot: hotpotModel, meat: meatModel, friedShrimp: friedShrimpModel, cheeseSticks: cheeseSticksModel, chips: chipsModel };
 
 export function createFoodModel(id, seed = 0) {
   const model = builders[id](seed);
