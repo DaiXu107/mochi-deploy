@@ -5,6 +5,8 @@
 >
 > 返回 [README.md](README.md)
 
+- **2026-12-18**：**冰箱两处修复**（用户报「冰箱食材弹窗在手机上显示空间太小」「自添加食材并没有显示在清单里」）。① 手机端底部「冰箱库存」面板 41dvh → 55dvh（`#viewport` 底距同步 `calc(56dvh + 18px)`），头部压紧（标题 nowrap 不再折成两行、按钮字号/间距收小、筛选钮 44→40px）：列表可视区从 ≈155px（≈2 行）增到约 5 行；② 自定义商品保存改由主应用落库（`mochi:fridge-custom-add` → `wr('fridge-custom', ...)` 走 xyStore 内存/LS/IDB 一致 → `syncCustom()` → 重载 3D 页），不再由 3D 页直接写 localStorage + `location.reload()`；重载后 3D 页按 `sessionStorage` 的 `fr-new-custom` 自动滚到新条目并高亮 2.4s；重名会提示；③ 顺带：切换联系人时重设 iframe 的 `?cid=`（以前换人后冰箱仍读写旧联系人数据）；④ 顺带：库存 0 的食材（含新加的自定义）不再被误显成「已过期」（dl=null 被 null<=0 命中），只显示「保质期 N 天」。源码：`fridge/index.html`、`fridge/src/scene.js`、`src/js/fridge.js`。
+
 - **2026-12-18**：**饭点新增「推荐菜色」卡片**（用户要求：饭点除了吃饭提醒，概率弹出推荐菜色卡片，菜品从「吃什么」当前菜单随机）。`p2-features.js` 的 `eatRemindFire` 在提醒发出后按 `EAT_MEAL_CARD_PROB`（50%）再发一张 `special:'meal-pick'` 卡：菜名 `eatDishes()` 随机 + 尾句池 5 句（「热热的，也不麻烦。」等）拼正文「{菜}怎么样？{尾句}」，标题「别饿着」。`chat.js` 渲染该卡：默认跟聊天气泡走（并跟「卡片不套用聊天气泡」开关），两个胶囊钮「换一样」（从当前菜单重新抽一道、排除当前菜，改 `rec.mealDish/mealComment/text` 并落盘）/「就吃这个」（标记 `mealPicked=1`、发用户消息「就吃{菜}」、TA 回新增 4 句 `MEAL_PICK_OK`、并 `eatPushHistory` 记进「吃什么」历史）。`addIn` 白名单透传 mealDish/mealComment。源码：`src/js/p2-features.js`、`src/js/chat.js`、`src/css/chat-main.css`。
 
 - **2026-12-18**：**查岗卡按键重点色从气泡提取 + 聊天设置新增「卡片不套用聊天气泡」**（用户要求）。① 气泡模式下卡片文字改为继承气泡字色；圆钮「拍」底=`currentColor`（即气泡字色）、字色=气泡底色（`--cs-in-surface`/`--msg-in-bg`，用 `-webkit-text-fill-color` 写）；宽按钮用 `color-mix(currentColor 10%)`（老内核回落 rgba 灰）；正文/状态行用 `opacity:.55` 当次要色。② 聊天设置 → 功能 → 消息 → 新增「查岗卡片」分组开关「卡片不套用聊天气泡」（存 `cs-photock-card`，每联系人独立，默认关）：开=回到居中独立白卡（`.msg-ask .msg-photo-card`，不跟气泡配色），关=聊天气泡。切换即触发 `photock-card-changed` 重渲染当前聊天。源码：`src/js/chat.js`、`src/js/chat-settings.js`、`src/css/chat-main.css`、`src/template.html`。
