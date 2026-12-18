@@ -5,6 +5,8 @@
 >
 > 返回 [README.md](README.md)
 
+- **2026-12-18**：**查岗卡按键重点色从气泡提取 + 聊天设置新增「卡片不套用聊天气泡」**（用户要求）。① 气泡模式下卡片文字改为继承气泡字色；圆钮「拍」底=`currentColor`（即气泡字色）、字色=气泡底色（`--cs-in-surface`/`--msg-in-bg`，用 `-webkit-text-fill-color` 写）；宽按钮用 `color-mix(currentColor 10%)`（老内核回落 rgba 灰）；正文/状态行用 `opacity:.55` 当次要色。② 聊天设置 → 功能 → 消息 → 新增「查岗卡片」分组开关「卡片不套用聊天气泡」（存 `cs-photock-card`，每联系人独立，默认关）：开=回到居中独立白卡（`.msg-ask .msg-photo-card`，不跟气泡配色），关=聊天气泡。切换即触发 `photock-card-changed` 重渲染当前聊天。源码：`src/js/chat.js`、`src/js/chat-settings.js`、`src/css/chat-main.css`、`src/template.html`。
+
 - **2026-12-18**：**查岗文案扩到 15 版（5 类，标题+正文成对随机）**（用户：「多写几版查岗卡片文案，例如撒娇的，傲娇的不同类型」）。`PHOTO_CHECK_ASK` 从 1 句改为 15 组 `{t: 标题, x: 正文}`：撒娇 3 / 傲娇 3 / 温柔 3 / 正经查岗 3 / 俏皮 3；`chatAddPhotoCheck` 抽一组后正文进 `rec.text`、标题进 `rec.pcTitle`（`chatAddSystem` 白名单与 `addIn` 的 `addRec` 各加一处透传）；渲染时标题读 `rec.pcTitle`，老卡片无此字段回落「想看看你现在在哪」。正文仍走「斜体 + 中文双引号」渲染。源码：`src/js/chat.js`。
 
 - **2026-12-18**：**查岗卡正文排版微调**（用户：「第二行比第一行减小一个字号，改为斜体。加个双引号」）。`.pc-tx` 字号 14→13px、`font-style:italic`；渲染时在正文外包中文双引号 `“…”`（历史卡片文本不变也一并显示引号）。源码：`src/js/chat.js`、`src/css/chat-main.css`。
