@@ -5,6 +5,8 @@
 >
 > 返回 [README.md](README.md)
 
+- **2026-12-18**：**兔咪超市小票特殊编号删除 1007 和 518**（用户：「兔咪超市小票里的特殊编号1007和518删一下，其他特殊编号照旧」）。`src/js/fridge.js` 的 `SPECIAL` 由 12 个删到 10 个：`['0306','5201314','1016','418','999','888','520','1314','233','666']`（小票流水号 / 会员尾号 / 客服热线共用这个池）。源码：`src/js/fridge.js`。
+
 - **2026-12-18**：**从压缩包提取新增食材建模**（用户：「我增加了一些建模，你从文件夹里提取」；附 Kimi_Agent_双门冰箱交互.zip）。① `fridge/src/food.js`：FOOD_TYPES 28 → 37 类（新增 `chips` 原味薯片、`cheeseSticks` 奶酪棒、`cantaloupe` 哈密瓜、`strawberry` 草莓、`cherry` 樱桃、`starfruit` 杨桃、`hotpot` 火锅底料、`meat` 冷鲜肉排、`friedShrimp` 炸虾球），并同步压缩包里的新摆放 x 坐标；新增 9 个建模函数（网纹瓜纹、带叶草莓、带柄樱桃、五角杨桃、火锅包装、托盘覆膜肉排、炸虾球、奶酪棒、袋装薯片）与 builders 映射（本地保留自己的 `createFoodInstances`：xOff/zOff/modelId 供自定义商品套模型）。② `src/js/fridge.js`：主应用 ITEMS/PRICE/emojiOf 同步到 37 类（除 9 类新的，还补上原来只在 3D 页的 chicken/peas/corn 3 类，之前主应用库存/价格里没有它们）；新增 `seedNewItems()`：首次打开冰箱给这 12 类一次性初始库存（写 `fridge-seed-v2` 标记，只跑一次）让新建模直接可见。③ `fridge/index.html` 副标题「28 类食材」→「37 类食材」。压缩包里的冰箱主体与本地一致（仅 import 写法不同）未改；包里的 scene.js 本地功能更多，未覆盖。
 
 - **2026-12-18**：**手机端「冰箱库存」面板可上下拖拉调高**（用户：「我想要冰箱库存页面可以上下划拉」）。面板顶部新增拖动条 `.panel-grip`（仅 ≤760px 显示），`pointerdown/move/up` 拖动时改 `--inv-h`（面板 `height: var(--inv-h, 55dvh)`、`#viewport` 底距 `calc(var(--inv-h) + 24px)` 跟随缩放）并调 `resize()` 让 3D 画布同步；高度自由 20%~92%（屏高）不吸附；不记忆——刷新/打开回默认 55dvh；窗体重排/转屏（非拖动中）也清回默认。源码：`fridge/index.html`、`fridge/src/scene.js`。
