@@ -6403,17 +6403,24 @@ appendMsg(m);
 maybeScrollChatBottom(rec.side);
 return m;
 }
-// 2026-11-23：拍照查岗卡（TA 发来 → 你拍照 / 拒绝）
+// 2026-11-23：拍照查岗卡（TA 发来 → 你拍照 / 发语音）
 if (rec.special === 'photo-check') {
   m.className = 'msg-ask';
   const st = rec.pcStatus || 'pending';
+  // 2026-12-18：状态行——语音分支显示可回听的语音条（rec.voice）；其余为文字状态
   const btns = st === 'pending'
-    ? '<div class="pc-acts"><button class="pc-btn primary" data-pc="shoot">拍</button><button class="pc-btn" data-pc="refuse">先发句语音也行</button></div>'
-    : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
+    ? '<div class="pc-acts"><button class="pc-btn primary" data-pc="shoot">拍</button><button class="pc-btn" data-pc="voice">先发句语音也行</button></div>'
+    : (st === 'voice' && rec.voice)
+      ? '<div class="pc-voice"></div>'
+      : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'voice' ? '已发语音' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
   m.innerHTML = '<div class="msg-photo-card">' +
     '<div class="pc-hd">想看看你现在在哪</div>' +
     '<p class="pc-tx">' + escTxt(T(rec.text || '')) + '</p>' + btns + '</div>';
   m.dataset.idx = __msgAt;
+  const pcv = m.querySelector('.pc-voice');
+  if (pcv && rec.voice) {
+    try { fillVoiceBubble(pcv, '语音 ' + (rec.pcVoiceDur || '') + '″|||' + rec.voice); } catch (e) {}
+  }
   const shoot = m.querySelector('[data-pc="shoot"]');
   if (shoot) shoot.addEventListener('click', function () {
     const inp = document.createElement('input');
@@ -6438,11 +6445,26 @@ if (rec.special === 'photo-check') {
     };
     inp.click();
   });
-  m.querySelector('[data-pc="refuse"]') && m.querySelector('[data-pc="refuse"]').addEventListener('click', function () {
-    rec.pcStatus = 'refused';
-    try { addIn(PHOTO_CHECK_NO[Math.floor(Math.random() * PHOTO_CHECK_NO.length)]); } catch (e) {}
-    try { saveMsgs(); } catch (e) {}
-    m.querySelector('.pc-acts').outerHTML = '<div class="pc-state">你拒绝了这次查岗</div>';
+  m.querySelector('[data-pc="voice"]') && m.querySelector('[data-pc="voice"]').addEventListener('click', function (e) {
+    // 2026-12-18：真发语音——打开底部录音面板；录好的语音只显示在卡片里（点播放回听），不发独立气泡
+    // 必须拦冒泡：document 级「点面板外就关语音面板」监听会把刚打开的面板立刻关掉（同 micBtn 入口）
+    e.stopPropagation();
+    try {
+      if (typeof window.openVoicePanelFor !== 'function') { toast('当前版本不支持录音'); return; }
+      window.openVoicePanelFor(function (dataUrl, durSec) {
+        try {
+          rec.pcStatus = 'voice';
+          rec.voice = dataUrl;
+          rec.pcVoiceDur = durSec;
+          try { addIn(PHOTO_CHECK_VOICE_OK[Math.floor(Math.random() * PHOTO_CHECK_VOICE_OK.length)]); } catch (e) {}
+          try { saveMsgs(); } catch (e) {}
+          const acts = m.querySelector('.pc-acts');
+          if (acts) acts.outerHTML = '<div class="pc-voice"></div>';
+          const pv = m.querySelector('.pc-voice');
+          if (pv) fillVoiceBubble(pv, '语音 ' + durSec + '″|||' + dataUrl);
+        } catch (e) {}
+      });
+    } catch (e) {}
   });
   appendMsg(m);
   maybeScrollChatBottom('in');
@@ -7799,6 +7821,14 @@ const PHOTO_CHECK_OK = [
   '嗯，看到就放心了。',
   '还算老实，记你一功。',
   '不错不错，继续保持。'
+];
+// 2026-12-18：语音查岗专属回复（点「先发句语音也行」发完语音后回）
+const PHOTO_CHECK_VOICE_OK = [
+  '听到你声音了，这次算你过关。',
+  '嗯，听见你说话就放心了。',
+  '声音听着挺乖的，这还差不多。',
+  '行吧，听你亲口说了，这次信你。',
+  '不错不错，声音比照片还老实。'
 ];
 const PHOTO_CHECK_NO = [
   '这次先放过你，下次可没这么好运。',

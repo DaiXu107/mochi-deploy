@@ -2001,6 +2001,8 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 .pc-btn.primary:active { transform:scale(.96); opacity:.9; }
 .pc-btn:not(.primary):active { transform:scale(.98); background:#e8e3d7; }
 .pc-state { margin-top:12px; font-size:13px; line-height:1.5; color:#8a8578; }
+.pc-voice { margin-top:12px; color:#242220; }
+.pc-voice .msg-voice { max-width:100%; }
 [data-theme="dark"] .msg-photo-card { background:#1e1e1e; border-color:rgba(255,255,255,.1); color:#f0f0f0; }
 [data-theme="dark"] .msg-photo-card .pc-hd { color:#f0f0f0; }
 [data-theme="dark"] .msg-photo-card .pc-tx { color:#9a9a9a; }
@@ -2008,3 +2010,4 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 [data-theme="dark"] .msg-photo-card .pc-btn.primary { background:#f0f0f0; color:#161616; }
 [data-theme="dark"] .msg-photo-card .pc-btn:not(.primary):active { background:#3a3a3a; }
 [data-theme="dark"] .msg-photo-card .pc-state { color:#9a9a9a; }
+[data-theme="dark"] .msg-photo-card .pc-voice { color:#f0f0f0; }
