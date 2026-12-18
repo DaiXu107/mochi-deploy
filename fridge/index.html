@@ -97,6 +97,8 @@
       display: flex; flex-direction: column; overflow: hidden; border: 1px solid oklch(1 0 0 / .85);
       border-radius: 22px; background: var(--surface); box-shadow: var(--shadow);
     }
+    /* 2026-12-18：手机端库存面板拖动条（桌面侧栏布局不显示） */
+    .panel-grip { display: none; }
     .panel-header { padding: 24px 24px 17px; }
     .panel-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .panel-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .02em; }
@@ -217,12 +219,17 @@
       .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
       .brand-title { font-size: 20px; }
       .brand-sub { font-size: 10px; }
-      #viewport { inset: 0 0 calc(56dvh + 18px) 0; }
+      #viewport { inset: 0 0 calc(var(--inv-h, 55dvh) + 24px) 0; }
       .scene-meta { left: 18px; top: 75px; }
       .scene-meta .eyebrow, .scene-meta h1, .temperature { display: none; }
-      /* 2026-12-18：手机端库存面板加高（41dvh→55dvh），并压紧头部——原来列表区只剩 155px（约 2 行） */
-      .inventory-panel { top: auto; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; height: 55dvh; border-radius: 18px; }
-      .panel-header { padding: 12px 14px 8px; }
+      /* 2026-12-18：手机端库存面板加高（41dvh→55dvh），并压紧头部——原来列表区只剩 155px（约 2 行）；
+         高度走 --inv-h 变量，面板顶部拖动条可上下拖拉（20%~92% 自由高度，不吸附、不记忆） */
+      .inventory-panel { top: auto; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; height: var(--inv-h, 55dvh); border-radius: 18px; }
+      .panel-grip { display: flex; align-items: center; justify-content: center; flex: none; height: 22px; touch-action: none; cursor: ns-resize; }
+      .panel-grip span { width: 42px; height: 5px; border-radius: 999px; background: #cfd6cf; }
+      body.inv-dragging { -webkit-user-select: none; user-select: none; }
+      .panel-header { flex: none; padding: 6px 14px 8px; }
+      .panel-footer { flex: none; }
       .panel-title { font-size: 16px; white-space: nowrap; }
       .panel-title-row { gap: 8px; margin-bottom: 8px; }
       .title-actions { gap: 4px; }
@@ -284,6 +291,7 @@
   </main>
 
   <aside class="inventory-panel" aria-labelledby="inventory-title">
+    <div class="panel-grip" id="panel-grip" title="上下拖动调整高度" aria-label="上下拖动调整高度"><span></span></div>
     <div class="panel-header">
       <div class="panel-title-row"><h2 class="panel-title" id="inventory-title">冰箱库存</h2><div class="title-actions"><button class="mini-fill" id="quick-fill" type="button">补满</button><button class="mini-fill" id="clear-expired" type="button">清过期</button><button class="mini-fill" id="custom-add" type="button">＋ 自定义</button><span class="count-badge" id="total-count">0 件</span></div></div>
       <p class="panel-caption">四门分区 · 28 类食材</p>

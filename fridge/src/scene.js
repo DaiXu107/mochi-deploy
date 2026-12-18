@@ -710,6 +710,44 @@ function resize() {
   renderer.render(scene, camera);
 }
 
+// 2026-12-18：手机端「冰箱库存」面板可上下拖拉调高（自由高度 20%~92%，不吸附、不记忆，每次默认 55dvh）
+function initPanelDrag() {
+  const panel = document.querySelector('.inventory-panel');
+  const grip = document.getElementById('panel-grip');
+  if (!panel || !grip) return;
+  const mq = window.matchMedia('(max-width: 760px)');
+  let drag = null;
+  function applyH(px) {
+    const vh = window.innerHeight;
+    const h = Math.max(vh * 0.20, Math.min(vh * 0.92, px));
+    document.documentElement.style.setProperty('--inv-h', h + 'px');
+    try { resize(); } catch (e) {}
+  }
+  grip.addEventListener('pointerdown', (e) => {
+    if (!mq.matches) return;
+    drag = { y: e.clientY, h: panel.getBoundingClientRect().height, id: e.pointerId };
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    document.body.classList.add('inv-dragging');
+    e.preventDefault();
+  });
+  grip.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    applyH(drag.h + (drag.y - e.clientY));
+  });
+  function end() {
+    if (!drag) return;
+    drag = null;
+    document.body.classList.remove('inv-dragging');
+  }
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
+  grip.addEventListener('lostpointercapture', end);
+  // 不记忆：窗体重排/转屏（且没在拖）→ 回默认 55dvh
+  window.addEventListener('resize', () => {
+    if (!drag) document.documentElement.style.removeProperty('--inv-h');
+  });
+}
+
 function updateAnimations(dt) {
   const smoothing = reducedMotion ? 1 : 1 - Math.exp(-dt * 7.5);
   for (const side of DOOR_SIDES) {
@@ -814,6 +852,7 @@ async function init() {
   updateDoorUI();
   resize();
   addEventListener('resize', resize);
+  initPanelDrag();
   updateAnimations(0);
   draw();
 
