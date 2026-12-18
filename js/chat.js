@@ -5836,10 +5836,7 @@ addOut('拍张照给我看看？我想看看你那边。');
 setTimeout(function () {
 let img = '';
 try {
-const raw = window.xyStore('xy-home-v2').get('feed-posts');
-const arr = raw ? JSON.parse(raw) : [];
-const imgs = [];
-(arr || []).forEach(function (p) { if (p && p.img) imgs.push(p.img); if (p && p.images) p.images.forEach(function (u) { imgs.push(u); }); });
+const imgs = (window.getMediaCards && window.getMediaCards('image')) || [];
 if (imgs.length) img = imgs[Math.floor(Math.random() * imgs.length)];
 } catch (e) {}
 if (img) { try { addRec({ side: 'in', type: 'image', text: img, ts: Date.now() }); } catch (e) {} }
