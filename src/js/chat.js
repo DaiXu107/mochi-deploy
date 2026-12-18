@@ -7828,10 +7828,9 @@ window.chatUserPhotoCheck = function () {
     setTimeout(function () {
       let img = '';
       try {
-        const raw = window.xyStore('xy-home-v2').get('feed-posts');
-        const arr = raw ? JSON.parse(raw) : [];
-        const imgs = [];
-        (arr || []).forEach(function (p) { if (p && p.img) imgs.push(p.img); if (p && p.images) p.images.forEach(function (u) { imgs.push(u); }); });
+        // 2026-12-18：改从当前联系人字卡库「图片」分类（专属 + 公用合并）随机抽一张；
+        // 此前读全局朋友圈 feed-posts，朋友圈没图就固定回一句
+        const imgs = (window.getMediaCards && window.getMediaCards('image')) || [];
         if (imgs.length) img = imgs[Math.floor(Math.random() * imgs.length)];
       } catch (e) {}
       if (img) { try { addRec({ side: 'in', type: 'image', text: img, ts: Date.now() }); } catch (e) {} }
