@@ -6408,10 +6408,10 @@ if (rec.special === 'photo-check') {
   m.className = 'msg-ask';
   const st = rec.pcStatus || 'pending';
   const btns = st === 'pending'
-    ? '<div class="pc-acts"><button class="pc-btn primary" data-pc="shoot">拍一张</button><button class="pc-btn" data-pc="refuse">拒绝</button></div>'
+    ? '<div class="pc-acts"><button class="pc-btn primary" data-pc="shoot">拍</button><button class="pc-btn" data-pc="refuse">先发句语音也行</button></div>'
     : '<div class="pc-state">' + (st === 'done' ? '已拍照' : st === 'refused' ? '你拒绝了这次查岗' : '') + '</div>';
   m.innerHTML = '<div class="msg-photo-card">' +
-    '<div class="pc-hd">📷 紧急查岗</div>' +
+    '<div class="pc-hd">想看看你现在在哪</div>' +
     '<p class="pc-tx">' + escTxt(T(rec.text || '')) + '</p>' + btns + '</div>';
   m.dataset.idx = __msgAt;
   const shoot = m.querySelector('[data-pc="shoot"]');
@@ -7791,12 +7791,7 @@ if (S.legacy && oldName !== S.legacy && hist.indexOf(S.legacy) < 0) window.chatS
 
 // 拍照查岗文案
 const PHOTO_CHECK_ASK = [
-  '紧急查岗！拍一下离你最近的东西，让我看看你在干嘛。',
-  '突然查岗：随手拍一张你眼前的东西，不许挑角度。',
-  '紧急查岗，别动，拍一张你现在面前的东西发我。',
-  '查岗时间到～拍一下离你最近的东西，证明你在好好待着。',
-  '现在、立刻，拍一张你身边最近的东西给我看看。',
-  '突击查岗：镜头对准离你最近的东西，拍一张。'
+  '拍一张现在的样子给我吧，就一张，不会很麻烦。'
 ];
 const PHOTO_CHECK_OK = [
   '这还差不多，看着挺乖的。',
