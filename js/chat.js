@@ -4768,6 +4768,66 @@ appendMsg(m);
 maybeScrollChatBottom('in');
 return m;
 }
+if (rec.special === 'meal-pick') {
+let mpCardOnly = false;
+try { mpCardOnly = store.get('cs-photock-card') === '1'; } catch (e) {}
+if (mpCardOnly) {
+m.className = 'msg-ask';
+} else {
+m.className = 'msg ' + (rec.side === 'out' ? 'msg-out' : 'msg-in');
+const mpTime = rec.ts ? '<span class="msg-time">' + fmtTime(rec.ts) + '</span>' : '';
+const mpSide = '<div class="msg-side"><div class="msg-av"></div>' + mpTime + '</div>';
+m.innerHTML = rec.side === 'out'
+? '<div class="msg-bubble"></div>' + mpSide
+: mpSide + '<div class="msg-bubble"></div>';
+try { fillAvatar(m.querySelector('.msg-av'), rec.side === 'out' ? 'cs-avatar-user' : 'cs-avatar-partner'); } catch (e) {}
+}
+const mpPicked = rec.mealPicked === '1';
+const mpDish = rec.mealDish || String(rec.text || '').split('怎么样？')[0] || '';
+const mpBtns = mpPicked
+? '<div class="meal-state">就吃' + escTxt(mpDish) + '</div>'
+: '<div class="meal-actions"><button class="meal-btn secondary" data-mp="reroll">换一样</button><button class="meal-btn primary" data-mp="pick">就吃这个</button></div>';
+const mpInner = '<div class="meal-card">' +
+'<div class="meal-title">别饿着</div>' +
+'<p class="meal-desc">' + escTxt(T(rec.text || '')) + '</p>' + mpBtns + '</div>';
+if (mpCardOnly) m.innerHTML = mpInner;
+else m.querySelector('.msg-bubble').innerHTML = mpInner;
+m.dataset.idx = __msgAt;
+const mpReroll = m.querySelector('[data-mp="reroll"]');
+if (mpReroll) mpReroll.addEventListener('click', function () {
+try {
+const pool = (window.eatMealCardDishes ? window.eatMealCardDishes() : []) || [];
+if (!pool.length) { toast('当前菜单是空的，先去「吃什么」加点菜'); return; }
+let dish = pool[Math.floor(Math.random() * pool.length)];
+if (pool.length > 1 && dish === rec.mealDish) {
+const others = pool.filter(function (d) { return d !== rec.mealDish; });
+dish = others[Math.floor(Math.random() * others.length)] || dish;
+}
+const cmt = MEAL_CARD_COMMENTS[Math.floor(Math.random() * MEAL_CARD_COMMENTS.length)];
+rec.mealDish = dish; rec.mealComment = cmt;
+rec.text = dish + '怎么样？' + cmt;
+try { saveMsgs(); } catch (e) {}
+const d = m.querySelector('.meal-desc'); if (d) d.textContent = rec.text;
+} catch (e) {}
+});
+const mpPick = m.querySelector('[data-mp="pick"]');
+if (mpPick) mpPick.addEventListener('click', function () {
+try {
+const curDish = rec.mealDish || mpDish; // 换过菜后取最新菜名
+rec.mealPicked = '1';
+try { saveMsgs(); } catch (e) {}
+try { addOut('就吃' + curDish); } catch (e) {}
+try { addIn(MEAL_PICK_OK[Math.floor(Math.random() * MEAL_PICK_OK.length)]); } catch (e) {}
+try { if (window.eatMealCardAccept) window.eatMealCardAccept(curDish); } catch (e) {}
+try { saveMsgs(); } catch (e) {}
+const acts = m.querySelector('.meal-actions');
+if (acts) acts.outerHTML = '<div class="meal-state">就吃' + escTxt(curDish) + '</div>';
+} catch (e) {}
+});
+appendMsg(m);
+maybeScrollChatBottom('in');
+return m;
+}
 if (rec.special === 'poke' || rec.special === 'ask-msg') {
 const isMailNotice = rec.mailNotice || (typeof rec.text === 'string' && /(给你寄来了一封信|寄来一份本周摸鱼小结|给你回了信|写了一封信)/.test(rec.text));
 m.className = 'msg-poke' + (isMailNotice ? ' mail-notice' : '');
@@ -5769,7 +5829,7 @@ try { window.playSfx('in'); } catch (e) {}
 const _tagMood = opts.tag ? [{ tag: String(opts.tag), label: opts.tagNoDup ? '' : String(text) }] : null;
 const _tagExtra = Array.isArray(opts.tagExtra) ? opts.tagExtra.filter(md => md && String(md.tag || '').trim()).map(md => ({ tag: String(md.tag), label: md.label == null ? '' : String(md.label) })) : null;
 const _tagMerged = (_tagExtra && _tagExtra.length) ? (_tagMood ? _tagMood.concat(_tagExtra) : _tagExtra) : _tagMood;
-return addRec({ side: 'in', text: text, initiative: opts.initiative, special: opts.special, rateAllow: opts.rateAllow, game: opts.game, quote: opts.quote, qidx: opts.qidx, type: opts.type, img: opts.img, parts: opts.parts, mailNotice: opts.mailNotice, gInv: opts.gInv, silent: opts.silent, nightAllow: opts.nightAllow, askQuestion: opts.askQuestion, askStatus: opts.askStatus, askOptions: opts.askOptions, askType: opts.askType, choiceQuestion: opts.choiceQuestion, choiceOptions: opts.choiceOptions, choicePref: opts.choicePref, choiceCat: opts.choiceCat, choiceStatus: opts.choiceStatus, choiceAnswer: opts.choiceAnswer, choiceReply: opts.choiceReply, choiceMatch: opts.choiceMatch, curiousQuestion: opts.curiousQuestion, curiousQuick: opts.curiousQuick, curiousReplies: opts.curiousReplies, curiousFollowup: opts.curiousFollowup, curiousQid: opts.curiousQid, curiousCat: opts.curiousCat, curiousStatus: opts.curiousStatus, curiousAnswer: opts.curiousAnswer, curiousReply: opts.curiousReply, roastText: opts.roastText, roastCat: opts.roastCat, roastStatus: opts.roastStatus, roastAnswer: opts.roastAnswer, roastReply: opts.roastReply, rpAmount: opts.rpAmount, rpWish: opts.rpWish, rpStatus: opts.rpStatus, rpTs: opts.rpTs, rpCover: opts.rpCover, askFen: opts.askFen, askTs: opts.askTs, deskCk: opts.deskCk, deskCkDir: opts.deskCkDir, surveyTs: opts.surveyTs, surveyQs: opts.surveyQs, surveyStatus: opts.surveyStatus, surveyAnswers: opts.surveyAnswers, dedupExempt: opts.dedupExempt, nickKeep: opts.nickKeep, mood: opts.mood || _tagMerged || undefined, pcTitle: opts.pcTitle });
+return addRec({ side: 'in', text: text, initiative: opts.initiative, special: opts.special, rateAllow: opts.rateAllow, game: opts.game, quote: opts.quote, qidx: opts.qidx, type: opts.type, img: opts.img, parts: opts.parts, mailNotice: opts.mailNotice, gInv: opts.gInv, silent: opts.silent, nightAllow: opts.nightAllow, askQuestion: opts.askQuestion, askStatus: opts.askStatus, askOptions: opts.askOptions, askType: opts.askType, choiceQuestion: opts.choiceQuestion, choiceOptions: opts.choiceOptions, choicePref: opts.choicePref, choiceCat: opts.choiceCat, choiceStatus: opts.choiceStatus, choiceAnswer: opts.choiceAnswer, choiceReply: opts.choiceReply, choiceMatch: opts.choiceMatch, curiousQuestion: opts.curiousQuestion, curiousQuick: opts.curiousQuick, curiousReplies: opts.curiousReplies, curiousFollowup: opts.curiousFollowup, curiousQid: opts.curiousQid, curiousCat: opts.curiousCat, curiousStatus: opts.curiousStatus, curiousAnswer: opts.curiousAnswer, curiousReply: opts.curiousReply, roastText: opts.roastText, roastCat: opts.roastCat, roastStatus: opts.roastStatus, roastAnswer: opts.roastAnswer, roastReply: opts.roastReply, rpAmount: opts.rpAmount, rpWish: opts.rpWish, rpStatus: opts.rpStatus, rpTs: opts.rpTs, rpCover: opts.rpCover, askFen: opts.askFen, askTs: opts.askTs, deskCk: opts.deskCk, deskCkDir: opts.deskCkDir, surveyTs: opts.surveyTs, surveyQs: opts.surveyQs, surveyStatus: opts.surveyStatus, surveyAnswers: opts.surveyAnswers, dedupExempt: opts.dedupExempt, nickKeep: opts.nickKeep, mood: opts.mood || _tagMerged || undefined, pcTitle: opts.pcTitle, mealDish: opts.mealDish, mealComment: opts.mealComment });
 }
 function addInTyped(items, opts, firstDelay) {
 try {
@@ -5862,6 +5922,13 @@ const PHOTO_CHECK_VOICE_OK = [
 '行吧，听你亲口说了，这次信你。',
 '不错不错，声音比照片还老实。'
 ];
+const MEAL_PICK_OK = [
+'好嘞，那就吃这个，别磨蹭啦。',
+'行，就它了，趁热吃。',
+'好，吃这个吧，吃完跟我说一声。',
+'嗯嗯，快去弄吧，别饿着。'
+];
+const MEAL_CARD_COMMENTS = ['热热的，也不麻烦。', '简单又顶饱。', '想想就香，来一份吧。', '不折腾，吃完正好。', '暖暖胃，刚刚好。'];
 const PHOTO_CHECK_NO = [
 '这次先放过你，下次可没这么好运。',
 '行吧，这次就算了。',

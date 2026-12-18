@@ -2900,6 +2900,18 @@ const DEF_EAT_REMIND_CARE = ['吃了什么呀？说给我听听', '吃饱了吗�
 const DEF_EAT_REMIND_NIGHT = ['夜深了，饿不饿？想吃点夜宵吗', '这个点还没睡呀，要不要来点夜宵', '饿着肚子睡觉可不好，去弄点吃的吧', '夜宵别吃太撑，留点肚子给梦', '偷偷问一句，今晚想吃夜宵吗', '去煮碗热乎的面吧，我陪你吃', '深夜的胃，也该被好好对待', '别只啃饼干，夜宵也要认真吃', '吃夜宵的人，今晚会做甜甜的梦', '要不要我给你留一盏灯，你去觅食'];
 const DEF_EAT_REMIND_NIGHT_CARE = ['夜宵吃的什么呀？说给我听听', '吃饱了就快去睡，别熬太晚', '吃完夜宵记得刷个牙再睡哦', '太晚就别吃太辣的，伤胃', '夜宵吃完了就躺下吧，我守着'];
 const EAT_REMIND_WINDOWS = [['breakfast', 390, 570], ['lunch', 660, 810], ['dinner', 1020, 1170], ['nightcap', 1290, 1410]];
+const EAT_MEAL_CARD_PROB = 50; // 提醒发出后再弹卡片的概率（%）
+const EAT_MEAL_CARD_COMMENTS = ['热热的，也不麻烦。', '简单又顶饱。', '想想就香，来一份吧。', '不折腾，吃完正好。', '暖暖胃，刚刚好。'];
+function eatMealCardFire() {
+const dishes = eatDishes();
+if (!dishes.length) return;
+const dish = dishes[Math.floor(Math.random() * dishes.length)];
+const comment = EAT_MEAL_CARD_COMMENTS[Math.floor(Math.random() * EAT_MEAL_CARD_COMMENTS.length)];
+const desc = dish + '怎么样？' + comment;
+if (window.chatAddIn) { try { window.chatAddIn(desc, { special: 'meal-pick', mealDish: dish, mealComment: comment, silent: true }); } catch (e) {} }
+}
+window.eatMealCardDishes = function () { try { return eatDishes(); } catch (e) { return []; } };
+window.eatMealCardAccept = function (dish) { try { if (dish) eatPushHistory(dish); } catch (e) {} };
 function eatDayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function eatRemindEn() { const s = curStore(); const v = s && s.get('eat-remind-en'); return v === null ? true : v === '1'; }
 function eatRemindSetEn(on) { const s = curStore(); if (s) try { s.set('eat-remind-en', on ? '1' : '0'); } catch (e) {} }
@@ -2922,6 +2934,7 @@ if (pool.length) text = pool[Math.floor(Math.random() * pool.length)] || '';
 if (!text) return;
 text = text.replace(/\{d\}/g, dish || '饭');
 if (window.chatAddIn) { try { window.chatAddIn(text, { tag: '吃饭提醒' }); } catch (e) {} }
+if (Math.random() * 100 < EAT_MEAL_CARD_PROB) { try { eatMealCardFire(); } catch (e) {} }
 try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) {}
 if (Math.random() * 100 < dcfP('eat', 35)) {
 setTimeout(() => {

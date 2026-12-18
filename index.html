@@ -3220,6 +3220,27 @@ cursor: zoom-in !important;
 [data-theme="dark"] .msg-ask .msg-photo-card .pc-btn.primary { background:#f0f0f0; color:#161616; -webkit-text-fill-color:#161616; }
 [data-theme="dark"] .msg-ask .msg-photo-card .pc-btn:not(.primary):active { background:#3a3a3a; }
 [data-theme="dark"] .msg-ask .msg-photo-card .pc-state { color:#9a9a9a; }
+.meal-card { color:inherit; }
+.meal-card .meal-title { margin:0; font-size:15px; font-weight:500; line-height:1.4; color:inherit; }
+.meal-card .meal-desc { margin:6px 0 0; font-size:14px; line-height:1.6; color:inherit; opacity:.55; }
+.meal-card .meal-actions { margin-top:12px; display:flex; gap:8px; }
+.meal-card .meal-btn { flex:1; min-width:0; border:none; border-radius:999px; padding:10px 12px; font-size:14px; cursor:pointer; text-align:center; color:inherit; background:rgba(127,127,127,.14); transition:transform .15s ease, opacity .15s ease, background .15s ease; }
+.meal-card .meal-btn:active { transform:scale(.98); opacity:.95; }
+.meal-card .meal-btn.primary { background:currentColor; color:inherit; -webkit-text-fill-color:var(--cs-in-surface, var(--msg-in-bg, #ffffff)); }
+.meal-card .meal-state { margin-top:12px; font-size:13px; line-height:1.5; color:inherit; opacity:.55; }
+@supports (background: color-mix(in srgb, currentColor 10%, transparent)) {
+.msg-bubble .meal-card .meal-btn.secondary { background:color-mix(in srgb, currentColor 10%, transparent); }
+}
+.msg-ask .meal-card { width:100%; max-width:320px; border-radius:18px; padding:14px; border:1px solid rgba(0,0,0,.08); background:#fff; color:#242220; box-sizing:border-box; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+.msg-ask .meal-card .meal-desc { opacity:1; color:#8a8578; }
+.msg-ask .meal-card .meal-btn.secondary { background:#f4f1ea; color:#242220; }
+.msg-ask .meal-card .meal-btn.primary { background:#242220; color:#fff; -webkit-text-fill-color:#fff; }
+.msg-ask .meal-card .meal-state { opacity:1; color:#8a8578; }
+[data-theme="dark"] .msg-ask .meal-card { background:#1e1e1e; border-color:rgba(255,255,255,.1); color:#f0f0f0; }
+[data-theme="dark"] .msg-ask .meal-card .meal-desc { color:#9a9a9a; }
+[data-theme="dark"] .msg-ask .meal-card .meal-btn.secondary { background:#2a2a2a; color:#f0f0f0; }
+[data-theme="dark"] .msg-ask .meal-card .meal-btn.primary { background:#f0f0f0; color:#161616; -webkit-text-fill-color:#161616; }
+[data-theme="dark"] .msg-ask .meal-card .meal-state { color:#9a9a9a; }
 #page-wxhome { background: var(--bg,#F7F6F9); }
 .wx-head { display:flex; align-items:center; gap:9px; padding:10px 16px 6px; }
 .wx-title { flex:1; font-size:20px; font-weight:700; letter-spacing:.4px; color:var(--ink,#111); }
@@ -14812,7 +14833,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797603541213" data-version="v8.17">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797604069482" data-version="v8.17">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -27230,4 +27251,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mxt2qhgd -->
+<!-- __MOCHI_EOF__ mxt31t2i -->
