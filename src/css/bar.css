@@ -279,43 +279,43 @@
 /* ===== 2026-12-18：经期特调卡（暖色卡：插图 + 成分 + 联系人口吻的一句话 + 领取/回复） ===== */
 .msg-drink-period .pd-card {
   width: min(276px, 82vw); padding: 20px 16px 14px; border-radius: 20px; text-align: left; position: relative; overflow: hidden;
-  background: linear-gradient(180deg, #fff6f0 0%, #fffbf8 52%, #ffffff 100%);
-  border: 1px solid rgba(226, 150, 120, .34);
-  box-shadow: 0 8px 22px rgba(212, 120, 90, .14);
+  background: linear-gradient(180deg, #ffe9f1 0%, #fff3f8 52%, #ffffff 100%);
+  border: 1px solid rgba(233, 120, 150, .34);
+  box-shadow: 0 8px 22px rgba(226, 110, 150, .14);
 }
 .msg-drink-period .pd-card::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
-  background: linear-gradient(90deg, #f2a7a0, #f6c7a8, #f2a7a0);
+  background: linear-gradient(90deg, #f7a8c0, #ffd0dd, #f7a8c0);
 }
 .msg-drink-period .pd-ribbon {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-  color: #b3502e; background: rgba(236, 150, 110, .17); letter-spacing: .08em;
+  color: #b23a63; background: rgba(240, 130, 165, .18); letter-spacing: .08em;
 }
 .msg-drink-period .pd-head { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .msg-drink-period .pd-img {
   width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; background: #fff; padding: 8px; box-sizing: border-box;
-  object-fit: contain; box-shadow: inset 0 0 0 1px rgba(226, 150, 120, .26), 0 3px 10px rgba(212, 120, 90, .12);
+  object-fit: contain; box-shadow: inset 0 0 0 1px rgba(233, 120, 150, .26), 0 3px 10px rgba(226, 110, 150, .12);
 }
 .msg-drink-period .pd-emoji {
   width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: 30px; box-shadow: inset 0 0 0 1px rgba(226, 150, 120, .26), 0 3px 10px rgba(212, 120, 90, .12);
+  font-size: 30px; box-shadow: inset 0 0 0 1px rgba(233, 120, 150, .26), 0 3px 10px rgba(226, 110, 150, .12);
 }
 .msg-drink-period .pd-headtx { min-width: 0; }
-.msg-drink-period .pd-name { font-size: 17px; font-weight: 700; color: #3a2a22; letter-spacing: 1px; }
-.msg-drink-period .pd-from { font-size: 11px; color: #b08a78; margin-top: 3px; }
-.msg-drink-period .pd-ing { margin-top: 12px; font-size: 12px; line-height: 1.6; color: #6b5548; }
+.msg-drink-period .pd-name { font-size: 17px; font-weight: 700; color: #47303a; letter-spacing: 1px; }
+.msg-drink-period .pd-from { font-size: 11px; color: #b58a9a; margin-top: 3px; }
+.msg-drink-period .pd-ing { margin-top: 12px; font-size: 12px; line-height: 1.6; color: #6b4f5a; }
 .msg-drink-period .pd-k {
   display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
-  background: rgba(236, 150, 110, .17); color: #b3502e;
+  background: rgba(240, 130, 165, .18); color: #b23a63;
 }
 .msg-drink-period .pd-line {
-  margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 236, 226, .66);
-  font-size: 12.5px; line-height: 1.65; color: #4a382e; font-style: italic;
+  margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 222, 235, .66);
+  font-size: 12.5px; line-height: 1.65; color: #4a3038; font-style: italic;
 }
-.msg-drink-period .msg-gift-claim { background: #b3502e; }
-[data-theme="dark"] .msg-drink-period .pd-card { background: linear-gradient(180deg, #33241f 0%, #2a1f1b 52%, #221a17 100%); border-color: rgba(236, 150, 110, .3); }
-[data-theme="dark"] .msg-drink-period .pd-name { color: #f6e6da; }
-[data-theme="dark"] .msg-drink-period .pd-from { color: #c19a86; }
-[data-theme="dark"] .msg-drink-period .pd-ing { color: #d8c1b4; }
-[data-theme="dark"] .msg-drink-period .pd-line { background: rgba(236, 150, 110, .14); color: #f0ddd0; }
-[data-theme="dark"] .msg-drink-period .pd-img, [data-theme="dark"] .msg-drink-period .pd-emoji { background: #3a2a24; }
+.msg-drink-period .msg-gift-claim { background: #b23a63; }
+[data-theme="dark"] .msg-drink-period .pd-card { background: linear-gradient(180deg, #3a2530 0%, #2e1f27 52%, #251a21 100%); border-color: rgba(240, 130, 165, .3); }
+[data-theme="dark"] .msg-drink-period .pd-name { color: #f6e0e9; }
+[data-theme="dark"] .msg-drink-period .pd-from { color: #c79aae; }
+[data-theme="dark"] .msg-drink-period .pd-ing { color: #d8bcc8; }
+[data-theme="dark"] .msg-drink-period .pd-line { background: rgba(240, 130, 165, .16); color: #f0dde5; }
+[data-theme="dark"] .msg-drink-period .pd-img, [data-theme="dark"] .msg-drink-period .pd-emoji { background: #3a2a33; }
