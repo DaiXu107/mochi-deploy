@@ -4396,6 +4396,23 @@ if (!gRec || gRec.special !== 'gift' || !giftIsIncoming(gRec)) return;
 giftClaimNow(gIdx);
 return;
 }
+// 2026-12-18：经期特调卡「回复」——我写的这句发进聊天并贴到卡上（写进吧台饮品账本，同礼物卡 #1029 口径）
+const pdReplyBtn = e.target.closest('.pd-reply');
+if (pdReplyBtn) {
+e.stopPropagation();
+const prItem = pdReplyBtn.closest('[data-idx]');
+const prIdx = prItem && prItem.dataset.idx !== undefined ? Number(prItem.dataset.idx) : -1;
+const prRec = prIdx >= 0 ? msgs[prIdx] : null;
+if (!prRec || !prRec.periodSpecial || !prRec.drinkBoxId || !window.openModal) return;
+window.openModal('回复 ' + chatPartnerName(), '', function (v) {
+const text = String(v == null ? '' : v).trim();
+if (!text) return;
+try { addOut(text); } catch (e) {}
+try { window.drinkBoxAttachReply(prRec.drinkBoxId, 'me', text); } catch (e) {}
+try { document.dispatchEvent(new CustomEvent('drink-box-updated')); } catch (e) {}
+}, { placeholder: '写一句你的回复' });
+return;
+}
 const giftReplyBtn = e.target.closest('.msg-gift-reply');
 if (giftReplyBtn) {
 e.stopPropagation();
@@ -6777,6 +6794,25 @@ maybeScrollChatBottom(rec.side);
 return m;
 }
 if (rec.special === 'drink') {
+// 2026-12-18：经期特调卡——经期中每日随机时段由联系人送一杯（特殊版式：插图+成分+联系人口吻一句话+领取/回复）
+if (rec.periodSpecial) {
+m.className = 'msg-gift msg-drink msg-drink-period';
+m.dataset.idx = __msgAt;
+const ppn = chatPartnerName();
+const pImg = rec.drinkPeriodImg ? '<img class="pd-img" src="' + attrEsc(rec.drinkPeriodImg) + '" alt="" loading="lazy">' : '';
+m.innerHTML = '<div class="msg-gift-card pd-card">' +
+'<div class="pd-ribbon">经期特调</div>' +
+'<div class="pd-head">' + (pImg || ('<span class="pd-emoji">' + escTxt(rec.drinkEmoji || '🍵') + '</span>')) +
+'<div class="pd-headtx"><div class="pd-name">' + escTxt(rec.drinkName || '特调') + '</div><div class="pd-from">' + escTxt(ppn + ' 给你做的') + '</div></div></div>' +
+(rec.drinkIngredients ? '<div class="pd-ing"><span class="pd-k">成分</span>' + escTxt(rec.drinkIngredients) + '</div>' : '') +
+(rec.drinkPeriodLine ? '<div class="pd-line">“' + escTxt(rec.drinkPeriodLine) + '”</div>' : '') +
+drinkCardActsHtml(rec) +
+drinkCardReplHtml(rec) +
+'</div>';
+appendMsg(m);
+maybeScrollChatBottom(rec.side);
+return m;
+}
 m.className = 'msg-gift msg-drink';
 m.dataset.idx = __msgAt; // #1326：分支重写读调用方给的这一格
 const drinkPn = chatPartnerName();
@@ -8081,7 +8117,8 @@ function drinkFavBtnHtml(rec) {
 function drinkCardActsHtml(rec) {
   const acts = (rec && rec.drinkBoxId) ? drinkCardActsInner(rec) : '';
   const fav = (rec && rec.side === 'in') ? drinkFavBtnHtml(rec) : '';
-  return (acts || fav) ? '<div class="msg-gift-acts">' + acts + fav + '</div>' : '';
+  const rep = (rec && rec.periodSpecial && rec.side === 'in') ? '<button class="msg-gift-reply pd-reply" type="button">回复</button>' : '';
+  return (acts || fav || rep) ? '<div class="msg-gift-acts">' + acts + rep + fav + '</div>' : '';
 }
 function drinkCardReplHtml(rec) { return '<div class="msg-gift-repl"' + (drinkReplList(rec).length ? '' : ' hidden') + '>' + drinkReplRows(rec) + '</div>'; }
 // 就地补卡：只换动作区与回复区（其余节点零触碰）

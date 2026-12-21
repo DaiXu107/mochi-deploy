@@ -12,6 +12,8 @@
     //   bar-cold-period＝经期窗口内的冷饮概率上限（默认 15）。消费侧见 src/js/bar.js。
     'bar-cold-spring': 55, 'bar-cold-summer': 75, 'bar-cold-autumn': 50, 'bar-cold-winter': 30,
     'bar-cold-period': 15,
+    // 吧台：经期特调概率（经期中每天随机时段送一张经期特调卡的概率 %，默认 100；消费侧 bar.js periodSpecialTick）
+    'bar-period-special': 100,
     // 吧台：联系人收到用户赠送饮品后，主动收藏这杯的概率（%，默认 55）
     'bar-ta-fav-prob': 55,
     'rs-min': 1, 'rs-max': 40,

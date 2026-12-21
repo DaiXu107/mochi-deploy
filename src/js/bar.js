@@ -909,6 +909,70 @@
     } catch (e) {}
   }
 
+  // ================= 2026-12-18：经期特调（经期中每天随机时段发一张特调推荐卡）=================
+  // 只在 coldWindow().kind === 'period'（经期中）时触发；每天最多一张；到达当日随机时段后掷一次概率。
+  // 概率旋钮：设置 → 回复设置 → 其他 →「吧台 · 冷饮概率」旁边「经期特调概率」（默认 100%）。
+  var PERIOD_DRINKS = [
+    { name: '红糖姜茶', img: 'assets/period-drinks/red-ginger-tea.svg', emoji: '🍵', color: '#c9824a',
+      ing: '生姜 · 红糖 · 红枣', line: '姜片切薄一点和红糖小火煮十分钟，趁热喝，肚子会暖起来。' },
+    { name: '五红汤', img: 'assets/period-drinks/wuhong-soup.svg', emoji: '🥣', color: '#b04a3a',
+      ing: '红豆 · 红皮花生 · 红枣 · 枸杞 · 红糖', line: '红豆花生先泡一小时，和红枣炖到酥软，最后放枸杞红糖——补气的，慢慢喝。' },
+    { name: '桂圆红枣茶', img: 'assets/period-drinks/longan-tea.svg', emoji: '🫖', color: '#b3703a',
+      ing: '桂圆干 · 红枣 · 枸杞', line: '桂圆和红枣掰开煮出味，出锅前丢一把枸杞，喝完手脚就不凉了。' },
+    { name: '黑糖姜母茶', img: 'assets/period-drinks/brown-sugar-ginger.svg', emoji: '🧋', color: '#7a4b2a',
+      ing: '黑糖 · 老姜 · 桂花', line: '老姜拍散跟黑糖一起煮，起锅撒点桂花，暖着小腹就没那么坠了。' },
+    { name: '玫瑰红枣茶', img: 'assets/period-drinks/rose-tea.svg', emoji: '🌹', color: '#c2536a',
+      ing: '玫瑰花 · 红枣 · 红糖', line: '红枣先煮，玫瑰花最后放焖两分钟，别久煮——疏肝解郁，心情会顺一点。' },
+    { name: '当归红糖鸡蛋', img: 'assets/period-drinks/angelica-egg.svg', emoji: '🥚', color: '#b0573d',
+      ing: '当归 · 红糖 · 鸡蛋 · 红枣', line: '当归先煮二十分钟，再打蛋放红糖，补血调经的老方子。' },
+    { name: '酒酿蛋花汤', img: 'assets/period-drinks/jiuniang-soup.svg', emoji: '🍶', color: '#c9974d',
+      ing: '酒酿 · 鸡蛋 · 枸杞 · 红糖', line: '酒酿煮开打个蛋花，加勺红糖和枸杞，暖胃也解馋。' },
+    { name: '姜汁热牛奶', img: 'assets/period-drinks/ginger-milk.svg', emoji: '🥛', color: '#d8b98a',
+      ing: '生姜汁 · 牛奶 · 蜂蜜', line: '姜汁现榨，热牛奶冲下去焖三分钟，睡前喝暖胃又好睡。' }
+  ];
+  function periodSpecialProb() { return barKnob('bar-period-special', 100) / 100; }
+  function periodSpecialAt() {
+    // 每天在 08:00–22:00 里定一个随机分钟数（当天不变，存在联系人 store）
+    try {
+      var s = activeS(); if (!s) return -1;
+      var cur = null;
+      try { cur = JSON.parse(s.get('bar-period-special-at') || 'null'); } catch (e0) { cur = null; }
+      if (cur && cur.d === todayStr() && typeof cur.m === 'number') return cur.m;
+      var m = 480 + Math.floor(Math.random() * (1320 - 480));
+      try { s.set('bar-period-special-at', JSON.stringify({ d: todayStr(), m: m })); } catch (e1) {}
+      return m;
+    } catch (e) { return -1; }
+  }
+  function periodSpecialTick() {
+    try {
+      var w = coldWindow();
+      if (!w || !w.active || w.kind !== 'period') return;   // 只在经期中
+      if (window.mochiDataPending && window.mochiDataPending()) return;
+      var s = activeS(); if (!s) return;
+      if (s.get('bar-period-special-done') === todayStr()) return;   // 一天最多送一次
+      var at = periodSpecialAt();
+      if (at < 0) return;
+      var now = new Date(); var mins = now.getHours() * 60 + now.getMinutes();
+      if (mins < at) return;
+      // 到点：掷一次概率（不论是否命中，今天都不再掷）
+      try { s.set('bar-period-special-done', todayStr()); } catch (e2) {}
+      if (Math.random() >= periodSpecialProb()) return;
+      var d = PERIOD_DRINKS[Math.floor(Math.random() * PERIOD_DRINKS.length)];
+      var rec = {
+        side: 'in', special: 'drink', periodSpecial: 1,
+        text: '经期特调：' + d.name,
+        drinkName: d.name, drinkEmoji: d.emoji, drinkColor: d.color,
+        drinkIngredients: d.ing, drinkPeriodLine: d.line, drinkPeriodImg: d.img,
+        drinkMode: 'ta_gift', drinkIce: '温热', drinkSweet: '', ts: Date.now()
+      };
+      var tbId = 'db_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6).toString(36);
+      rec.drinkBoxId = tbId;
+      boxAdd({ id: tbId, name: d.name, emoji: d.emoji, ingredients: d.ing, ice: '温热', sweet: '', mode: 'ta_gift', wish: '', side: 'in', ts: Date.now(), claimed: 0, replies: [] });
+      if (window.chatAddGift) window.chatAddGift(rec);
+    } catch (e) {}
+  }
+  window.barPeriodSpecialTick = periodSpecialTick;
+
   // ================= 调制记录 =================
   var MODE_LABEL = { gift: '送出', together: '一起', self: '自饮', ta_gift: 'TA 为你调' };
   function openLogModal() {
@@ -1368,6 +1432,11 @@
     try { document.addEventListener('mochi-fg-resume', function () { try { taSpontaneousGift(); } catch (e) {} }); } catch (e) {}
     try { setInterval(function () { try { taSpontaneousGift(); } catch (e) {} }, 300000); } catch (e) {}
     try { setTimeout(function () { try { taSpontaneousGift(); } catch (e) {} }, 6000); } catch (e) {}
+    // 2026-12-18：经期特调（经期中每天随机时段掷一次概率）
+    try { document.addEventListener('mochi-fg-resume', function () { try { periodSpecialTick(); } catch (e) {} }); } catch (e) {}
+    try { document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { try { periodSpecialTick(); } catch (e) {} } }); } catch (e) {}
+    try { setInterval(function () { try { periodSpecialTick(); } catch (e) {} }, 60000); } catch (e) {}
+    try { setTimeout(function () { try { periodSpecialTick(); } catch (e) {} }, 8000); } catch (e) {}
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
