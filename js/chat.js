@@ -12388,7 +12388,7 @@ function textCatHidden(cat) {
 try { return window.xyStore(MYE_G_PREFIX).get(cat === 'kaomoji' ? 'hide-tab-kaomoji' : 'hide-tab-emoji') === '1'; } catch (e) {}
 return false;
 }
-function textCurKey() { return emojiCat + '\u0001' + emojiMode; }
+function textCurKey() { return emojiCat + 'all'; } // 2026-12-21：合并视图，分组选择与作用域无关
 function textCurGroup() { return textCurGroupMap[textCurKey()] || ''; }
 function textCurSet(v) { textCurGroupMap[textCurKey()] = v || ''; }
 function textCatLabel() { return emojiCat === 'kaomoji' ? '颜文字' : (emojiCat === 'emoji' ? 'emoji' : '表情包'); }
@@ -12599,7 +12599,7 @@ return true;
 function myeHydrateFallback() {
 if (!window.idbHydrateKey) return;
 myeLoading = true;
-try { if (emojiPanel && !emojiPanel.hidden && emojiMode === 'mine') renderEmojiPanel(); } catch (e) {}
+try { if (emojiPanel && !emojiPanel.hidden && (emojiCat === 'sticker' || emojiMode === 'mine')) renderEmojiPanel(); } catch (e) {}
 window.idbHydrateKey(MYE_KEY()).then(ok => {
 myeLoading = false;
 try { const raw = myEmojiStore().get('my-emoji-groups'); if (ok === true && raw) myeApplyIdb(raw); } catch (e) {}
@@ -12929,11 +12929,53 @@ if (toks.length) setTimeout(function () { try { window.mochiMediaWarmTokens(toks
 }
 let emojiRenderSig = '';
 let emojiRecNow = null; // #558 最近使用：renderEmojiPanel 每次渲染先解析一份，签名函数/分组条共用（#457 哨兵锚定本函数签名，参数不扩）
+function textMergedGroups() {
+try {
+var cat = emojiCat;
+var out = [], idx = {};
+var add = function (name, arr) {
+if (typeof name !== 'string' || !Array.isArray(arr)) return;
+var g = idx[name];
+if (!g) { g = [name, [], {}]; idx[name] = g; out.push(g); }
+for (var i = 0; i < arr.length; i++) {
+var s = arr[i];
+if (typeof s !== 'string' || !s || g[2][s]) continue;
+g[2][s] = 1; g[1].push(s);
+}
+};
+(Array.isArray(myTextGroups[cat]) ? myTextGroups[cat] : []).forEach(function (g) { add(g[0], g[1]); });
+((window.getScopedGroups && window.getScopedGroups(cat, 'own')) || []).forEach(function (g) { add(g[0], g[1]); });
+((window.getScopedGroups && window.getScopedGroups(cat, 'public')) || []).forEach(function (g) { add(g[0], g[1]); });
+return out.map(function (g) { return [g[0], g[1]]; });
+} catch (e) { return []; }
+}
+function stickerMergedGroups() {
+try {
+var out = [], idx = {};
+var add = function (name, arr) {
+if (typeof name !== 'string' || !Array.isArray(arr)) return;
+var g = idx[name];
+if (!g) { g = [name, [], {}]; idx[name] = g; out.push(g); }
+for (var i = 0; i < arr.length; i++) {
+var s = arr[i];
+if (typeof s !== 'string' || !s || g[2][s]) continue;
+g[2][s] = 1; g[1].push(s);
+}
+};
+(myGroups || []).forEach(function (g) { add(g[0], g[1]); });
+if (!taStickerHidden()) {
+((window.getScopedGroups && window.getScopedGroups('sticker', 'own')) || []).forEach(function (g) { add(g[0], g[1]); });
+((window.getScopedGroups && window.getScopedGroups('sticker', 'public')) || []).forEach(function (g) { add(g[0], g[1]); });
+}
+return out.map(function (g) { return [g[0], g[1]]; });
+} catch (e) { return []; }
+}
 function emojiRenderSigTarget(hts, pn) {
 try {
 var rec = emojiRecNow;
-var grp = emojiMode === 'public' ? pubCurGroup : (emojiMode === 'ta' ? emojiCurGroup : myCurGroup);
-var sig = emojiMode + '|' + grp + '|' + (myBatchMode ? '1' : '0') + '|' + (hts ? '1' : '0') + '|' + (pn || '') + '|';
+var stickerMerged = (emojiCat === 'sticker' && !myBatchMode);
+var grp = stickerMerged ? (myCurGroup || '') : (emojiMode === 'public' ? pubCurGroup : (emojiMode === 'ta' ? emojiCurGroup : myCurGroup));
+var sig = (stickerMerged ? 'all' : emojiMode) + '|' + grp + '|' + (myBatchMode ? '1' : '0') + '|' + (hts ? '1' : '0') + '|' + (pn || '') + '|';
 var _ident = (typeof window.ccMediaCardIdent === 'function') ? window.ccMediaCardIdent : null;
 if (grp === '__recent__') { // #558 最近使用虚拟分组：内容=按身份回查三池的解析结果
 var rs = (rec && rec.srcs) ? rec.srcs : [];
@@ -12943,7 +12985,17 @@ for (var r = 0; r < rs.length; r++) rl += (_ident ? _ident(rs[r]) : rs[r]).lengt
 return sig + rs.length + '|' + rl + '|' + (_ident ? _ident(rs[0]) : rs[0]) + '|' + (_ident ? _ident(rs[rs.length - 1]) : rs[rs.length - 1]);
 }
 var arr = null;
-if (emojiMode !== 'mine') {
+if (stickerMerged) {
+var ms = stickerMergedGroups();
+if (grp) {
+for (var mi = 0; mi < ms.length; mi++) { if (ms[mi][0] === grp) { arr = ms[mi][1]; break; } }
+} else {
+arr = [];
+var seenS = {};
+for (var mj = 0; mj < ms.length; mj++) { for (var mk = 0; mk < ms[mj][1].length; mk++) { var sv = ms[mj][1][mk]; if (sv && !seenS[sv]) { seenS[sv] = 1; arr.push(sv); } } }
+}
+sig += ms.length + '|' + ms.map(function (g) { return g[0] + ':' + g[1].length; }).join(',') + '|';
+} else if (emojiMode !== 'mine') {
 var isPub = emojiMode === 'public';
 var groups = (window.getScopedGroups && window.getScopedGroups('sticker', isPub ? 'public' : 'own')) || [];
 for (var i = 0; i < groups.length; i++) { if (groups[i][0] === grp) { arr = groups[i][1]; break; } }
@@ -13038,24 +13090,28 @@ emojiGroupsBar.innerHTML = '';
 let list = [];
 let cur = '';
 if (emojiCat !== 'sticker') {
-list = textScopeGroups();
+list = myTextBatch ? myTextOf() : textMergedGroups();
 cur = textCurGroup();
-if (cur !== '__recent__' && (!cur || !list.some(g => g[0] === cur))) { const hit = list.find(g => g[1] && g[1].length); textCurSet(hit ? hit[0] : ''); cur = textCurGroup(); }
-} else if (emojiMode === 'public') {
-list = (window.getScopedGroups && window.getScopedGroups('sticker', 'public')) || [];
-cur = pubCurGroup;
-} else if (emojiMode === 'ta') {
-list = (window.getScopedGroups && window.getScopedGroups('sticker', 'own')) || [];
-cur = emojiCurGroup;
-} else {
+if (cur && cur !== '__recent__' && !list.some(g => g[0] === cur)) { textCurSet(''); cur = ''; }
+} else if (myBatchMode) {
 list = myGroups;
 cur = myCurGroup;
+} else {
+list = stickerMergedGroups();
+cur = myCurGroup;
 }
-const recChipShow = !!(rec && rec.srcs.length) && !(emojiMode === 'mine' && (emojiCat === 'sticker' ? myBatchMode : myTextBatch));
+const recChipShow = !!(rec && rec.srcs.length) && !(emojiCat === 'sticker' ? myBatchMode : myTextBatch);
 if (cur === '__recent__' && !recChipShow) cur = '';
 if (cur && cur !== '__recent__' && !list.some(g => g[0] === cur)) cur = '';
-const chips = (recChipShow ? [['__recent__', '⏱最近使用']] : [])
-.concat(list.filter(g => emojiMode === 'mine' ? true : g[1].length).map(g => [g[0], g[0] + g[1].length]));
+let chips = [];
+if (recChipShow) chips.push(['__recent__', '⏱最近使用']);
+if (!(emojiCat === 'sticker' ? myBatchMode : myTextBatch)) {
+let totN = 0; list.forEach(g => { totN += (g[1] || []).length; });
+chips.push(['', '全部' + totN]);
+chips = chips.concat(list.filter(g => g[1] && g[1].length).map(g => [g[0], g[0] + g[1].length]));
+} else {
+chips = chips.concat(list.filter(g => (emojiCat === 'sticker' ? true : g[1].length)).map(g => [g[0], g[0] + g[1].length]));
+}
 chips.forEach(([val, label]) => {
 const c = document.createElement('span');
 c.className = 'emoji-g-chip' + (cur === val ? ' sel' : '');
@@ -13063,8 +13119,6 @@ c.textContent = label;
 c.addEventListener('click', (e) => {
 e.stopPropagation();
 if (emojiCat !== 'sticker') textCurSet(cur === val ? '' : val);
-else if (emojiMode === 'public') pubCurGroup = (cur === val ? '' : val);
-else if (emojiMode === 'ta') emojiCurGroup = (cur === val ? '' : val);
 else myCurGroup = (cur === val ? '' : val);
 saveEmojiGroupPref();
 renderEmojiPanel();
@@ -13130,33 +13184,40 @@ if (emojiCat !== 'sticker') { if (emojiBatchCount) emojiBatchCount.textContent =
 if (emojiBatchCount) emojiBatchCount.textContent = '已选 ' + mySel.size + ' 张';
 }
 function renderEmojiTextPanel(rec) {
-const list = textScopeGroups();
-const cur = textCurGroup();
 const catName = textCatLabel();
-if (cur === '__recent__') { // #842 文字分类最近使用虚拟分组（能解析到内容时优先于本作用域空态）
-const srcs = (rec && rec.srcs) || [];
-if (!srcs.length) {
-emojiList.innerHTML = '<div class="emoji-empty">最近使用的' + catName + '不在这里了<br>去分组里点一次就会出现在这里</div>';
+if (myTextBatch) {
+const listB = myTextOf();
+const curB = textCurGroup();
+if (!listB.length) { emojiList.innerHTML = '<div class="emoji-empty">暂无我的' + catName + '<br>点上方「批量导入」粘贴，一行一个</div>'; return; }
+if (!curB) { emojiList.innerHTML = '<div class="emoji-empty">点击上方分组查看</div>'; return; }
+const gB = listB.find(x => x[0] === curB);
+if (!gB || !gB[1].length) { emojiList.innerHTML = '<div class="emoji-empty">该分组暂无内容</div>'; return; }
+renderEmojiTextGroup(gB[0], gB[1]);
 return;
 }
+const list = textMergedGroups();
+const cur = textCurGroup();
+if (cur === '__recent__') {
+const srcs = (rec && rec.srcs) || [];
+if (!srcs.length) { emojiList.innerHTML = '<div class="emoji-empty">最近使用的' + catName + '不在这里了<br>去分组里点一次就会出现在这里</div>'; return; }
 renderEmojiTextGroup('__recent__', srcs);
 return;
 }
 if (!list.length) {
-emojiList.innerHTML = emojiMode === 'mine'
-? '<div class="emoji-empty">暂无我的' + catName + '<br>点上方「批量导入」粘贴，一行一个</div>'
-: (ccPanelsFetching
+emojiList.innerHTML = ccPanelsFetching
 ? ccLoadRowHtml('正在加载' + catName + '…')
-: '<div class="emoji-empty">暂无' + (emojiMode === 'public' ? '公用' : '') + catName + '<br>请到 字卡库 → ' + (emojiMode === 'public' ? '公用字卡' : '专属字卡') + ' → ' + catName + ' 添加</div>');
+: '<div class="emoji-empty">暂无' + catName + '<br>点上方「批量导入」，或去 字卡库 → 表情包分类 → ' + catName + ' 添加</div>';
 return;
 }
-if (!cur || !list.some(x => x[0] === cur)) {
-emojiList.innerHTML = '<div class="emoji-empty">点击上方分组查看</div>';
-return;
-}
+if (cur) {
 const g = list.find(x => x[0] === cur);
 if (!g || !g[1].length) { emojiList.innerHTML = '<div class="emoji-empty">该分组暂无内容</div>'; return; }
 renderEmojiTextGroup(g[0], g[1]);
+return;
+}
+const allT = [], seenT = new Set();
+list.forEach(g => g[1].forEach(t => { if (!seenT.has(t)) { seenT.add(t); allT.push(t); } }));
+renderEmojiTextGroup('全部', allT);
 }
 function renderEmojiTextGroup(gname, arr) {
 const grid = document.createElement('div');
@@ -13165,7 +13226,7 @@ arr.forEach((t, i) => {
 const d = document.createElement('div');
 d.className = 'emoji-item emoji-text-item';
 d.textContent = t;
-if (emojiMode === 'mine' && myTextBatch) {
+if (myTextBatch) {
 const k = gname + '\u0001' + i;
 if (myTextSel.has(k)) { d.classList.add('sel'); const ck = document.createElement('span'); ck.className = 'emoji-check'; ck.textContent = '✓'; d.appendChild(ck); }
 d.addEventListener('click', (e) => {
@@ -13224,23 +13285,21 @@ c.classList.toggle('sel', cat === emojiCat);
 });
 ensureEmojiTextModeBar(); // #691i：文字分类的「点击行为」切换按钮（分类行正下方，与设置里那行同键）
 renderEmojiTextModeBar();
-if (emojiCat === 'sticker') {
-document.querySelectorAll('#emoji-panel .emoji-tab').forEach(t => { if (t.dataset.etab !== 'mine') t.hidden = hts; });
-if (hts && emojiMode !== 'mine') emojiMode = 'mine';
-}
-document.querySelectorAll('#emoji-panel .emoji-tab').forEach(t => t.classList.toggle('sel', t.dataset.etab === emojiMode));
+const tabsRow = emojiPanel ? emojiPanel.querySelector('.emoji-tabs') : null;
+if (tabsRow) { tabsRow.hidden = true; tabsRow.style.display = 'none'; }
+if (emojiPanel) emojiPanel.classList.add('emoji-notabs');
 const taTabEl = document.querySelector('#emoji-panel .emoji-tab[data-etab="ta"]');
 const pubTabEl = document.querySelector('#emoji-panel .emoji-tab[data-etab="public"]');
 const mineTabEl = document.querySelector('#emoji-panel .emoji-tab[data-etab="mine"]');
 if (taTabEl) taTabEl.textContent = chatPartnerName() + ' 的' + textCatLabel();
 if (pubTabEl) pubTabEl.textContent = '公用' + textCatLabel();
 if (mineTabEl) mineTabEl.textContent = '我的' + textCatLabel();
-if (emojiTools) emojiTools.hidden = !(emojiMode === 'mine' && emojiCat === 'sticker');
+if (emojiTools) emojiTools.hidden = (emojiCat !== 'sticker');
 if (emojiTextTools) {
-emojiTextTools.hidden = !(emojiMode === 'mine' && emojiCat !== 'sticker');
+emojiTextTools.hidden = (emojiCat === 'sticker');
 if (mytBatchBtn) mytBatchBtn.textContent = myTextBatch ? '退出批量' : '批量管理';
 }
-if (emojiBatch) emojiBatch.hidden = !(emojiMode === 'mine' && (emojiCat === 'sticker' ? myBatchMode : myTextBatch));
+if (emojiBatch) emojiBatch.hidden = !(emojiCat === 'sticker' ? myBatchMode : myTextBatch);
 var rec = emojiCat === 'sticker' ? emojiRecentResolved() : textRecentResolved(); // #558：每次渲染解析一次最近使用（身份回查三池），bar 与最近分组/签名共用；#842 文字分类各解析自己那份
 emojiRecNow = rec;
 renderEmojiGroupsBar(rec);
@@ -13255,68 +13314,46 @@ if (emojiImgObserver) emojiList.querySelectorAll('img[data-src]').forEach(im => 
 emojiLazyQueue.length = 0; // #435：重绘丢弃旧节点，待补队列与泵一并作废，防止补到游离节点
 if (emojiLazyT) { clearTimeout(emojiLazyT); emojiLazyT = null; }
 emojiList.innerHTML = '';
-if (emojiMode !== 'mine') {
-const isPub = emojiMode === 'public';
-const groups = (window.getScopedGroups && window.getScopedGroups('sticker', isPub ? 'public' : 'own')) || [];
-const emptyAll = isPub
-? '<div class="emoji-empty">暂无公用表情包<br>请到 字卡库 → 公用字卡 → 表情包 上传</div>'
-: '<div class="emoji-empty">暂无表情包<br>请到 字卡库 → 专属字卡 → 表情包 上传</div>';
-if (!groups.length) {
-emojiList.innerHTML = ccPanelsFetching ? ccLoadRowHtml('正在加载表情包…') : emptyAll;
-if (ccPanelsFetching) { emojiRenderSig = null; return; } // 占位行在 DOM 里：作废 #457 指纹短路，防重渲被跳过
-return;
-}
-const curn = isPub ? pubCurGroup : emojiCurGroup;
-if (curn === '__recent__') { // #558 最近使用虚拟分组（渲染走 'ta' 直发路径，不进批量勾选）
-if (!rec.srcs.length) {
-emojiList.innerHTML = '<div class="emoji-empty">最近使用的表情不在当前桌面了<br>去分组里发一次就会出现在这里</div>';
-return;
-}
-renderEmojiGroup('__recent__', rec.srcs, 'ta');
-emojiRenderSig = _sigTarget; // #457 渲染成功保存指纹，下次同内容跳过重建
-return;
-}
-if (!curn || !groups.some(x => x[0] === curn)) {
-emojiList.innerHTML = '<div class="emoji-empty">点击上方分组查看表情包</div>';
-return;
-}
-const g = groups.find(x => x[0] === curn);
-if (!g || !g[1].length) {
-emojiList.innerHTML = isPub
-? '<div class="emoji-empty">该分组暂无公用表情包<br>请到 字卡库 → 公用字卡 → 表情包 上传</div>'
-: '<div class="emoji-empty">该分组暂无表情包<br>请到 字卡库 → 专属字卡 → 表情包 上传</div>';
-return;
-}
-renderEmojiGroup(g[0], g[1], 'ta');
-emojiRenderSig = _sigTarget; // #457 渲染成功保存指纹，下次同内容跳过重建
-} else {
-if (myCurGroup === '__recent__' && !myBatchMode) {
-if (!rec.srcs.length) {
-emojiList.innerHTML = '<div class="emoji-empty">最近使用的表情不在当前桌面了<br>去分组里发一次就会出现在这里</div>';
-return;
-}
+if (myBatchMode) {
+if (myCurGroup === '__recent__') {
+if (!rec.srcs.length) { emojiList.innerHTML = '<div class="emoji-empty">最近使用的表情不在当前桌面了<br>去分组里发一次就会出现在这里</div>'; return; }
 renderEmojiGroup('__recent__', rec.srcs, 'ta');
 emojiRenderSig = _sigTarget;
 return;
 }
 if (!myGroups.length) {
-emojiList.innerHTML = myeLoading
-? ccLoadRowHtml('正在加载我的表情包…')
-: '<div class="emoji-empty">暂无我的表情包<br>点击上方「添加」上传，或「新建分组」</div>';
+emojiList.innerHTML = myeLoading ? ccLoadRowHtml('正在加载我的表情包…') : '<div class="emoji-empty">暂无我的表情包<br>点击上方「添加」上传，或「新建分组」</div>';
 if (myeLoading) { emojiRenderSig = null; return; }
 return;
 }
-if (!myCurGroup) {
-emojiList.innerHTML = '<div class="emoji-empty">点击上方分组查看表情包</div>';
-return;
-}
+if (!myCurGroup) { emojiList.innerHTML = '<div class="emoji-empty">点击上方分组查看表情包</div>'; return; }
 const g = myGroups.find(x => x[0] === myCurGroup);
-if (!g || !g[1].length) {
-emojiList.innerHTML = '<div class="emoji-empty">该分组暂无表情包<br>点击「添加」上传到该分组</div>';
-return;
-}
+if (!g || !g[1].length) { emojiList.innerHTML = '<div class="emoji-empty">该分组暂无表情包<br>点击「添加」上传到该分组</div>'; return; }
 renderEmojiGroup(g[0], g[1], 'mine');
 updateBatchCount();
+emojiRenderSig = _sigTarget;
+} else {
+if (myCurGroup === '__recent__') {
+if (!rec.srcs.length) { emojiList.innerHTML = '<div class="emoji-empty">最近使用的表情不在当前桌面了<br>去分组里发一次就会出现在这里</div>'; return; }
+renderEmojiGroup('__recent__', rec.srcs, 'ta');
+emojiRenderSig = _sigTarget;
+return;
+}
+const mgs = stickerMergedGroups();
+if (!mgs.length) {
+emojiList.innerHTML = (myeLoading || ccPanelsFetching) ? ccLoadRowHtml('正在加载表情包…') : '<div class="emoji-empty">暂无表情包<br>点击上方「添加」上传，或去 字卡库 → 表情包 添加</div>';
+if (myeLoading || ccPanelsFetching) { emojiRenderSig = null; return; }
+return;
+}
+if (myCurGroup) {
+const g = mgs.find(x => x[0] === myCurGroup);
+if (!g || !g[1].length) { emojiList.innerHTML = '<div class="emoji-empty">该分组暂无表情包</div>'; return; }
+renderEmojiGroup(g[0], g[1], 'ta');
+} else {
+const all = [], seenAll = new Set();
+mgs.forEach(g => g[1].forEach(s => { if (!seenAll.has(s)) { seenAll.add(s); all.push(s); } }));
+renderEmojiGroup('全部', all, 'ta');
+}
 emojiRenderSig = _sigTarget; // #457 渲染成功保存指纹，下次同内容跳过重建
 }
 }
@@ -13479,7 +13516,7 @@ if (!window.idbGet) return;
 if (window.__myeIdbApplied === true && Array.isArray(myGroups) && myGroups.length) return;
 if (!(Array.isArray(myGroups) && myGroups.length)) {
 myeLoading = true;
-try { if (emojiPanel && !emojiPanel.hidden && emojiMode === 'mine') renderEmojiPanel(); } catch (e) {}
+try { if (emojiPanel && !emojiPanel.hidden && (emojiCat === 'sticker' || emojiMode === 'mine')) renderEmojiPanel(); } catch (e) {}
 }
 window.idbGet(MYE_KEY()).then(v => {
 if (!v) { myeHydrateFallback(); return; }
