@@ -13108,7 +13108,7 @@ if (recChipShow) chips.push(['__recent__', '⏱最近使用']);
 if (!(emojiCat === 'sticker' ? myBatchMode : myTextBatch)) {
 let totN = 0; list.forEach(g => { totN += (g[1] || []).length; });
 chips.push(['', '全部' + totN]);
-chips = chips.concat(list.filter(g => g[1] && g[1].length).map(g => [g[0], g[0] + g[1].length]));
+chips = chips.concat(list.map(g => [g[0], g[0] + ((g[1] || []).length)]));
 } else {
 chips = chips.concat(list.filter(g => (emojiCat === 'sticker' ? true : g[1].length)).map(g => [g[0], g[0] + g[1].length]));
 }
