@@ -5242,12 +5242,12 @@
         </div>
         <button class="poke-card-close" id="emoji-close">✕</button>
       </div>
-      <!-- 我的表情包工具行（管理分组 / 批量管理 / 添加 / 链接导入；新建分组已并入管理分组） -->
+      <!-- 2026-12-21：工具行简化为两键——「管理」（分组管理 + 批量删减/移动）、「添加」（批量添加图片 / 链接导入）；
+           #mye-add-link 仅作隐藏宿主保留原链接导入点击逻辑（点击改由「添加」小选择层触发） -->
       <div class="emoji-tools" id="emoji-tools" hidden>
-        <button class="emoji-tool" id="mye-manage">管理分组</button>
-        <button class="emoji-tool" id="mye-batch">批量管理</button>
+        <button class="emoji-tool" id="mye-manage">管理</button>
         <button class="emoji-tool" id="mye-add">添加</button>
-        <button class="emoji-tool" id="mye-add-link">链接导入</button>
+        <button class="emoji-tool" id="mye-add-link" hidden>链接导入</button>
         <div style="font-size:11px;line-height:1.6;color:var(--muted);flex:1 0 100%;margin:2px 0 0" id="myemoji-add-hint">选不了多张或点了没反应，是浏览器 / 所在 App 的限制：换 Chrome / Edge 再试（详见 使用说明第 13 节）</div>
       </div>
       <!-- 顶部分组切换栏（全部 / 各分组） -->
@@ -5259,6 +5259,7 @@
       <div class="emoji-batch" id="emoji-batch" hidden>
         <span class="emoji-batch-count" id="emoji-batch-count">已选 0 张</span>
         <button class="emoji-batch-btn" id="emoji-batch-all">全选</button>
+        <button class="emoji-batch-btn" id="emoji-batch-move">移动</button>
         <button class="emoji-batch-btn del" id="emoji-batch-del">删除</button>
         <button class="emoji-batch-btn" id="emoji-batch-exit">退出</button>
       </div>

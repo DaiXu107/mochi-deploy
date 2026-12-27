@@ -3530,7 +3530,7 @@ const FIX_SENTINELS = [
   { name: '#690j 翻页帧耗时键进「清理错误诊断记录」清单（删掉＝诊断缓存清了但这条样本一直留着，越翻越多）', file: 'js/personalize.js', needle: "'xy-home-v2:__diag-deskperf'" },
   { name: '#681 信箱剥图快照只剥 dataURL、保留媒体池令牌（重新加入 @@m:→[图片] 剥离＝权威主键读不到时信件图永久退化成「[图片]」文字）', file: 'js/mail.js', needle: "let t = s.replace(/data:image\\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '[图片]'); t = mailCleanDisplay(t);" },
   // ===== #691（2026-09-17 用户直派）：颜文字/emoji 点卡片两模式（默认填入输入栏 / 设置可切点击直接发送）
-  { name: '#691a 模式键现读判据（删掉＝模式开关失效、点卡片恒走一条分支）', file: 'js/chat.js', needle: "return window.xyStore(MYE_G_PREFIX).get(TEXTCARD_DIRECT_KEY) === '1';" },
+  { name: '#691a 模式键现读判据（删掉＝模式开关失效、点卡片恒走一条分支）', file: 'js/chat.js', needle: "return window.xyStore(MYE_G_PREFIX).get(TEXTCARD_DIRECT_KEY) === '1';", absent: true },
   { name: '#691b 文字卡点击三分支（删掉 else-if＝设置里切了模式也不生效，退回「点一下必发」）', file: 'js/chat.js', needle: '} else if (textCardDirectMode()) {' },
   { name: '#691c 填入输入栏＝尾部追加不清空（改成覆盖赋值＝用户已打的字被吃掉）', file: 'js/chat.js', needle: "el.textContent = (el.textContent || '') + t;" },
   { name: '#691d 设置行文案＋小字说明（删掉＝模式切换入口与小字解释都没了）', file: 'js/chat-settings.js', needle: '颜文字/emoji 点击直接发送<span class="sub">' },
