@@ -2176,6 +2176,7 @@
             e.stopPropagation();
             if (window.openModal) {
               window.openModal('重命名分组', gname, (v) => {
+                try { // 2026-12-21：整个改名体包 try/catch——抛错也弹提示，不再“确定后没反应也没提示”
                 const name = String(v == null ? '' : v).trim();
                 if (!name) { toast('分组名不能为空'); return; }
                 if (name === gname) { toast('分组名没有变化'); return; }
@@ -2220,6 +2221,7 @@
                 // 不会出现「内存新名、库里永远旧名」。
                 if (!storeOk) { try { ccDirty = true; } catch (e4) {} }
                 toast(storeOk ? '已重命名为「' + name + '」' : '已重命名为「' + name + '」（本机存储暂时没写进，稍后自动补写）');
+                } catch (err) { toast('改名出错：' + (err && err.message ? err.message : err)); }
               });
             }
           });

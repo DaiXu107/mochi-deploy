@@ -18026,8 +18026,11 @@ row.innerHTML = '<span class="mg-name">' + g[0] + '</span><span class="mg-count"
 row.querySelector('.mg-rn').addEventListener('click', () => {
 if (window.openModal) {
 window.openModal('重命名分组', g[0], (v) => {
-const name = (v || '').trim();
-if (!name || name === g[0]) return;
+try {
+const name = String(v == null ? '' : v).trim();
+// 2026-12-21：不再静默 return——空名/没变化/报错都给出提示（手机端改名「点了没反应」时能直接看到卡在哪）
+if (!name) { toast('没读到分组名，请再点「改名」重输一次'); return; }
+if (name === g[0]) { toast('分组名没有变化'); return; }
 if (myGroups.some(x => x[0] === name)) { toast('分组「' + name + '」已存在'); return; }
 const oldName = g[0];
 g[0] = name;
@@ -18037,6 +18040,7 @@ updateBatchCount();
 myEmojiSave();
 renderMyMgList();
 renderEmojiPanel();
+} catch (err) { toast('改名出错：' + (err && err.message ? err.message : err)); }
 });
 }
 });
