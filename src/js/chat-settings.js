@@ -3597,33 +3597,7 @@
     });
   }
 
-    // v3.26.x #691：颜文字/emoji 点击行为模式（用户直派：「点击后输入聊天输入栏，我自己选择发」
-    //   或「直接点击就发送」，在聊天设置里切换）。与上方 hide-tab-* 同口径——全局根键
-    //   chat-textcard-direct（contacts.js EXCLUDE 排除迁移，聊天/群聊共用同一面板），
-    //   '1'=点击直接发送、其余/缺省=点击填入输入栏（默认）。模式在 chat.js 点击时现读，
-    //   无需广播；改完即时生效（面板下次点击就走新模式）。
-    const tcRow = document.createElement('div');
-    tcRow.className = 'set-row';
-    tcRow.id = 'cs-chat-textcard-direct-row';
-    tcRow.innerHTML =
-      '<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/><path d="M8 10h8M8 13.5h5"/></svg></div>' +
-      '<div class="txt">颜文字/emoji 点击直接发送<span class="sub">关（默认）：点击后只填进聊天输入栏，可连点多条，发不发由你点「发送」决定；开：点一下立刻发出。只对【颜文字】【emoji】两个分类生效，表情包图片不受影响。</span></div>' +
-      '<label class="toggle"><input type="checkbox"><span class="tk"></span></label>';
-    const tcBox = tcRow.querySelector('input');
-    const tcGet = () => { try { return window.xyStore(GNS2).get('chat-textcard-direct') === '1'; } catch (e) { return false; } };
-    const tcSet = (en) => { try { window.xyStore(GNS2).set('chat-textcard-direct', en ? '1' : '0'); } catch (e) {} };
-    const tcSync = () => { const v = tcGet(); if (v !== tcBox.checked) tcBox.checked = v; };
-    tcSync();
-    tcBox.addEventListener('change', () => {
-      if (tcBox.checked === tcGet()) return;
-      tcSet(tcBox.checked);
-      toast(tcBox.checked
-        ? '已设置：点【颜文字】【emoji】直接发送'
-        : '已设置：点【颜文字】【emoji】先填入输入栏，由你决定何时发送');
-    });
-    csAddSync(tcSync);
-    document.addEventListener('contact-switched', tcSync);
-    prevRow.parentNode.insertBefore(tcRow, prevRow.nextSibling);
+    // 2026-12-21：用户要求去掉颜文字/emoji 的「点击直接发送」模式与切换键——一律默认填进聊天输入框，此处不再渲染该设置行
 
     // v3.26.x #907：「打开面板前提前加载图片」开关（用户直派：「怎么样可以在进入桌面前可选择
     //   进入一个提前加载」——表情包面板/头像互动半框每次打开图片闪一下重新加载的收尾拼图）。
@@ -3650,7 +3624,7 @@
     });
     csAddSync(pwSync);
     document.addEventListener('contact-switched', pwSync);
-    tcRow.parentNode.insertBefore(pwRow, tcRow.nextSibling);
+    prevRow.parentNode.insertBefore(pwRow, prevRow.nextSibling); // 2026-12-21：原参照的 tcRow（点一下直接发送行）已删，改插在 prevRow 之后
   }
 
   // ================= v3.34.x #673：聊天美化「边看边调」（对齐桌面美化 #527/#562/#579） =================
