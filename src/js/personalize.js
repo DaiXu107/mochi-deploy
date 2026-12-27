@@ -495,6 +495,44 @@ try {
     // 修复：今天的心情/字体大小等「pills + 输入框 + pill 预设」弹窗里，用户输入文字点确定时，
     // fire() 的 pills 分支误把预设的旧 pillVal 传回回调，输入的文本被丢弃（卡片不更新）。
     let pillClicked = false;
+    // 2026-12-21：表情包上传「放到哪个分组」选择弹层（胶囊：现有分组 + ＋新建分组）
+    // opts: { title, groups:[名...], current }；cb(name)（选了某组或新建完）/ cb(null)（取消）
+    window.pickEmojiGroup = function (opts, cb) {
+      opts = opts || {};
+      const names = (opts.groups || []).filter(Boolean);
+      const done = (v) => { try { cb(v); } catch (e) {} };
+      const old = document.getElementById('egp-mask'); if (old) old.remove();
+      const mask = document.createElement('div');
+      mask.id = 'egp-mask'; mask.className = 'mg-mask';
+      const panel = document.createElement('div'); panel.className = 'mg-panel egp-panel';
+      const head = document.createElement('div'); head.className = 'mg-head';
+      const ttl = document.createElement('span'); ttl.textContent = opts.title || '选择分组';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'mg-close'; x.textContent = '✕';
+      head.appendChild(ttl); head.appendChild(x);
+      const body = document.createElement('div'); body.className = 'egp-body';
+      names.forEach((name) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'egp-chip' + (opts.current === name ? ' sel' : '');
+        b.textContent = name;
+        b.addEventListener('click', () => { mask.remove(); done(name); });
+        body.appendChild(b);
+      });
+      const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'egp-chip egp-new';
+      nb.textContent = '＋ 新建分组';
+      nb.addEventListener('click', () => {
+        mask.remove();
+        if (!window.openModal) { done(null); return; }
+        window.openModal('新建分组', '', (v) => {
+          const nm = String(v == null ? '' : v).trim();
+          done(nm || null);
+        }, { placeholder: '分组名（如 猫猫系列）' });
+      });
+      body.appendChild(nb);
+      panel.appendChild(head); panel.appendChild(body); mask.appendChild(panel);
+      x.addEventListener('click', () => { mask.remove(); done(null); });
+      mask.addEventListener('click', (e) => { if (e.target === mask) { mask.remove(); done(null); } });
+      document.body.appendChild(mask);
+    };
     window.openModal = function (t, v, fn, opts) {
       opts = opts || {};
       _modalOpts = opts;

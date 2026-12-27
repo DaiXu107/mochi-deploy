@@ -3737,6 +3737,20 @@
     // 压缩/落库逻辑，两边严丝合缝、绝不各写一份而走偏（本族历史「手抄必漏」的结构性教训）。
     function ccImportMedia(files) {
       if (!files || !files.length) return;
+      // 2026-12-21：表情包上传时可选/新建分组（已有分组胶囊 + ＋新建分组）；选完再走原上传管线
+      if (cur === 'sticker' && window.pickEmojiGroup) {
+        const gs = ((groups && groups[cur]) || []).map(x => x[0]);
+        window.pickEmojiGroup({ title: '上传到哪个分组', groups: gs, current: curGroup || '' }, function (name) {
+          if (!name) return;
+          curGroup = name;
+          ccImportMediaGo(files);
+        });
+        return;
+      }
+      ccImportMediaGo(files);
+    }
+    function ccImportMediaGo(files) {
+      if (!files || !files.length) return;
       if (!groups[cur]) groups[cur] = [];
       // 目标分组：当前选中分组，否则默认分组（表情包/图片），再否则新建
       let g = null;
