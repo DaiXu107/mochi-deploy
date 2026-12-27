@@ -333,6 +333,42 @@ let sliderInitPill = null;
 let _openSeq = 0;
 let _openedAt = 0;
 let pillClicked = false;
+window.pickEmojiGroup = function (opts, cb) {
+opts = opts || {};
+const names = (opts.groups || []).filter(Boolean);
+const done = (v) => { try { cb(v); } catch (e) {} };
+const old = document.getElementById('egp-mask'); if (old) old.remove();
+const mask = document.createElement('div');
+mask.id = 'egp-mask'; mask.className = 'mg-mask';
+const panel = document.createElement('div'); panel.className = 'mg-panel egp-panel';
+const head = document.createElement('div'); head.className = 'mg-head';
+const ttl = document.createElement('span'); ttl.textContent = opts.title || '选择分组';
+const x = document.createElement('button'); x.type = 'button'; x.className = 'mg-close'; x.textContent = '✕';
+head.appendChild(ttl); head.appendChild(x);
+const body = document.createElement('div'); body.className = 'egp-body';
+names.forEach((name) => {
+const b = document.createElement('button'); b.type = 'button';
+b.className = 'egp-chip' + (opts.current === name ? ' sel' : '');
+b.textContent = name;
+b.addEventListener('click', () => { mask.remove(); done(name); });
+body.appendChild(b);
+});
+const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'egp-chip egp-new';
+nb.textContent = '＋ 新建分组';
+nb.addEventListener('click', () => {
+mask.remove();
+if (!window.openModal) { done(null); return; }
+window.openModal('新建分组', '', (v) => {
+const nm = String(v == null ? '' : v).trim();
+done(nm || null);
+}, { placeholder: '分组名（如 猫猫系列）' });
+});
+body.appendChild(nb);
+panel.appendChild(head); panel.appendChild(body); mask.appendChild(panel);
+x.addEventListener('click', () => { mask.remove(); done(null); });
+mask.addEventListener('click', (e) => { if (e.target === mask) { mask.remove(); done(null); } });
+document.body.appendChild(mask);
+};
 window.openModal = function (t, v, fn, opts) {
 opts = opts || {};
 _modalOpts = opts;

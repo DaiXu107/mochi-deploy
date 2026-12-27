@@ -2982,6 +2982,19 @@ const impBtn = document.getElementById('cc-import');
 if (impBtn) {
 function ccImportMedia(files) {
 if (!files || !files.length) return;
+if (cur === 'sticker' && window.pickEmojiGroup) {
+const gs = ((groups && groups[cur]) || []).map(x => x[0]);
+window.pickEmojiGroup({ title: '上传到哪个分组', groups: gs, current: curGroup || '' }, function (name) {
+if (!name) return;
+curGroup = name;
+ccImportMediaGo(files);
+});
+return;
+}
+ccImportMediaGo(files);
+}
+function ccImportMediaGo(files) {
+if (!files || !files.length) return;
 if (!groups[cur]) groups[cur] = [];
 let g = null;
 if (curGroup) {

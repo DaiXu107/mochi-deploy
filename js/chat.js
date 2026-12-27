@@ -14149,10 +14149,10 @@ id: 'mochi-myemoji-pick', accept: 'image/*', multiple: true,
 onFiles: (files) => {
 try {
 if (!files.length) { toast('没有取到图片，请再选一次'); return; }
-let g = null;
-if (myCurGroup) g = myGroups.find(x => x[0] === myCurGroup) || null;
-if (!g && myGroups.length) g = myGroups[0];
-if (!g) { g = ['默认', []]; myGroups.unshift(g); }
+const startAdd = (groupName) => {
+let g = myGroups.find(x => x[0] === groupName) || null;
+if (!g) { g = [groupName, []]; myGroups.unshift(g); }
+myCurGroup = g[0];
 let done = 0, okCount = 0;
 files.forEach(f => {
 const isGif = /image\/gif/i.test(f.type || '') || /\.gif$/i.test(f.name || '');
@@ -14185,6 +14185,12 @@ hit(reader.result);
 reader.onerror = () => miss('部分图片读取失败');
 reader.readAsDataURL(f);
 });
+};
+if (window.pickEmojiGroup) {
+window.pickEmojiGroup({ title: '上传到哪个分组', groups: myGroups.map(x => x[0]), current: myCurGroup || '' }, (name) => { if (name) startAdd(name); });
+} else {
+startAdd(myCurGroup || (myGroups[0] && myGroups[0][0]) || '默认');
+}
 } catch (err) { toast('添加表情失败，请重试'); }
 }
 });
