@@ -1019,11 +1019,30 @@ try {
       try { fire(); } finally { if (_openSeq === _s) close(); }
     });
     cancelBtn.addEventListener('click', close);
+    // 2026-12-21：安卓键盘展开时点「确定」——输入框失焦 → 键盘收起 → 布局回弹，这一下点击的坐标
+    // 落到遮罩上，被下面的「点遮罩关闭」逻辑关掉弹窗，回调从没执行（用户实报：输入法展开时
+    // 新建/改名点确定＝弹窗自动关了、没新组也没提示；收起键盘再点就正常）。
+    // 处理：pointerdown 那一刻焦点还在弹窗内的文本输入框（＝键盘开着）时，落在遮罩上的这一下
+    // click 只收键盘、不关弹窗；再点一次（键盘已收）才按正常「点遮罩关闭」走。
+    let _maskTapWhileTyping = false;
+    const _noteEditableDown = () => {
+      try {
+        const ae = document.activeElement;
+        _maskTapWhileTyping = !!(ae && mask.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
+      } catch (err) { _maskTapWhileTyping = false; }
+    };
+    mask.addEventListener('pointerdown', _noteEditableDown, true);
+    mask.addEventListener('touchstart', _noteEditableDown, true);
     mask.addEventListener('click', (e) => {
       if (e.target !== mask || lock) return;
       // FIX 2026-09-15 #522 忽略触发本次打开的那次触摸补发的合成 click（见 _openedAt 注释）。
       // 350ms 远大于内核补发 click 的延迟（通常同帧~百毫秒内），正常点遮罩关闭不受影响。
       if (Date.now() - _openedAt < 350) return;
+      if (_maskTapWhileTyping) { // 键盘展开中的这一下只收键盘，不关弹窗
+        _maskTapWhileTyping = false;
+        try { const ae = document.activeElement; if (ae && mask.contains(ae) && ae.blur) ae.blur(); } catch (eB) {}
+        return;
+      }
       close();
     });
     input.addEventListener('keydown', (e) => {
