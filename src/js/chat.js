@@ -16433,7 +16433,9 @@ if (recChipShow) chips.push(['__recent__', '⏱最近使用']);
 if (!(emojiCat === 'sticker' ? myBatchMode : myTextBatch)) {
 let totN = 0; list.forEach(g => { totN += (g[1] || []).length; });
 chips.push(['', '全部' + totN]);
-chips = chips.concat(list.filter(g => g[1] && g[1].length).map(g => [g[0], g[0] + g[1].length]));
+// 2026-12-21：合并视图不再过滤「0 张的空分组」——用户新建分组后（输入名字确认）分组栏里看不到新组；
+// 现在所有分组都显示（与字卡页分组栏一致，空组显示为「名字0」），新建的空组立刻可见可选
+chips = chips.concat(list.map(g => [g[0], g[0] + ((g[1] || []).length)]));
 } else {
 chips = chips.concat(list.filter(g => (emojiCat === 'sticker' ? true : g[1].length)).map(g => [g[0], g[0] + g[1].length]));
 }
