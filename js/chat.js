@@ -13099,6 +13099,7 @@ cur = myCurGroup;
 } else {
 list = stickerMergedGroups();
 cur = myCurGroup;
+if (cur && cur !== '__recent__' && !list.some(g => g[0] === cur)) { myCurGroup = ''; cur = ''; saveEmojiGroupPref(); }
 }
 const recChipShow = !!(rec && rec.srcs.length) && !(emojiCat === 'sticker' ? myBatchMode : myTextBatch);
 if (cur === '__recent__' && !recChipShow) cur = '';
@@ -14499,8 +14500,9 @@ myMgMask.addEventListener('click', (e) => { if (e.target === myMgMask) myMgMask.
 myMgMask.querySelector('.mg-add').addEventListener('click', () => {
 if (window.openModal) {
 window.openModal('新建表情包分组', '', (v) => {
-const name = (v || '').trim();
-if (!name) return;
+try {
+const name = String(v == null ? '' : v).trim();
+if (!name) { toast('没读到分组名，请再点「新建分组」输入一次'); return; }
 if (myGroups.some(g => g[0] === name)) { toast('分组「' + name + '」已存在'); return; }
 myGroups.unshift([name, []]);
 myEmojiSave();
@@ -14508,6 +14510,7 @@ myCurGroup = name;
 saveEmojiGroupPref();
 myMgMask.hidden = true;
 renderEmojiPanel();
+} catch (err) { toast('新建分组出错：' + (err && err.message ? err.message : err)); }
 });
 }
 });

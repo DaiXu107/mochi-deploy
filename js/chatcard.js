@@ -1554,8 +1554,9 @@ mask.addEventListener('click', (e) => { if (e.target === mask) mask.hidden = tru
 mask.querySelector('.mg-add').addEventListener('click', () => {
 if (window.openModal) {
 window.openModal('新建分组', '', (v) => {
-const name = (v || '').trim();
-if (!name) return;
+try {
+const name = String(v == null ? '' : v).trim();
+if (!name) { toast('没读到分组名，请再点「新建分组」输入一次'); return; }
 if (!groups[cur]) groups[cur] = [];
 if (groups[cur].some(g => g[0] === name)) { toast('分组「' + name + '」已存在'); return; }
 groups[cur].push([name, []]);
@@ -1564,6 +1565,7 @@ renderGroupsBar();
 render();
 renderMgList();
 mask.hidden = true;
+} catch (err) { toast('新建分组出错：' + (err && err.message ? err.message : err)); }
 });
 }
 });
