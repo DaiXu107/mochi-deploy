@@ -1106,6 +1106,11 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
    鍏堜緥鏄惧紡鍏滃簳锛岄槻鍚庣画缁?.emoji-tab 鍔?display 鍚?hidden 灞炴€уけ鏁堬紙鑱婂ぉ涓?   鏈嬪弸鍦堣瘎璁洪潰鏉垮鐢ㄥ悓涓€绫诲悕锛屼竴鏉¤鍒欏弻瑕嗙洊锛?*/
 .emoji-tab[hidden] { display:none !important; }
 .emoji-head .poke-card-close { margin-left:auto; } /* 2026-12-21：表情包合并视图隐藏了作用域标签行，close 靠 auto 仍贴右 */
+/* 2026-12-21：三个分类都走合并视图（不显示作用域标签行）——空出来的头行收掉不占位，
+   ✕ 绝对定位到面板右上角，分类行/工具行/分组行整体上移补位 */
+.emoji-card.emoji-notabs .emoji-head { height:0; min-height:0; margin:0; padding:0; overflow:visible; }
+.emoji-card.emoji-notabs .emoji-head .poke-card-close { position:absolute; top:10px; right:12px; margin:0; z-index:3; }
+.emoji-card.emoji-notabs .emoji-cats { padding-right:40px; }
 /* 鎴戠殑琛ㄦ儏鍖呭伐鍏疯 */
 .emoji-tools {
   display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; flex-shrink:0;
