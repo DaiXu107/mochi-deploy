@@ -1105,7 +1105,7 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 /* v3.12.x锛氥€岄殣钘忚仈绯讳汉鐨勮〃鎯呭寘銆嶅紑鍏虫敹璧峰叕鐢?TA 鐨?tab鈥斺€旀寜 .emoji-tools[hidden]
    鍏堜緥鏄惧紡鍏滃簳锛岄槻鍚庣画缁?.emoji-tab 鍔?display 鍚?hidden 灞炴€уけ鏁堬紙鑱婂ぉ涓?   鏈嬪弸鍦堣瘎璁洪潰鏉垮鐢ㄥ悓涓€绫诲悕锛屼竴鏉¤鍒欏弻瑕嗙洊锛?*/
 .emoji-tab[hidden] { display:none !important; }
-.emoji-head .poke-card-close { margin-left:10px; }
+.emoji-head .poke-card-close { margin-left:auto; } /* 2026-12-21：表情包合并视图隐藏了作用域标签行，close 靠 auto 仍贴右 */
 /* 鎴戠殑琛ㄦ儏鍖呭伐鍏疯 */
 .emoji-tools {
   display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; flex-shrink:0;
