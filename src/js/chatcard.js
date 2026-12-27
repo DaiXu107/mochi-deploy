@@ -2070,17 +2070,20 @@
       mask.querySelector('.mg-add').addEventListener('click', () => {
         if (window.openModal) {
           window.openModal('新建分组', '', (v) => {
-            const name = (v || '').trim();
-            if (!name) return;
-            if (!groups[cur]) groups[cur] = [];
-            if (groups[cur].some(g => g[0] === name)) { toast('分组「' + name + '」已存在'); return; }
-            groups[cur].push([name, []]);
-            saveGroups(groups);
-            renderGroupsBar();
-            render();
-            renderMgList();
-            // v3.6.x：新建成功后自动关掉【管理分组】弹窗，不再手动点 ✕
-            mask.hidden = true;
+            try {
+              const name = String(v == null ? '' : v).trim();
+              // 2026-12-21：不再静默 return——读不到名字/抛错都给出明确提示，避免“点了确定毫无反应”
+              if (!name) { toast('没读到分组名，请再点「新建分组」输入一次'); return; }
+              if (!groups[cur]) groups[cur] = [];
+              if (groups[cur].some(g => g[0] === name)) { toast('分组「' + name + '」已存在'); return; }
+              groups[cur].push([name, []]);
+              saveGroups(groups);
+              renderGroupsBar();
+              render();
+              renderMgList();
+              // v3.6.x：新建成功后自动关掉【管理分组】弹窗，不再手动点 ✕
+              mask.hidden = true;
+            } catch (err) { toast('新建分组出错：' + (err && err.message ? err.message : err)); }
           });
         }
       });

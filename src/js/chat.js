@@ -16421,6 +16421,9 @@ cur = myCurGroup;
 } else {
 list = stickerMergedGroups();
 cur = myCurGroup;
+// 2026-12-21：上次选中的分组已不在列表里（删了组/库还没回填/换了桌面）→ 回落到「全部」并写回偏好，
+// 否则面板会一直停在「该分组暂无表情包」，看起来像图片全没了
+if (cur && cur !== '__recent__' && !list.some(g => g[0] === cur)) { myCurGroup = ''; cur = ''; saveEmojiGroupPref(); }
 }
 // #558 「⏱最近使用」chip 排最前；可解析到内容的才显示；我的批量管理模式不显示
 //（批量勾选只对分组原卡有意义，最近区走直发路径）；上次停在最近分组但本次不可解析时回落。
@@ -17995,8 +17998,10 @@ myMgMask.addEventListener('click', (e) => { if (e.target === myMgMask) myMgMask.
 myMgMask.querySelector('.mg-add').addEventListener('click', () => {
 if (window.openModal) {
 window.openModal('新建表情包分组', '', (v) => {
-const name = (v || '').trim();
-if (!name) return;
+try {
+const name = String(v == null ? '' : v).trim();
+// 2026-12-21：不再静默 return——读不到名字/抛错都给出明确提示，避免“点了确定毫无反应”
+if (!name) { toast('没读到分组名，请再点「新建分组」输入一次'); return; }
 if (myGroups.some(g => g[0] === name)) { toast('分组「' + name + '」已存在'); return; }
 myGroups.unshift([name, []]);
 myEmojiSave();
@@ -18004,6 +18009,7 @@ myCurGroup = name;
 saveEmojiGroupPref();
 myMgMask.hidden = true;
 renderEmojiPanel();
+} catch (err) { toast('新建分组出错：' + (err && err.message ? err.message : err)); }
 });
 }
 });
