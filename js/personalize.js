@@ -737,9 +737,23 @@ const _s = _openSeq;
 try { fire(); } finally { if (_openSeq === _s) close(); }
 });
 cancelBtn.addEventListener('click', close);
+let _maskTapWhileTyping = false;
+const _noteEditableDown = () => {
+try {
+const ae = document.activeElement;
+_maskTapWhileTyping = !!(ae && mask.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
+} catch (err) { _maskTapWhileTyping = false; }
+};
+mask.addEventListener('pointerdown', _noteEditableDown, true);
+mask.addEventListener('touchstart', _noteEditableDown, true);
 mask.addEventListener('click', (e) => {
 if (e.target !== mask || lock) return;
 if (Date.now() - _openedAt < 350) return;
+if (_maskTapWhileTyping) { // 键盘展开中的这一下只收键盘，不关弹窗
+_maskTapWhileTyping = false;
+try { const ae = document.activeElement; if (ae && mask.contains(ae) && ae.blur) ae.blur(); } catch (eB) {}
+return;
+}
 close();
 });
 input.addEventListener('keydown', (e) => {
