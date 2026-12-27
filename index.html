@@ -14880,7 +14880,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798359742226" data-version="v8.20">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798360468220" data-version="v8.20">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -19588,12 +19588,12 @@ animation: fr-load 1.1s ease-in-out infinite;
         </div>
         <button class="poke-card-close" id="emoji-close">✕</button>
       </div>
-      <!-- 我的表情包工具行（管理分组 / 批量管理 / 添加 / 链接导入；新建分组已并入管理分组） -->
+      <!-- 2026-12-21：工具行简化为两键——「管理」（分组管理 + 批量删减/移动）、「添加」（批量添加图片 / 链接导入）；
+           #mye-add-link 仅作隐藏宿主保留原链接导入点击逻辑（点击改由「添加」小选择层触发） -->
       <div class="emoji-tools" id="emoji-tools" hidden>
-        <button class="emoji-tool" id="mye-manage">管理分组</button>
-        <button class="emoji-tool" id="mye-batch">批量管理</button>
+        <button class="emoji-tool" id="mye-manage">管理</button>
         <button class="emoji-tool" id="mye-add">添加</button>
-        <button class="emoji-tool" id="mye-add-link">链接导入</button>
+        <button class="emoji-tool" id="mye-add-link" hidden>链接导入</button>
         <div style="font-size:11px;line-height:1.6;color:var(--muted);flex:1 0 100%;margin:2px 0 0" id="myemoji-add-hint">选不了多张或点了没反应，是浏览器 / 所在 App 的限制：换 Chrome / Edge 再试（详见 使用说明第 13 节）</div>
       </div>
       <!-- 顶部分组切换栏（全部 / 各分组） -->
@@ -19605,6 +19605,7 @@ animation: fr-load 1.1s ease-in-out infinite;
       <div class="emoji-batch" id="emoji-batch" hidden>
         <span class="emoji-batch-count" id="emoji-batch-count">已选 0 张</span>
         <button class="emoji-batch-btn" id="emoji-batch-all">全选</button>
+        <button class="emoji-batch-btn" id="emoji-batch-move">移动</button>
         <button class="emoji-batch-btn del" id="emoji-batch-del">删除</button>
         <button class="emoji-batch-btn" id="emoji-batch-exit">退出</button>
       </div>
@@ -27299,4 +27300,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ my5kyhw2 -->
+<!-- __MOCHI_EOF__ my5le22k -->

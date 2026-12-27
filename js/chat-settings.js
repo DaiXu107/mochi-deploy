@@ -2863,28 +2863,6 @@ pills: [
 });
 });
 }
-const tcRow = document.createElement('div');
-tcRow.className = 'set-row';
-tcRow.id = 'cs-chat-textcard-direct-row';
-tcRow.innerHTML =
-'<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/><path d="M8 10h8M8 13.5h5"/></svg></div>' +
-'<div class="txt">颜文字/emoji 点击直接发送<span class="sub">关（默认）：点击后只填进聊天输入栏，可连点多条，发不发由你点「发送」决定；开：点一下立刻发出。只对【颜文字】【emoji】两个分类生效，表情包图片不受影响。</span></div>' +
-'<label class="toggle"><input type="checkbox"><span class="tk"></span></label>';
-const tcBox = tcRow.querySelector('input');
-const tcGet = () => { try { return window.xyStore(GNS2).get('chat-textcard-direct') === '1'; } catch (e) { return false; } };
-const tcSet = (en) => { try { window.xyStore(GNS2).set('chat-textcard-direct', en ? '1' : '0'); } catch (e) {} };
-const tcSync = () => { const v = tcGet(); if (v !== tcBox.checked) tcBox.checked = v; };
-tcSync();
-tcBox.addEventListener('change', () => {
-if (tcBox.checked === tcGet()) return;
-tcSet(tcBox.checked);
-toast(tcBox.checked
-? '已设置：点【颜文字】【emoji】直接发送'
-: '已设置：点【颜文字】【emoji】先填入输入栏，由你决定何时发送');
-});
-csAddSync(tcSync);
-document.addEventListener('contact-switched', tcSync);
-prevRow.parentNode.insertBefore(tcRow, prevRow.nextSibling);
 const pwRow = document.createElement('div');
 pwRow.className = 'set-row';
 pwRow.id = 'cs-chat-panel-prewarm-row';
@@ -2906,7 +2884,7 @@ toast(pwBox.checked
 });
 csAddSync(pwSync);
 document.addEventListener('contact-switched', pwSync);
-tcRow.parentNode.insertBefore(pwRow, tcRow.nextSibling);
+prevRow.parentNode.insertBefore(pwRow, prevRow.nextSibling); // 2026-12-21：原参照的 tcRow（点一下直接发送行）已删，改插在 prevRow 之后
 }
 function csDrawerEl() {
 let d = document.getElementById('chat-beauty-drawer');

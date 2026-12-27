@@ -369,6 +369,27 @@ x.addEventListener('click', () => { mask.remove(); done(null); });
 mask.addEventListener('click', (e) => { if (e.target === mask) { mask.remove(); done(null); } });
 document.body.appendChild(mask);
 };
+window.pickEmojiAdd = function () {
+const old = document.getElementById('ega-mask'); if (old) old.remove();
+const mask = document.createElement('div'); mask.id = 'ega-mask'; mask.className = 'mg-mask';
+const panel = document.createElement('div'); panel.className = 'mg-panel egp-panel';
+const head = document.createElement('div'); head.className = 'mg-head';
+const ttl = document.createElement('span'); ttl.textContent = '添加表情包';
+const x = document.createElement('button'); x.type = 'button'; x.className = 'mg-close'; x.textContent = '✕';
+head.appendChild(ttl); head.appendChild(x);
+const body = document.createElement('div'); body.className = 'egp-body';
+const mk = (label, fn) => {
+const b = document.createElement('button'); b.type = 'button'; b.className = 'egp-chip'; b.textContent = label;
+b.addEventListener('click', () => { mask.remove(); try { fn(); } catch (e) {} });
+body.appendChild(b);
+};
+mk('批量添加表情包', () => { if (window.__myEmojiPickFiles) window.__myEmojiPickFiles(); });
+mk('链接导入', () => { const el = document.getElementById('mye-add-link'); if (el) el.click(); });
+panel.appendChild(head); panel.appendChild(body); mask.appendChild(panel);
+x.addEventListener('click', () => mask.remove());
+mask.addEventListener('click', (e) => { if (e.target === mask) mask.remove(); });
+document.body.appendChild(mask);
+};
 window.openModal = function (t, v, fn, opts) {
 opts = opts || {};
 _modalOpts = opts;

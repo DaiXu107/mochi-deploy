@@ -12388,14 +12388,13 @@ function textCatHidden(cat) {
 try { return window.xyStore(MYE_G_PREFIX).get(cat === 'kaomoji' ? 'hide-tab-kaomoji' : 'hide-tab-emoji') === '1'; } catch (e) {}
 return false;
 }
-function textCurKey() { return emojiCat + 'all'; } // 2026-12-21：合并视图，分组选择与作用域无关
+function textCurKey() { return emojiCat + '\u0001all'; } // 2026-12-21：合并视图，分组选择与作用域无关
 function textCurGroup() { return textCurGroupMap[textCurKey()] || ''; }
 function textCurSet(v) { textCurGroupMap[textCurKey()] = v || ''; }
 function textCatLabel() { return emojiCat === 'kaomoji' ? '颜文字' : (emojiCat === 'emoji' ? 'emoji' : '表情包'); }
 const TEXTCARD_DIRECT_KEY = 'chat-textcard-direct';
 function textCardDirectMode() {
-try { if (window.xyStore) return window.xyStore(MYE_G_PREFIX).get(TEXTCARD_DIRECT_KEY) === '1'; } catch (e) {}
-try { return store.get(TEXTCARD_DIRECT_KEY) === '1'; } catch (e) { return false; }
+return false;
 }
 try { window.textCardDirectMode = textCardDirectMode; } catch (e) {}
 function insertTextToChatInput(t) {
@@ -12462,6 +12461,7 @@ try { if (window.xyStore) { window.xyStore(MYE_G_PREFIX).set(TEXTCARD_DIRECT_KEY
 try { store.set(TEXTCARD_DIRECT_KEY, en ? '1' : '0'); } catch (e) {}
 }
 function ensureEmojiTextModeBar() {
+return; // 2026-12-21：已去掉面板里的「点一下填进输入栏 / 直接发送」切换键
 if (emojiTextModeBar || !emojiCatBar || !emojiCatBar.parentNode) return;
 const exist = emojiPanel && emojiPanel.querySelector('#emoji-text-mode-btn');
 if (exist) { emojiTextModeBar = exist; return; }
@@ -13300,6 +13300,7 @@ emojiTextTools.hidden = (emojiCat === 'sticker');
 if (mytBatchBtn) mytBatchBtn.textContent = myTextBatch ? '退出批量' : '批量管理';
 }
 if (emojiBatch) emojiBatch.hidden = !(emojiCat === 'sticker' ? myBatchMode : myTextBatch);
+const __bmv = document.getElementById('emoji-batch-move'); if (__bmv) __bmv.hidden = (emojiCat !== 'sticker');
 var rec = emojiCat === 'sticker' ? emojiRecentResolved() : textRecentResolved(); // #558：每次渲染解析一次最近使用（身份回查三池），bar 与最近分组/签名共用；#842 文字分类各解析自己那份
 emojiRecNow = rec;
 renderEmojiGroupsBar(rec);
@@ -14177,10 +14178,7 @@ renderEmojiPanel();
 });
 }
 const myeAdd = document.getElementById('mye-add');
-if (myeAdd && window.mochiFilePickSurface) window.mochiFilePickSurface(myeAdd, { id: 'mye-add-tap', accept: 'image/*', multiple: true, owner: 'mochi-myemoji-pick' });
-if (myeAdd) {
-myeAdd.addEventListener('click', (e) => {
-e.stopPropagation();
+function myEmojiPickFiles() {
 window.mochiFilePick({
 id: 'mochi-myemoji-pick', accept: 'image/*', multiple: true,
 onFiles: (files) => {
@@ -14231,6 +14229,12 @@ startAdd(myCurGroup || (myGroups[0] && myGroups[0][0]) || '默认');
 } catch (err) { toast('添加表情失败，请重试'); }
 }
 });
+}
+try { window.__myEmojiPickFiles = myEmojiPickFiles; } catch (e) {}
+if (myeAdd) {
+myeAdd.addEventListener('click', (e) => {
+e.stopPropagation();
+if (window.pickEmojiAdd) window.pickEmojiAdd();
 });
 }
 function splitUrlItems(raw) {
@@ -14413,6 +14417,36 @@ renderEmojiPanel();
 }
 });
 }
+const emojiBatchMove = document.getElementById('emoji-batch-move');
+if (emojiBatchMove) {
+emojiBatchMove.addEventListener('click', (e) => {
+e.stopPropagation();
+if (emojiCat !== 'sticker') return;
+if (!mySel.size) { toast('请先选择要移动的表情'); return; }
+if (!window.pickEmojiGroup) return;
+window.pickEmojiGroup({ title: '移动到哪个分组', groups: myGroups.map(g => g[0]) }, function (name) {
+if (!name) return;
+let g = myGroups.find(x => x[0] === name) || null;
+const isNew = !g;
+const picked = [];
+myGroups.forEach(([gname, arr]) => {
+for (let i = arr.length - 1; i >= 0; i--) {
+if (mySel.has(gname + '\u0001' + i)) { picked.push(arr[i]); arr.splice(i, 1); }
+}
+});
+if (!g) { g = [name, []]; myGroups.unshift(g); }
+let movedN = 0;
+picked.forEach(c => { g[1].push(c); movedN++; });
+mySel.clear();
+myBatchMode = false;
+myCurGroup = g[0];
+myEmojiSave();
+saveEmojiGroupPref();
+renderEmojiPanel();
+toast(movedN ? ('已移动 ' + movedN + ' 张' + (isNew ? '，新建分组「' + name + '」' : '到「' + name + '」')) : '没有可移动的表情');
+});
+});
+}
 const emojiBatchExit = document.getElementById('emoji-batch-exit');
 if (emojiBatchExit) {
 emojiBatchExit.addEventListener('click', (e) => {
@@ -14433,9 +14467,15 @@ myMgMask.innerHTML =
 '<div class="mg-head"><span>管理表情包分组</span><button class="mg-close">✕</button></div>' +
 '<div class="mg-list"></div>' +
 '<button class="mg-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg>新建分组</button>' +
+'<button class="mg-add" id="mye-manage-batch" style="margin-top:8px">批量管理（删减 / 移动）</button>' +
 '</div>';
 document.body.appendChild(myMgMask);
 myMgMask.querySelector('.mg-close').addEventListener('click', () => { myMgMask.hidden = true; });
+myMgMask.querySelector('#mye-manage-batch').addEventListener('click', () => {
+myMgMask.hidden = true;
+myBatchMode = true; mySel.clear();
+renderEmojiPanel();
+});
 myMgMask.addEventListener('click', (e) => { if (e.target === myMgMask) myMgMask.hidden = true; });
 myMgMask.querySelector('.mg-add').addEventListener('click', () => {
 if (window.openModal) {
