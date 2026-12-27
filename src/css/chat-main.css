@@ -1111,6 +1111,15 @@ body.more-style-plain .more-item:active .mi-ico { transform:scale(.94); opacity:
 .emoji-card.emoji-notabs .emoji-head { height:0; min-height:0; margin:0; padding:0; overflow:visible; }
 .emoji-card.emoji-notabs .emoji-head .poke-card-close { position:absolute; top:10px; right:12px; margin:0; z-index:3; }
 .emoji-card.emoji-notabs .emoji-cats { padding-right:40px; }
+/* 2026-12-21：表情包面板「添加」旁的悬浮提示（偶尔出现几秒自动消失，不占版面） */
+.emoji-tip {
+  position:fixed; z-index:96; max-width:calc(100vw - 16px); padding:8px 10px; border-radius:10px;
+  background:rgba(17,17,17,.92); color:#fff; font-size:11.5px; line-height:1.55;
+  box-shadow:0 6px 18px rgba(0,0,0,.18); opacity:0; transform:translateY(4px);
+  transition:opacity .22s ease, transform .22s ease; pointer-events:none;
+}
+.emoji-tip.show { opacity:1; transform:translateY(0); }
+[data-theme="dark"] .emoji-tip { background:rgba(240,240,240,.95); color:#111; }
 /* 鎴戠殑琛ㄦ儏鍖呭伐鍏疯 */
 .emoji-tools {
   display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; flex-shrink:0;

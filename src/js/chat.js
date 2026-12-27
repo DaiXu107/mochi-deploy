@@ -17723,10 +17723,30 @@ startAdd(myCurGroup || (myGroups[0] && myGroups[0][0]) || '默认');
 });
 }
 try { window.__myEmojiPickFiles = myEmojiPickFiles; } catch (e) {}
+// 2026-12-21：原常驻的「选不了多张…」提示行删掉——改为点「添加」时偶尔在按钮上方悬浮几秒（fixed 气泡，不占版面）
+function maybeShowAddTip() {
+try {
+if (Math.random() >= 0.5) return; // 偶尔（约一半概率）
+const btn = document.getElementById('mye-add');
+if (!btn) return;
+let tip = document.getElementById('emoji-add-tip');
+if (!tip) { tip = document.createElement('div'); tip.id = 'emoji-add-tip'; tip.className = 'emoji-tip'; document.body.appendChild(tip); }
+tip.textContent = '选不了多张或点了没反应，是浏览器 / 所在 App 的限制：换 Chrome / Edge 再试（详见 使用说明第 13 节）';
+const br = btn.getBoundingClientRect();
+const W = 236;
+tip.style.width = W + 'px';
+tip.style.left = Math.min(Math.max(8, br.left), window.innerWidth - W - 8) + 'px';
+tip.style.bottom = Math.max(8, window.innerHeight - br.top + 6) + 'px';
+tip.classList.add('show');
+clearTimeout(tip._t);
+tip._t = setTimeout(function () { tip.classList.remove('show'); }, 3200);
+} catch (e) {}
+}
 if (myeAdd) {
 myeAdd.addEventListener('click', (e) => {
 e.stopPropagation();
 if (window.pickEmojiAdd) window.pickEmojiAdd();
+maybeShowAddTip();
 });
 }
 function splitUrlItems(raw) {
