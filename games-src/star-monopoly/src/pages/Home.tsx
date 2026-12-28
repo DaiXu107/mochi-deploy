@@ -86,7 +86,7 @@ function Rules({ onClose }: { onClose: () => void }) {
         <li><Sparkles /><div><strong>小心未知星域</strong><p>虫洞随机位移，星际事件可能带来意外之财或维修账单。星币不足会破产，名下星球重新开放购买。</p></div></li>
         <li><Flag /><div><strong>成为星际首富</strong><p>最后未破产者立即获胜；若进入第 21 回合，则按现金、星球与建设总资产排名。</p></div></li>
       </ol>
-      <p className="rules-note">手机端：你控制青穹号，其他舰队由电脑自动操作<br />桌面端：同屏轮流操作 · 空格掷骰 · 单指旋转 · 双指平移/缩放 · R 复位 · Esc 暂停</p>
+      <p className="rules-note">手机端：你操作自己的舰队，其他舰长自动行动<br />桌面端：同屏轮流操作 · 空格掷骰 · 单指旋转 · 双指平移/缩放 · R 复位 · Esc 暂停</p>
       <button className="primary-button full" onClick={onClose}>明白了，出发</button>
     </div>
   </div>
@@ -138,7 +138,7 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
           const roll = setup.rolls[player.id]
           return <div key={player.id} className={`${selectorId === player.id ? 'current' : ''} ${rank >= 0 ? 'ranked' : ''}`} style={{ '--player': player.color } as React.CSSProperties}>
             <span className="order-avatar"><Rocket size={17} /></span>
-            <div><strong>{player.name}{snapshot.mode === 'solo' ? player.id === snapshot.humanPlayer ? '（你）' : '（电脑）' : ''}</strong><small>{rank >= 0 ? `第 ${rank + 1} 顺位` : roll !== undefined ? `${roll} 点` : automatic && selectorId === player.id ? '电脑自动掷骰' : '等待掷骰'}</small></div>
+            <div><strong>{player.name}</strong><small>{rank >= 0 ? `第 ${rank + 1} 顺位` : roll !== undefined ? `${roll} 点` : automatic && selectorId === player.id ? '自动掷骰' : '等待掷骰'}</small></div>
             {rank >= 0 && <b>#{rank + 1}</b>}
           </div>
         })}
@@ -147,9 +147,9 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
       {!selecting ? <div className="order-roll-zone">
         <div className="setup-dice"><Dice value={setup.lastRoll ?? 1} rolling={setup.rolling} /></div>
         <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>轮到 {selector.name}</h2><p>一枚骰子决定顺位；最高点获得下一选船权。若同点，只由同点舰长加掷，直至分出先后。</p></div>
-        <button className="primary-button" disabled={setup.rolling || automatic} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{automatic ? '电脑自动掷骰…' : setup.rolling ? '骰子旋转中…' : '掷骰排序'}<span>{automatic ? 'AUTO' : 'SPACE'}</span></button>
+        <button className="primary-button" disabled={setup.rolling || automatic} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{automatic ? selector.name + ' 掷骰中…' : setup.rolling ? '骰子旋转中…' : '掷骰排序'}<span>{automatic ? '' : 'SPACE'}</span></button>
       </div> : <div className="ship-select-zone">
-        <p className="ship-select-lead">{automatic ? <><strong>{selector.name}</strong> 正在由电脑自动选择飞船，你的面板与操作不会被电脑接管。</> : <><strong>{selector.name}</strong>，请选择飞船。六种机体共享三种属性，同属性只能上场一款，本次航程最多三艘。</>}</p>
+        <p className="ship-select-lead">{automatic ? <><strong>{selector.name}</strong> 正在选择飞船，请稍候。</> : <><strong>{selector.name}</strong>，请选择飞船。六种机体共享三种属性，同属性只能上场一款，本次航程最多三艘。</>}</p>
         <div className="ship-choice-grid">{SHIP_MODEL_LIST.filter((model) => snapshot.gameMode === 'random' || ['capital', 'escape', 'lucky'].includes(model.shipId)).map((model) => {
           const ship = SHIPS[model.shipId]
           const owner = snapshot.players.find((player) => player.shipId === model.shipId)
@@ -159,7 +159,7 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
             <strong>{model.name}</strong>
             <span className="ship-description">{ship.description}</span>
             <span className="ship-metrics"><i>{ship.id === 'capital' ? '开局 ≥¤2200' : `资金 ¤${1500 + ship.startingBonus}`}</i><i>投资 {Math.round(ship.investmentChance * 100)}%</i><i>逃逸 {Math.round(ship.escapeChance * 100)}%</i></span>
-            <span className="ship-pick">{owner ? `${owner.name} 已选择同属性飞船` : automatic ? '等待电脑选择' : '选择此飞船'}<ChevronRight size={16} /></span>
+            <span className="ship-pick">{owner ? `${owner.name} 已选择同属性飞船` : automatic ? '等待选择' : '选择此飞船'}<ChevronRight size={16} /></span>
           </button>
         })}</div>
         <p className="setup-rule-note">普通飞船与幸运飞船可主动逃逸，失败承受双倍惩罚；逃逸飞船自动尝试，失败仅受普通惩罚。幸运飞船掷出任意一个 6，本格结算后再掷一次。</p>
@@ -406,8 +406,8 @@ function GameHUD({ snapshot, onRules }: { snapshot: GameSnapshot; onRules: () =>
       </div>
 
       <div className="action-zone">
-        <div className="turn-row"><div><span className="turn-dot" style={{ background: current.color }}></span><strong>{current.name}{solo && !humanTurn ? ' · 电脑' : ''}</strong><small>{!humanTurn ? snapshot.phase === 'decision' ? '电脑正在选择行动…' : '电脑自动掷骰与航行中' : snapshot.phase === 'rolling' ? '计算跃迁坐标…' : snapshot.phase === 'moving' ? '飞船跃迁中…' : snapshot.phase === 'decision' ? '等待你的决策' : snapshot.bonusRoll ? '幸运六点 · 本格结算后续掷' : `${SHIPS[current.shipId ?? 'escape'].short} · 等待你的指令`}</small></div><div className="dice-pair"><Dice value={snapshot.dice[0]} rolling={snapshot.phase === 'rolling'} /><Dice value={snapshot.dice[1]} rolling={snapshot.phase === 'rolling'} /></div></div>
-        <button className="primary-button roll-button" disabled={!canRoll} onClick={() => void gameStore.roll()}><Dices size={22} />{!humanTurn ? '电脑自动航行中' : snapshot.phase === 'awaitRoll' ? '掷骰跃迁' : '跃迁进行中'}<span>{humanTurn ? 'SPACE' : 'AUTO'}</span></button>
+        <div className="turn-row"><div><span className="turn-dot" style={{ background: current.color }}></span><strong>{current.name}</strong><small>{!humanTurn ? snapshot.phase === 'decision' ? '正在选择行动…' : '正在掷骰与航行…' : snapshot.phase === 'rolling' ? '计算跃迁坐标…' : snapshot.phase === 'moving' ? '飞船跃迁中…' : snapshot.phase === 'decision' ? '等待你的决策' : snapshot.bonusRoll ? '幸运六点 · 本格结算后续掷' : `${SHIPS[current.shipId ?? 'escape'].short} · 等待你的指令`}</small></div><div className="dice-pair"><Dice value={snapshot.dice[0]} rolling={snapshot.phase === 'rolling'} /><Dice value={snapshot.dice[1]} rolling={snapshot.phase === 'rolling'} /></div></div>
+        <button className="primary-button roll-button" disabled={!canRoll} onClick={() => void gameStore.roll()}><Dices size={22} />{!humanTurn ? current.name + ' 航行中…' : snapshot.phase === 'awaitRoll' ? '掷骰跃迁' : '跃迁进行中'}<span>{humanTurn ? 'SPACE' : 'AUTO'}</span></button>
       </div>
 
       <details className="voyage-log">

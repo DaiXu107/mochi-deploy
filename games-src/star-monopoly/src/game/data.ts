@@ -37,6 +37,19 @@ export const PLAYER_PRESETS = [
   { name: '紫电号', color: '#e89af7' },
 ] as const
 
+// 2026-12-21：和恋人一起玩 —— 玩家名用宿主（mochi）通过 ?me=&ta= 传来的双方昵称，
+// 不再固定「青穹号 / 赤霄号」；独立打开（没有参数）时退回中性默认称呼
+export function hostPlayerNames(): string[] {
+  let me = '你'
+  let ta = 'TA'
+  try {
+    const q = new URLSearchParams(location.search)
+    me = (q.get('me') || '').trim() || me
+    ta = (q.get('ta') || '').trim() || ta
+  } catch { /* ignore */ }
+  return [me, ta, '同行伙伴']
+}
+
 export const GROUP_COLORS: Record<string, string> = {
   近地: '#63e6d7', 巨行星: '#ffad66', 外环: '#f1dc78', 远星: '#e89af7',
 }

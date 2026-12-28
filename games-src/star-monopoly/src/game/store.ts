@@ -1,5 +1,5 @@
 import { AudioSystem } from './audio'
-import { BOARD, PLAYER_PRESETS, marketPrice, marketRent, netWorth } from './data'
+import { BOARD, PLAYER_PRESETS, hostPlayerNames, marketPrice, marketRent, netWorth } from './data'
 import { SHIPS, SHIP_LIST, SHIP_MODELS, SHIP_MODEL_LIST } from './ships'
 import type { ShipId, ShipModelId } from './ships'
 import { storage } from './storage'
@@ -100,8 +100,9 @@ export class StarGameStore {
     this.session += 1
     this.automating = false
     const safeCount = Math.max(2, Math.min(3, Math.round(count)))
+    const hostNames = hostPlayerNames()
     const players: Player[] = PLAYER_PRESETS.slice(0, safeCount).map((preset, id) => ({
-      id, name: preset.name, color: preset.color, shipId: null, modelId: null, credits: BASE_CREDITS,
+      id, name: hostNames[id] || preset.name, color: preset.color, shipId: null, modelId: null, credits: BASE_CREDITS,
       position: 0, shields: 1, skipTurns: 0, bankrupt: false, cores: 0, nextBonus: 0,
       trail: [{ id: 1, round: 1, tileId: 0, dice: null, detail: '抵达地球母港，等待选择飞船' }],
       escapeBoost: true, pirateWins: 0, invinciblePirate: false, tractorRound: 0,
@@ -334,6 +335,7 @@ export class StarGameStore {
     this.automating = false
     const solo = forceSolo ?? saved.mode === 'solo'
     const used = new Set<ShipId>()
+    const hostNames = hostPlayerNames()
     const players = saved.players.map((player, id) => {
       let shipId = isShipId(player.shipId) && !used.has(player.shipId) ? player.shipId : null
       if (!shipId) {
@@ -343,7 +345,7 @@ export class StarGameStore {
       const modelId = isShipModelId(player.modelId) && SHIP_MODELS[player.modelId].shipId === shipId ? player.modelId : shipId
       const trail = Array.isArray(player.trail) ? player.trail : [{ id: 1, round: saved.round, tileId: player.position, dice: null, detail: `停泊于${BOARD[player.position]?.name ?? '未知星域'}` }]
       return {
-        ...player, shipId, modelId, trail, cores: player.cores ?? 0, nextBonus: player.nextBonus ?? 0,
+        ...player, name: hostNames[id] || player.name, shipId, modelId, trail, cores: player.cores ?? 0, nextBonus: player.nextBonus ?? 0,
         escapeBoost: player.escapeBoost ?? true, pirateWins: player.pirateWins ?? 0,
         invinciblePirate: player.invinciblePirate ?? false, tractorRound: player.tractorRound ?? 0,
         stance: player.stance ?? 'none', accomplicePenalty: player.accomplicePenalty ?? 0,
