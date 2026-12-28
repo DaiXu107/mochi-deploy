@@ -411,7 +411,8 @@ function GameHUD({ snapshot, onRules }: { snapshot: GameSnapshot; onRules: () =>
 
     <aside className="command-panel">
       <div className="console-scroll">
-        <div className="player-list">{visiblePlayers.map((player) => <PlayerCard key={player.id} player={player} snapshot={snapshot} isUser={solo && player.id === snapshot.humanPlayer} />)}</div>
+        {/* 2026-12-21：只有一位可查看的飞船（手机单人视角）时不出玩家卡横栏——下面控制台已把星币/总资产/护盾/星球资产列全，重复占位；多人同屏才显示 */}
+        {visiblePlayers.length > 1 && <div className="player-list">{visiblePlayers.map((player) => <PlayerCard key={player.id} player={player} snapshot={snapshot} isUser={solo && player.id === snapshot.humanPlayer} />)}</div>}
         <FleetConsole snapshot={snapshot} visiblePlayers={visiblePlayers} selectedId={selectedPlayerId} onSelect={setSelectedPlayerId} tab={consoleTab} onTab={setConsoleTab} />
       </div>
 
