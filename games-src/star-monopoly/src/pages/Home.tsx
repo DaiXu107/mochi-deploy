@@ -149,8 +149,8 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
         <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>轮到 {selector.name}</h2><p>一枚骰子决定顺位；最高点获得下一选船权。若同点，只由同点舰长加掷，直至分出先后。</p></div>
         <button className="primary-button" disabled={setup.rolling || automatic} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{automatic ? selector.name + ' 掷骰中…' : setup.rolling ? '骰子旋转中…' : '掷骰排序'}<span>{automatic ? '' : 'SPACE'}</span></button>
       </div> : <div className="ship-select-zone">
-        <p className="ship-select-lead">{automatic ? <><strong>{selector.name}</strong> 正在选择飞船，请稍候。</> : <><strong>{selector.name}</strong>，请选择飞船。六种机体共享三种属性，同属性只能上场一款，本次航程最多三艘。</>}</p>
-        <div className="ship-choice-grid">{SHIP_MODEL_LIST.filter((model) => snapshot.gameMode === 'random' || ['capital', 'escape', 'lucky'].includes(model.shipId)).map((model) => {
+        <p className="ship-select-lead">{automatic ? <><strong>{selector.name}</strong> 正在选择飞船，请稍候。</> : <><strong>{selector.name}</strong>，请选择飞船。{snapshot.gameMode === 'random' ? '六种机体共享三种属性，同属性只能上场一款，本次航程最多三艘。' : '三种机体各有所长，每种只能上场一款。'}</>}</p>
+        <div className="ship-choice-grid">{SHIP_MODEL_LIST.filter((model) => snapshot.gameMode === 'random' || (model.id === model.shipId && ['capital', 'escape', 'lucky'].includes(model.shipId)) /* 自选·简单只列基础三机：capital/escape/lucky 的本体，不带重装/侦察变体，也不含海盗/补给/督查 */).map((model) => {
           const ship = SHIPS[model.shipId]
           const owner = snapshot.players.find((player) => player.shipId === model.shipId)
           return <button key={model.id} className={`ship-choice ${owner ? 'taken' : ''}`} disabled={!!owner || automatic} onClick={() => gameStore.chooseShip(model.id)}>
