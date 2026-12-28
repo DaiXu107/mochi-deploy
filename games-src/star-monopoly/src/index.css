@@ -486,3 +486,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* mochi 嵌入（全屏 iframe）返回键：右上角简单 × */
 .embed-close { position: absolute; top: 12px; right: 12px; z-index: 60; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(164, 196, 211, .28); background: rgba(5, 12, 21, .55); color: #edf4f2; backdrop-filter: blur(6px); pointer-events: auto; }
 .embed-close:hover { background: rgba(12, 24, 38, .82); }
+
+
+/* 2026-12-21：滚动条隐形 —— 右侧滑动条不显示（内容仍可上下滑 / 触摸滚动） */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.console-scroll, .history-trail, .asset-portfolio-list { scrollbar-width: none; }
