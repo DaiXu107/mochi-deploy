@@ -222,35 +222,37 @@ export class StarGameStore {
       return
     }
 
-    const high = Math.max(...setup.candidates.map((id) => setup.rolls[id]))
-    const tied = setup.candidates.filter((id) => setup.rolls[id] === high)
-    if (tied.length > 1) {
-      this.log(`${tied.map((id) => this.snapshot.players[id].name).join('、')} 同为 ${high} 点，进入同点加掷。`)
-      setup.candidates = tied
-      setup.rolls = {}
-      setup.roller = tied[0]
-      setup.tieRound += 1
-      this.notify()
-      return
+    // 2026-12-21：一次比大小定顺位——每人掷一次后按点数从高到低直接排满顺序
+    //（旧逻辑排完第 1 名后把剩下的人全部清空重掷一遍：2 人局里你掷小了还要再掷一次
+    //  定第 2 顺位，正是「他比我大为什么我还要重投」）。只有同点的一批才加掷分先后。
+    const playerName = (id: number) => this.snapshot.players[id].name
+    let rest = setup.candidates.slice()
+    while (rest.length) {
+      const high = Math.max(...rest.map((id) => setup.rolls[id]))
+      const tied = rest.filter((id) => setup.rolls[id] === high)
+      if (tied.length > 1) {
+        // 只清同点这批的点数（其他人已掷的点数保留，等这批分出先后再接着排）
+        this.log(`${tied.map(playerName).join('、')} 同为 ${high} 点，进入同点加掷。`)
+        tied.forEach((id) => { delete setup.rolls[id] })
+        setup.candidates = rest
+        setup.roller = tied[0]
+        setup.tieRound += 1
+        this.notify()
+        return
+      }
+      const winner = tied[0]
+      setup.order.push(winner)
+      this.log(`${playerName(winner)} 获得第 ${setup.order.length} 顺位选船权。`)
+      rest = rest.filter((id) => id !== winner)
     }
-
-    const winner = tied[0]
-    setup.order.push(winner)
-    this.log(`${this.snapshot.players[winner].name} 获得第 ${setup.order.length} 顺位选船权。`)
-    const remaining = setup.candidates.filter((id) => id !== winner)
     setup.rolls = {}
+    setup.candidates = []
     setup.tieRound = 1
-    if (remaining.length) {
-      setup.candidates = remaining
-      setup.roller = remaining[0]
-    } else {
-      setup.stage = 'ships'
-      setup.candidates = []
-      setup.shipCursor = 0
-      this.log(this.snapshot.gameMode === 'random' ? '选船顺序确定，正在随机分配六款机型。' : '选船顺序确定，请按顺序选择飞船；每艘飞船只能由一位舰长驾驶。')
-      this.audio.sfx('ui')
-      if (this.snapshot.gameMode === 'random') { this.assignRandomFleet(); return }
-    }
+    setup.stage = 'ships'
+    setup.shipCursor = 0
+    this.log(this.snapshot.gameMode === 'random' ? '选船顺序确定，正在随机分配六款机型。' : '选船顺序确定，请按顺序选择飞船；每艘飞船只能由一位舰长驾驶。')
+    this.audio.sfx('ui')
+    if (this.snapshot.gameMode === 'random') { this.assignRandomFleet(); return }
     this.notify()
   }
 

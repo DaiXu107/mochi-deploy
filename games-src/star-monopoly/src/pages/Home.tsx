@@ -146,7 +146,7 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
 
       {!selecting ? <div className="order-roll-zone">
         <div className="setup-dice"><Dice value={setup.lastRoll ?? 1} rolling={setup.rolling} /></div>
-        <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>轮到 {selector.name}</h2><p>一枚骰子决定顺位；最高点获得下一选船权。若同点，只由同点舰长加掷，直至分出先后。</p></div>
+        <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>轮到 {selector.name}</h2><p>每人各掷一枚，一次比大小从高到低排定选船顺序；同点只由同点舰长加掷分先后。</p></div>
         <button className="primary-button" disabled={setup.rolling || automatic} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{automatic ? selector.name + ' 掷骰中…' : setup.rolling ? '骰子旋转中…' : '掷骰排序'}<span>{automatic ? '' : 'SPACE'}</span></button>
       </div> : <div className="ship-select-zone">
         <p className="ship-select-lead">{automatic ? <><strong>{selector.name}</strong> 正在选择飞船，请稍候。</> : <><strong>{selector.name}</strong>，请选择飞船。{snapshot.gameMode === 'random' ? '六种机体共享三种属性，同属性只能上场一款，本次航程最多三艘。' : '三种机体各有所长，每种只能上场一款。'}</>}</p>
