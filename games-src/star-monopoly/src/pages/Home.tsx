@@ -114,7 +114,6 @@ function Title({ snapshot, onRules, mobileSolo }: { snapshot: GameSnapshot; onRu
       <button className="primary-button launch" onClick={() => gameStore.startNew(count, mobileSolo, gameMode)}>启航 <ChevronRight size={21} /></button>
       {snapshot.hasSave && <button className="secondary-button full" onClick={() => gameStore.continueSaved(mobileSolo ? true : undefined)}><History size={18} /> 继续上次航程</button>}
       <button className="text-button" onClick={onRules}><HelpCircle size={17} /> 查看航行规则</button>
-      <p className="local-note">{gameMode === 'simple' ? '前三款机型自选 · 固定地产' : '六款机型随机分配 · 动态地产与交易'} · {mobileSolo ? '其他舰队由电脑操作' : '同屏轮流游玩'} · 进度仅保存在当前浏览器</p>
     </div>
     <div className="title-tip"><span></span> 拖动星图，提前看看你的银河</div>
   </div>
