@@ -136,9 +136,9 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
         {snapshot.players.map((player) => {
           const rank = setup.order.indexOf(player.id)
           const roll = setup.rolls[player.id]
-          return <div key={player.id} className={`${selectorId === player.id ? 'current' : ''} ${rank >= 0 ? 'ranked' : ''}`} style={{ '--player': player.color } as React.CSSProperties}>
+          return <div key={player.id} className={`${selecting && selectorId === player.id ? 'current' : ''} ${rank >= 0 ? 'ranked' : ''}`} style={{ '--player': player.color } as React.CSSProperties}>
             <span className="order-avatar"><Rocket size={17} /></span>
-            <div><strong>{player.name}</strong><small>{rank >= 0 ? `第 ${rank + 1} 顺位` : roll !== undefined ? `${roll} 点` : automatic && selectorId === player.id ? '自动掷骰' : '等待掷骰'}</small></div>
+            <div><strong>{player.name}</strong><small>{rank >= 0 ? `第 ${rank + 1} 顺位` : roll !== undefined ? `${roll} 点` : setup.rolling ? '投掷中…' : '等待投骰'}</small></div>
             {rank >= 0 && <b>#{rank + 1}</b>}
           </div>
         })}
@@ -146,8 +146,8 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
 
       {!selecting ? <div className="order-roll-zone">
         <div className="setup-dice"><Dice value={setup.lastRoll ?? 1} rolling={setup.rolling} /></div>
-        <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>轮到 {selector.name}</h2><p>每人各掷一枚，一次比大小从高到低排定选船顺序；同点只由同点舰长加掷分先后。</p></div>
-        <button className="primary-button" disabled={setup.rolling || automatic} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{automatic ? selector.name + ' 掷骰中…' : setup.rolling ? '骰子旋转中…' : '掷骰排序'}<span>{automatic ? '' : 'SPACE'}</span></button>
+        <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>{setup.rolling ? '骰子旋转中…' : setup.tieRound > 1 ? '同点加掷' : '一起投骰'}</h2><p>每人各掷一枚，一次比大小从高到低排定选船顺序；同点只由同点舰长加掷分先后。</p></div>
+        <button className="primary-button" disabled={setup.rolling} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{setup.rolling ? '骰子旋转中…' : setup.tieRound > 1 ? '一起加掷' : '一起投骰'}<span>{setup.rolling ? '' : 'SPACE'}</span></button>
       </div> : <div className="ship-select-zone">
         <p className="ship-select-lead">{automatic ? <><strong>{selector.name}</strong> 正在选择飞船，请稍候。</> : <><strong>{selector.name}</strong>，请选择飞船。{snapshot.gameMode === 'random' ? '六种机体共享三种属性，同属性只能上场一款，本次航程最多三艘。' : '三种机体各有所长，每种只能上场一款。'}</>}</p>
         <div className="ship-choice-grid">{SHIP_MODEL_LIST.filter((model) => snapshot.gameMode === 'random' || (model.id === model.shipId && ['capital', 'escape', 'lucky'].includes(model.shipId)) /* 自选·简单只列基础三机：capital/escape/lucky 的本体，不带重装/侦察变体，也不含海盗/补给/督查 */).map((model) => {

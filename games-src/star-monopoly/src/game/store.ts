@@ -128,7 +128,8 @@ export class StarGameStore {
     if (this.snapshot.mode !== 'solo') return false
     if (this.snapshot.screen === 'setup' && this.snapshot.setup) {
       const setup = this.snapshot.setup
-      const actor = setup.stage === 'order' ? setup.roller : setup.order[setup.shipCursor]
+      if (setup.stage === 'order') return false // 同时掷骰：由玩家点按钮触发，没有「自动轮」
+      const actor = setup.order[setup.shipCursor]
       return actor !== this.snapshot.humanPlayer
     }
     return this.snapshot.screen === 'playing' && this.snapshot.current !== this.snapshot.humanPlayer
@@ -144,8 +145,7 @@ export class StarGameStore {
         if (token !== this.session || this.snapshot.paused || !this.isAutomaticActor()) break
         const setup = this.snapshot.setup
         if (this.snapshot.screen === 'setup' && setup) {
-          if (setup.stage === 'order' && !setup.rolling) await this.rollSetup(true)
-          else if (setup.stage === 'ships') {
+          if (setup.stage === 'ships') {
             const available = SHIP_MODEL_LIST.filter((model) => !this.snapshot.players.some((player) => player.shipId === model.shipId))
             const model = available[Math.floor(this.random() * available.length)]
             if (model) this.chooseShip(model.id, true)
@@ -192,35 +192,42 @@ export class StarGameStore {
     }
   }
 
-  async rollSetup(automated = false): Promise<void> {
+  async rollSetup(): Promise<void> {
     const setup = this.snapshot.setup
-    if (this.snapshot.screen !== 'setup' || !setup || setup.stage !== 'order' || setup.rolling || (this.isAutomaticActor() && !automated)) return
+    if (this.snapshot.screen !== 'setup' || !setup || setup.stage !== 'order' || setup.rolling) return
     const token = this.session
+    // 2026-12-21：一起投——点一次，本轮要掷的舰长（首次=全员；同点加掷=同点那批）同时摇骰，
+    // 不再是「轮到谁谁一个个掷」；骰面滚动也放慢了（旧 7 步×55ms 一闪而过看不清点数）。
+    const rollers = setup.candidates.filter((id) => setup.rolls[id] === undefined)
+    if (!rollers.length) return
     setup.rolling = true
     this.notify()
-    for (let i = 0; i < 7; i++) {
-      setup.lastRoll = 1 + Math.floor(this.random() * 6)
+    // 先定好每人最终点数（摇骰期间骰面用随机点数闪现）
+    const finals: Record<number, number> = {}
+    rollers.forEach((id) => { finals[id] = 1 + Math.floor(this.random() * 6) })
+    const FLICK_STEPS = 10
+    const FLICK_STEP_MS = 120
+    for (let i = 0; i < FLICK_STEPS; i++) {
+      rollers.forEach((id) => { setup.rolls[id] = 1 + Math.floor(this.random() * 6) })
+      setup.lastRoll = setup.rolls[rollers[0]]
       this.snapshot.dice = [setup.lastRoll, 1]
       this.audio.sfx('move')
       this.notify()
-      await wait(55)
+      await wait(FLICK_STEP_MS)
       if (token !== this.session || this.snapshot.screen !== 'setup') return
     }
-    const roll = 1 + Math.floor(this.random() * 6)
-    const playerId = setup.roller
-    setup.lastRoll = roll
-    setup.rolls[playerId] = roll
+    // 开点：一起亮出每人的点数 + 记日志
+    rollers.forEach((id) => {
+      setup.rolls[id] = finals[id]
+      this.log(`${this.snapshot.players[id].name} 掷出 ${finals[id]} 点。`)
+    })
+    setup.lastRoll = Math.max(...rollers.map((id) => finals[id]))
+    this.snapshot.dice = [setup.lastRoll, 1]
     setup.rolling = false
-    this.snapshot.dice = [roll, 1]
-    this.log(`${this.snapshot.players[playerId].name} 掷出 ${roll} 点。`)
     this.audio.sfx('pickup')
-
-    const unresolved = setup.candidates.filter((id) => setup.rolls[id] === undefined)
-    if (unresolved.length) {
-      setup.roller = unresolved[0]
-      this.notify()
-      return
-    }
+    this.notify()
+    await wait(900) // 开点后停一下，先看清点数再排顺位
+    if (token !== this.session || this.snapshot.screen !== 'setup') return
 
     // 2026-12-21：一次比大小定顺位——每人掷一次后按点数从高到低直接排满顺序
     //（旧逻辑排完第 1 名后把剩下的人全部清空重掷一遍：2 人局里你掷小了还要再掷一次
