@@ -96,6 +96,7 @@ function Title({ snapshot, onRules, mobileSolo }: { snapshot: GameSnapshot; onRu
   const [count, setCount] = useState(snapshot.playerCount || 2)
   const [gameMode, setGameMode] = useState<GameMode>('simple')
   return <div className="title-screen">
+    {EMBEDDED && <button type="button" className="embed-close" onClick={exitToHost} aria-label="返回小游戏"><X size={18} /></button>}
     <div className="title-copy">
       <div className="brand-mark"><Rocket size={22} /><span>ORBITAL GAMES / 2316</span></div>
       <p className="title-kicker">GALACTIC PROPERTY LEAGUE</p>
@@ -113,7 +114,6 @@ function Title({ snapshot, onRules, mobileSolo }: { snapshot: GameSnapshot; onRu
       <button className="primary-button launch" onClick={() => gameStore.startNew(count, mobileSolo, gameMode)}>启航 <ChevronRight size={21} /></button>
       {snapshot.hasSave && <button className="secondary-button full" onClick={() => gameStore.continueSaved(mobileSolo ? true : undefined)}><History size={18} /> 继续上次航程</button>}
       <button className="text-button" onClick={onRules}><HelpCircle size={17} /> 查看航行规则</button>
-      {EMBEDDED && <button className="text-button" onClick={exitToHost}><X size={17} /> 返回小游戏</button>}
       <p className="local-note">{gameMode === 'simple' ? '前三款机型自选 · 固定地产' : '六款机型随机分配 · 动态地产与交易'} · {mobileSolo ? '其他舰队由电脑操作' : '同屏轮流游玩'} · 进度仅保存在当前浏览器</p>
     </div>
     <div className="title-tip"><span></span> 拖动星图，提前看看你的银河</div>
@@ -392,11 +392,11 @@ function GameHUD({ snapshot, onRules }: { snapshot: GameSnapshot; onRules: () =>
       <div className="mini-brand"><Rocket size={19} /><strong>星际大富翁</strong><span>STAROPOLY</span></div>
       <div className="round-status"><div className="round-chip">第 {Math.min(snapshot.round, snapshot.maxRounds)} / {snapshot.maxRounds} 回合</div><div className={`galaxy-chip ${snapshot.galaxy.id !== 'normal' ? 'active' : ''}`} title={snapshot.galaxy.description}><Sparkles size={12} /><span>{snapshot.galaxy.name}</span></div></div>
       <div className="top-actions">
-        {EMBEDDED && <button className="icon-button" onClick={exitToHost} aria-label="返回小游戏"><X size={19} /></button>}
         <button className="camera-reset" onClick={resetCamera} aria-label="视角复位"><Focus size={18} /><span>视角复位</span></button>
         <button className="icon-button" onClick={onRules} aria-label="游戏说明"><HelpCircle size={19} /></button>
         <button className="icon-button" onClick={() => gameStore.toggleMute()} aria-label={snapshot.muted ? '开启声音' : '静音'}>{snapshot.muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
         <button className="icon-button" onClick={() => gameStore.togglePause()} aria-label="暂停游戏"><Pause size={19} /></button>
+        {EMBEDDED && <button className="icon-button embed-close-inline" onClick={exitToHost} aria-label="返回小游戏"><X size={19} /></button>}
       </div>
     </header>
 

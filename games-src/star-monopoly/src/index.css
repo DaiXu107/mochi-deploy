@@ -467,3 +467,7 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* mochi 嵌入（全屏 iframe）返回键：右上角简单 × */
+.embed-close { position: absolute; top: 12px; right: 12px; z-index: 60; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(164, 196, 211, .28); background: rgba(5, 12, 21, .55); color: #edf4f2; backdrop-filter: blur(6px); pointer-events: auto; }
+.embed-close:hover { background: rgba(12, 24, 38, .82); }
