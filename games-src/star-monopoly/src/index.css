@@ -82,6 +82,21 @@ button { -webkit-tap-highlight-color: transparent; }
 .setup-order b { margin-left: auto; color: var(--player); font: 600 14px Orbitron, monospace; }
 .order-roll-zone { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: clamp(22px, 4vw, 40px); border: 1px solid #385060; background: rgba(10, 21, 32, .94); }
 .setup-dice .die { width: 86px; height: 86px; padding: 15px; border-radius: 14px; }
+/* 2026-12-21：一起投骰 —— 每位待掷舰长一颗骰子并排，滚动时一起从上方掉下翻滚 */
+.setup-dice { display: flex; justify-content: center; align-items: flex-start; gap: 34px; }
+.setup-die-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.setup-die-name { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--player, #9db1ba); }
+@keyframes dice-drop-roll {
+  0% { transform: translateY(-70px) rotate(-44deg) scale(.8); opacity: .3; }
+  16% { transform: translateY(0) rotate(26deg) scale(1.05); opacity: 1; }
+  26% { transform: translateY(-34px) rotate(-30deg); }
+  38% { transform: translateY(0) rotate(20deg); }
+  50% { transform: translateY(-18px) rotate(-18deg); }
+  62% { transform: translateY(0) rotate(12deg); }
+  74% { transform: translateY(-9px) rotate(-9deg); }
+  86% { transform: translateY(0) rotate(5deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
 .setup-dice .pip { width: 11px; height: 11px; }
 .order-roll-copy h2 { margin: 6px 0 8px; font-size: 24px; }
 .order-roll-copy p { max-width: 480px; margin: 0; color: #93a9b3; font-size: 12px; line-height: 1.75; }
@@ -276,7 +291,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .turn-row small { display: block; margin-top: 3px; color: #7f99a5; font-size: 10px; }
 .dice-pair { display: flex; gap: 6px; }
 .die { width: 40px; height: 40px; padding: 6px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); background: #eaf2ee; border-radius: 7px; box-shadow: inset 0 -3px 0 #a3b7b2; }
-.die.rolling { animation: dice-shake 160ms linear infinite; }
+.die.rolling { animation: dice-drop-roll 1.2s cubic-bezier(.3, .7, .4, 1) both; }
 .pip { place-self: center; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
 .pip.visible { background: #142127; }
 @keyframes dice-shake { 0% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(7deg) translateY(-3px); } 100% { transform: rotate(-7deg) translateY(0); } }

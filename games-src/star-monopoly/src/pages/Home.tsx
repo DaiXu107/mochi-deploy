@@ -145,7 +145,15 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
       </div>
 
       {!selecting ? <div className="order-roll-zone">
-        <div className="setup-dice"><Dice value={setup.lastRoll ?? 1} rolling={setup.rolling} /></div>
+        <div className="setup-dice">
+          {setup.candidates.map((id) => {
+            const dp = snapshot.players[id]
+            return <div key={id} className="setup-die-cell" style={{ '--player': dp.color } as React.CSSProperties}>
+              <Dice value={setup.rolls[id] ?? 1} rolling={setup.rolling} />
+              <span className="setup-die-name">{dp.name}</span>
+            </div>
+          })}
+        </div>
         <div className="order-roll-copy"><span className="section-kicker">TIE-BREAK PROTOCOL</span><h2>{setup.rolling ? '骰子旋转中…' : setup.tieRound > 1 ? '同点加掷' : '一起投骰'}</h2><p>每人各掷一枚，一次比大小从高到低排定选船顺序；同点只由同点舰长加掷分先后。</p></div>
         <button className="primary-button" disabled={setup.rolling} onClick={() => void gameStore.rollSetup()}><Dices size={21} />{setup.rolling ? '骰子旋转中…' : setup.tieRound > 1 ? '一起加掷' : '一起投骰'}<span>{setup.rolling ? '' : 'SPACE'}</span></button>
       </div> : <div className="ship-select-zone">

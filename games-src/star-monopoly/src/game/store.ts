@@ -226,7 +226,7 @@ export class StarGameStore {
     setup.rolling = false
     this.audio.sfx('pickup')
     this.notify()
-    await wait(900) // 开点后停一下，先看清点数再排顺位
+    await wait(1500) // 开点后停住 1.5 秒（看清两颗骰子），再排顺位
     if (token !== this.session || this.snapshot.screen !== 'setup') return
 
     // 2026-12-21：一次比大小定顺位——每人掷一次后按点数从高到低直接排满顺序
