@@ -14,7 +14,7 @@ export interface ShipDefinition {
 
 export const SHIPS: Record<ShipId, ShipDefinition> = {
   capital: {
-    id: 'capital', name: 'Vortyna（永续金轮）', short: '永续金轮', callsign: 'VORTYNA-01',
+    id: 'capital', name: '永续金轮', short: '永续金轮', callsign: 'VORTYNA-01',
     description: '开局最低 2200 星币并有随机加成，收购与扩建成功率 100%。', startingBonus: 750, investmentChance: 1, escapeChance: 0.45, luckySix: false,
   },
   escape: {
@@ -51,8 +51,8 @@ export interface ShipModelDefinition {
 }
 
 export const SHIP_MODELS: Record<ShipModelId, ShipModelDefinition> = {
-  capital: { id: 'capital', shipId: 'capital', name: 'Vortyna（永续金轮）', design: '宽体重型母舰' },
-  capitalHeavy: { id: 'capitalHeavy', shipId: 'capital', name: 'Vortyna · 重装轮', design: '双引擎重装机甲' },
+  capital: { id: 'capital', shipId: 'capital', name: '永续金轮', design: '宽体重型母舰' },
+  capitalHeavy: { id: 'capitalHeavy', shipId: 'capital', name: '永续金轮 · 重装轮', design: '双引擎重装机甲' },
   escape: { id: 'escape', shipId: 'escape', name: '极光星舰', design: '低阻竞速机体' },
   escapeTwin: { id: 'escapeTwin', shipId: 'escape', name: '极光星舰 · 双子号', design: '双舰身高速侦察机' },
   lucky: { id: 'lucky', shipId: 'lucky', name: '达摩之轮', design: '紧凑跃迁快艇' },
