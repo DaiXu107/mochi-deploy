@@ -868,7 +868,7 @@ export class StarGameStore {
     if (ship.id === 'escape') {
       const escaped = this.random() < ship.escapeChance
       if (escaped) {
-        this.log(`${player.name} 驾驶逃逸飞船，以 ${Math.round(ship.escapeChance * 100)}% 逃逸能力成功避开「${tile.name}」。`)
+        this.log(`${player.name} 驾驶「${ship.name}」，以 ${Math.round(ship.escapeChance * 100)}% 逃逸能力成功避开「${tile.name}」。`)
         this.audio.sfx('move')
         this.notify()
       } else if (player.escapeBoost) {

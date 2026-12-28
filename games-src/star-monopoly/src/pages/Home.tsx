@@ -82,7 +82,7 @@ function Rules({ onClose }: { onClose: () => void }) {
         <li><Sparkles /><div><strong>星核超载与资产联动</strong><p>双子骰、补给和剧情可获得量子星核，消耗 2 枚让本次航程 +3 格。收齐同组星球，通行费提高 50%。</p></div></li>
         <li><Route /><div><strong>银河局势与分支剧情</strong><p>每 4 回合可能出现影响租金、投资、陨石或补给的银河局势。星际际遇有多组随机剧情，不同选择承担不同风险与回报。</p></div></li>
         <li><Building2 /><div><strong>买星球，建星港</strong><p>普通投资成功率 85%，失败不扣款。再次停靠自己的星球可扩建，通行费最高升至基础值的 7 倍。</p></div></li>
-        <li><ShieldCheck /><div><strong>逃逸与惩罚</strong><p>资本与幸运飞船可主动逃逸，失败承受双倍惩罚。护盾可完整抵消一次陨石惩罚；海盗双倍惩罚为停航两回合。</p></div></li>
+        <li><ShieldCheck /><div><strong>逃逸与惩罚</strong><p>除「开溜号」外都可主动逃逸，失败承受双倍惩罚。护盾可完整抵消一次陨石惩罚；「打劫号」失败双倍惩罚为停航两回合。</p></div></li>
         <li><Sparkles /><div><strong>小心未知星域</strong><p>虫洞随机位移，星际事件可能带来意外之财或维修账单。星币不足会破产，名下星球重新开放购买。</p></div></li>
         <li><Flag /><div><strong>成为星际首富</strong><p>最后未破产者立即获胜；若进入第 21 回合，则按现金、星球与建设总资产排名。</p></div></li>
       </ol>
@@ -170,7 +170,7 @@ function Setup({ snapshot }: { snapshot: GameSnapshot }) {
             <span className="ship-pick">{owner ? `${owner.name} 已选择同属性飞船` : automatic ? '等待选择' : '选择此飞船'}<ChevronRight size={16} /></span>
           </button>
         })}</div>
-        <p className="setup-rule-note">普通飞船与幸运飞船可主动逃逸，失败承受双倍惩罚；逃逸飞船自动尝试，失败仅受普通惩罚。幸运飞船掷出任意一个 6，本格结算后再掷一次。</p>
+        <p className="setup-rule-note">除「开溜号」外都可主动逃逸，失败承受双倍惩罚；「开溜号」自动尝试，失败仅受普通惩罚。「欧皇号」掷出任意一个 6，本格结算后再掷一次。</p>
       </div>}
       <div className="setup-log" aria-live="polite"><History size={15} /><span>{snapshot.logs[0]}</span></div>
     </section>
