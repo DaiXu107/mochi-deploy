@@ -232,11 +232,13 @@ function FleetConsole({ snapshot, visiblePlayers, selectedId, onSelect, tab, onT
   const canTrade = canRoll && snapshot.gameMode === 'random' && player.lastTradeRound !== snapshot.round
   const grayCount = portfolio.filter((item) => snapshot.markets[item.id]?.gray).length
   return <section className={`fleet-console ${visiblePlayers.length === 1 ? 'single' : ''}`} style={{ '--player': player.color } as React.CSSProperties} aria-label={`${player.name}飞船控制台`}>
-    <div className="fleet-selector" role="group" aria-label={visiblePlayers.length === 1 ? '我的飞船' : '选择要查看的飞船'}>
+    {/* 2026-12-21：只有一位可查看的飞船（手机单人视角）时不再出这条「我的飞船」横栏——
+        下面已有一条「能力 / 地产资产 / 足迹」横栏，两条叠着信息冗余；多人同屏才需要选看哪艘 */}
+    {visiblePlayers.length > 1 && <div className="fleet-selector" role="group" aria-label="选择要查看的飞船">
       {visiblePlayers.map((item) => <button key={item.id} className={item.id === player.id ? 'selected' : ''} style={{ '--player': item.color } as React.CSSProperties} onClick={() => onSelect(item.id)} aria-label={`查看${item.name}状态`} aria-pressed={item.id === player.id}>
         <Rocket size={14} /><span>{item.name}</span>{item.id === snapshot.current && <i title="当前行动" />}
       </button>)}
-    </div>
+    </div>}
     <div className="console-tabs" role="tablist" aria-label="飞船控制台栏目">
       <button role="tab" aria-selected={tab === 'ship'} className={tab === 'ship' ? 'selected' : ''} onClick={() => onTab('ship')}><Gauge size={14} />能力</button>
       <button role="tab" aria-selected={tab === 'tile'} className={tab === 'tile' ? 'selected' : ''} onClick={() => onTab('tile')}><Building2 size={14} />地产资产 <span>{owned}</span></button>
