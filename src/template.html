@@ -7348,6 +7348,10 @@
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 14l-3.5 4M12 14l3.5 4M8 14c1.2-2.6 2-4.5 4-7 1.4 1.8 2.2 3.4 3 4.6M8 14c1.4.5 2.7.5 4 0 1.4.5 2.7.5 4 0"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg></span>
             <span>飞行棋</span>
           </button>
+          <button class="more-item" id="more-starmono" data-mcat="game" title="星际大富翁（3D · 2~3 位舰长）">
+            <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
+            <span>星际大富翁</span>
+          </button>
           <button class="more-item" id="more-sleep3d" data-mcat="tool" title="睡眠小屋（3D 睡眠房间）">
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5v-6.1a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v6.1"/><path d="M3.5 17.5h17M6 17.5v2.2M18 17.5v2.2"/><path d="M7 9.4V7.1a1.1 1.1 0 0 1 1.1-1.1h3.4"/><path d="M17.3 4.1a2.6 2.6 0 1 0 2.4 4.1 3.1 3.1 0 0 1-2.4-4.1z"/></svg></span>
             <span>睡眠小屋</span>
@@ -7949,6 +7953,11 @@
        入口见 src/js/sleeproom.js（桌面图标 / 聊天更多功能），返回由 iframe 内按钮 postMessage。 -->
   <div class="sleeproom-shell" id="sleeproom-shell" hidden>
     <iframe class="sr-frame" id="sleeproom-frame" title="睡眠小屋 3D"></iframe>
+  </div>
+  <!-- 2026-12-21：星际大富翁（全屏层，3D 大富翁静态页 games/star-monopoly/index.html；
+       源码在 games-src/star-monopoly/，入口绑定见 src/js/star-monopoly.js） -->
+  <div class="starmono-shell" id="starmono-shell" hidden>
+    <iframe class="starmono-frame" id="starmono-frame" title="星际大富翁" allow="fullscreen"></iframe>
   </div>
   <!-- 2026-11-23：冰箱（全屏层，三维页 fridge/index.html；数据与 TA 逻辑在本页） -->
   <div class="fridge-shell" id="fridge-shell" hidden>
