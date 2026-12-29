@@ -401,11 +401,16 @@ const periodDrinkIcons = (function () {
   try { return readdirSync(join(root, 'assets', 'period-drinks')).filter(f => /\.svg$/i.test(f)).map(f => './assets/period-drinks/' + f); }
   catch (e) { return []; }
 })();
+// 2026-12-29：内置气泡方案素材（assets/bubble/，如天使凯蒂猫贴纸）——进 PRECACHE，离线气泡角标不缺图
+const bubbleAssets = (function () {
+  try { return readdirSync(join(root, 'assets', 'bubble')).filter(f => /\.(png|svg|webp|jpg|jpeg)$/i.test(f)).map(f => './assets/bubble/' + f); }
+  catch (e) { return []; }
+})();
 // 纸页字体 1.8MB 不进 PRECACHE：经典风格用户永远用不到，预缓存会让每次安装/更新都多下 1.8MB；
 // 纸页首次加载时由 SW 通用 fetch 分支（同源 GET 成功即 c.put）写入运行时缓存，之后离线可用。
 sw = sw.replace(/const PRECACHE = \[[^\]]*\];/, 'const PRECACHE = ' + JSON.stringify(['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './assets/fc-board.jpg', './assets/earth-day.jpg', './assets/earth-night.jpg', './assets/earth-clouds.png', './assets/garden-grain.png',
   './opening/index.html', './opening/opening.js', './opening/vendor/gsap.min.js',
-  './opening/flowers.webp', './opening/flowers_fill.webp', './opening/crack1.webp', './opening/crack2.webp'].concat(extFiles.map(f => './js/' + f)).concat(furnitureSprites).concat(periodDrinkIcons)) + ';');
+  './opening/flowers.webp', './opening/flowers_fill.webp', './opening/crack1.webp', './opening/crack2.webp'].concat(extFiles.map(f => './js/' + f)).concat(furnitureSprites).concat(periodDrinkIcons).concat(bubbleAssets)) + ';');
 writeFileSync(swPath, sw);
 console.log('已复制 PWA 文件 → ' + pwaFiles.join(', ') + '（sw 缓存版本: mochi-' + buildStamp + '）');
 } else {
