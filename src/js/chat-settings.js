@@ -2065,6 +2065,15 @@
       '.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; left: -14px !important; bottom: -14px !important; width: 32px !important; height: 32px !important; background: url("./assets/bubble/cat-pink2.png") center / contain no-repeat !important; transform: rotate(-8deg) !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
       '.msg-in .msg-bubble:hover::before, .msg-out .msg-bubble:hover::before, .msg-in .msg-bubble:hover::after, .msg-out .msg-bubble:hover::after { transform: rotate(0deg) scale(1.08) !important; }'
     ].join('\n')
+  }, {
+    id: 'wechat', name: '仿微信', preview: './assets/bubble/preview-wechat.png',
+    css: [
+      '/* 内置气泡方案 · 仿微信（我=微信绿 #95ec69，TA=白，小圆角+小尖角尾巴） */',
+      '.msg-out .msg-bubble { background: #95ec69 !important; color: #191919 !important; border: 0 !important; border-radius: 6px !important; padding: 8px 12px !important; box-shadow: none !important; }',
+      '.msg-in .msg-bubble { background: #ffffff !important; color: #191919 !important; border: 0 !important; border-radius: 6px !important; padding: 8px 12px !important; box-shadow: none !important; }',
+      '.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: -3.5px !important; top: 14px !important; width: 9px !important; height: 9px !important; background: #95ec69 !important; transform: rotate(45deg) !important; border-radius: 1.5px !important; z-index: 0 !important; pointer-events: none !important; }',
+      '.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; left: -3.5px !important; top: 14px !important; width: 9px !important; height: 9px !important; background: #ffffff !important; transform: rotate(45deg) !important; border-radius: 1.5px !important; z-index: 0 !important; pointer-events: none !important; }'
+    ].join('\n')
   }];
   function bcpLoad() {
     try {
