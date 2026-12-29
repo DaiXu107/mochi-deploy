@@ -1587,13 +1587,9 @@ css: [
 }, {
 id: 'xhs', name: '仿小红书', preview: './assets/bubble/preview-xhs.png',
 css: [
-'/* 内置气泡方案 · 仿小红书（iMessage 风：我=蓝渐变白字，TA=浅灰黑字，大圆角 + 底边小尾巴；连发只最后一条有尾巴） */',
+'/* 内置气泡方案 · 仿小红书（iMessage 风：我=蓝渐变白字，TA=浅灰黑字，大圆角，无尖角） */',
 '.msg-out .msg-bubble { background: linear-gradient(180deg, #1a8cff 0%, #007aff 100%) !important; color: #ffffff !important; border: 0 !important; border-radius: 18px !important; padding: 8px 14px !important; box-shadow: 0 1px 3px rgba(0,0,0,.10) !important; }',
-'.msg-in .msg-bubble { background: #e9e9eb !important; color: #111111 !important; border: 0 !important; border-radius: 18px !important; padding: 8px 14px !important; box-shadow: 0 1px 2px rgba(0,0,0,.06) !important; }',
-'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: 6px !important; bottom: -4px !important; width: 13px !important; height: 13px !important; background: #007aff !important; transform: rotate(45deg) !important; border-radius: 2px 2px 2px 8px !important; z-index: 0 !important; pointer-events: none !important; }',
-'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; left: 6px !important; bottom: -4px !important; width: 13px !important; height: 13px !important; background: #e9e9eb !important; transform: rotate(45deg) !important; border-radius: 2px 2px 8px 2px !important; z-index: 0 !important; pointer-events: none !important; }',
-'.msg-out:has(+ *[class~="msg-out"]) .msg-bubble::before { display: none !important; }',
-'.msg-in:has(+ *[class~="msg-in"]) .msg-bubble::before { display: none !important; }'
+'.msg-in .msg-bubble { background: #e9e9eb !important; color: #111111 !important; border: 0 !important; border-radius: 18px !important; padding: 8px 14px !important; box-shadow: 0 1px 2px rgba(0,0,0,.06) !important; }'
 ].join('\n')
 }];
 function bcpLoad() {
