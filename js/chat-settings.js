@@ -1563,6 +1563,16 @@ css: [
 '.msg-in:nth-child(3n+2) .msg-bubble::before { transform: rotate(-14deg) !important; }',
 '.msg-out .msg-bubble:hover::before, .msg-in .msg-bubble:hover::before { transform: rotate(0deg) scale(1.08) !important; opacity: 1 !important; }'
 ].join('\n')
+}, {
+id: 'mintpink', name: '薄荷粉撞色',
+css: [
+'/* 内置气泡方案 · 薄荷粉撞色（左薄荷绿 / 右粉，方形圆角，中心深→边缘浅的径向渐变，虚线内圈 + 白色角括号 + ✦ 小星） */',
+'.msg-in .msg-bubble { background: radial-gradient(circle at 50% 42%, #93ddc9 0%, #c4efe4 50%, #eefbf7 100%) !important; border: 2px solid #69c7b2 !important; border-radius: 9px !important; padding: 8px 14px !important; box-shadow: 0 2px 8px rgba(105,199,178,.22), inset 0 0 0 1px rgba(255,255,255,.35) !important; color: #1f3a34 !important; outline: 1px dashed rgba(105,199,178,.55) !important; outline-offset: -6px !important; }',
+'.msg-out .msg-bubble { background: radial-gradient(circle at 50% 42%, #f39bbf 0%, #fbd0e2 50%, #fff0f6 100%) !important; border: 2px solid #ee86b2 !important; border-radius: 9px !important; padding: 8px 14px !important; box-shadow: 0 2px 8px rgba(238,134,178,.22), inset 0 0 0 1px rgba(255,255,255,.4) !important; color: #43222f !important; outline: 1px dashed rgba(238,134,178,.55) !important; outline-offset: -6px !important; }',
+'.msg-in .msg-bubble::before, .msg-out .msg-bubble::before { content: "" !important; position: absolute !important; inset: 6px !important; border-radius: 5px !important; pointer-events: none !important; color: rgba(255,255,255,.9) !important; background: linear-gradient(currentColor, currentColor) left top / 10px 2px no-repeat, linear-gradient(currentColor, currentColor) left top / 2px 10px no-repeat, linear-gradient(currentColor, currentColor) right top / 10px 2px no-repeat, linear-gradient(currentColor, currentColor) right top / 2px 10px no-repeat, linear-gradient(currentColor, currentColor) left bottom / 10px 2px no-repeat, linear-gradient(currentColor, currentColor) left bottom / 2px 10px no-repeat, linear-gradient(currentColor, currentColor) right bottom / 10px 2px no-repeat, linear-gradient(currentColor, currentColor) right bottom / 2px 10px no-repeat !important; }',
+'.msg-in .msg-bubble::after { content: "✦" !important; position: absolute !important; left: -10px !important; top: -10px !important; font-size: 13px !important; line-height: 1 !important; color: #69c7b2 !important; text-shadow: 0 0 4px #fff, 0 0 1px #fff !important; pointer-events: none !important; }',
+'.msg-out .msg-bubble::after { content: "✦" !important; position: absolute !important; right: -10px !important; top: -10px !important; font-size: 13px !important; line-height: 1 !important; color: #ee86b2 !important; text-shadow: 0 0 4px #fff, 0 0 1px #fff !important; pointer-events: none !important; }'
+].join('\n')
 }];
 function bcpLoad() {
 try {
