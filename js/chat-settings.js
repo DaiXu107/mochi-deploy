@@ -1584,6 +1584,15 @@ css: [
 '.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: -3.5px !important; top: 14px !important; width: 9px !important; height: 9px !important; background: #95ec69 !important; transform: rotate(45deg) !important; border-radius: 1.5px !important; z-index: 0 !important; pointer-events: none !important; }',
 '.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; left: -3.5px !important; top: 14px !important; width: 9px !important; height: 9px !important; background: #ffffff !important; transform: rotate(45deg) !important; border-radius: 1.5px !important; z-index: 0 !important; pointer-events: none !important; }'
 ].join('\n')
+}, {
+id: 'xhs', name: '仿小红书', preview: './assets/bubble/preview-xhs.png',
+css: [
+'/* 内置气泡方案 · 仿小红书（iMessage 风：我=蓝渐变白字，TA=浅灰底黑字，大圆角+小尾巴） */',
+'.msg-out .msg-bubble { background: linear-gradient(180deg, #1a8cff 0%, #007aff 100%) !important; color: #ffffff !important; border: 0 !important; border-radius: 18px 18px 6px 18px !important; padding: 8px 14px !important; box-shadow: 0 1px 3px rgba(0,0,0,.10) !important; }',
+'.msg-in .msg-bubble { background: #e9e9eb !important; color: #111111 !important; border: 0 !important; border-radius: 18px 18px 18px 6px !important; padding: 8px 14px !important; box-shadow: 0 1px 2px rgba(0,0,0,.06) !important; }',
+'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: -3px !important; bottom: 5px !important; width: 10px !important; height: 10px !important; background: #007aff !important; transform: rotate(45deg) !important; border-radius: 2px !important; z-index: 0 !important; pointer-events: none !important; }',
+'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; left: -3px !important; bottom: 5px !important; width: 10px !important; height: 10px !important; background: #e9e9eb !important; transform: rotate(45deg) !important; border-radius: 2px !important; z-index: 0 !important; pointer-events: none !important; }'
+].join('\n')
 }];
 function bcpLoad() {
 try {
