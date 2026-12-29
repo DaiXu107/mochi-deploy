@@ -1593,7 +1593,7 @@ window.openTCPanel('气泡 CSS', '' +
 '<div style="display:flex;align-items:baseline;gap:6px;margin:0 0 6px"><b style="font-size:12px;white-space:nowrap;flex:0 0 auto">气泡方案</b><span style="font-size:11px;color:#8a8a8a">点一下套用 · 自写的下面「存为方案」</span></div>' +
 '<div id="cs-css-presets" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:8px;-webkit-overflow-scrolling:touch"></div>' +
 '<textarea id="cs-css-input" class="tc-input" rows="3" style="height:86px;min-height:0;max-height:86px;resize:none;overflow-y:auto;line-height:1.5" placeholder="border-radius: 20px;' + '&#10;box-shadow: 0 2px 8px rgba(0,0,0,.12);"></textarea>' +
-'<div class="mail-actions" style="margin-top:8px"><button class="cc-tool" id="cs-css-saveas">存为方案</button><button class="cc-tool" id="cs-css-clear">清空</button><button class="cc-tool" id="cs-css-ok">应用</button></div>' +
+'<div style="display:flex;gap:8px;margin-top:8px"><button class="cc-tool" id="cs-css-saveas">存为方案</button><button class="cc-tool" id="cs-css-clear">清空</button><button class="cc-tool" id="cs-css-ok">应用</button></div>' +
 '<div style="margin-top:8px;font-size:12px;line-height:1.6"><a href="./docs/bubble-css-example.html" target="_blank" rel="noopener" style="color:#3a8f7c;text-decoration:underline">气泡 CSS 写法范例 ›</a><span style="color:#999">（mochi 可用的类名、渐变/贴纸示例都在里面）</span></div>');
 const ta = document.getElementById('cs-css-input');
 if (ta) ta.value = store.get(CSS_KEY) || '';
