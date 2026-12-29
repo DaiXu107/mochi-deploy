@@ -2043,27 +2043,14 @@
   const BCP_KEY = 'bubble-css-presets'; // 自存方案：全局根键 xy-home-v2:bubble-css-presets（跨桌面共用）
   const BCP_BUILTIN = [{
     id: 'kitty', name: '天使凯蒂猫',
-    // 2026-12-29 v2：4 张凯蒂猫素材轮换（kitty1..4.png），主贴纸 36px 贴在气泡上角 + 对角补一枚 22px 小贴纸填满空角
     css: [
       '/* 内置气泡方案 · 天使凯蒂猫 */',
-      '.msg-out .msg-bubble { background: #fff1f7 !important; border: 1px solid #ffd6e8 !important; border-radius: 14px !important; padding: 8px 14px !important; box-shadow: 0 2px 6px rgba(255,182,213,.16) !important; color: #3a3a3a !important; }',
-      '.msg-in .msg-bubble { background: #ffffff !important; border: 1px solid #efe4ff !important; border-radius: 14px !important; padding: 8px 14px !important; box-shadow: 0 2px 6px rgba(190,170,255,.12) !important; color: #3a3a3a !important; }',
-      '.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; top: -16px !important; right: -14px !important; width: 36px !important; height: 36px !important; background: url("./assets/bubble/kitty1.png") center / contain no-repeat !important; opacity: .95 !important; transform: rotate(8deg) !important; transition: transform .3s ease, opacity .3s ease !important; pointer-events: none !important; }',
-      '.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; top: -16px !important; left: -14px !important; width: 36px !important; height: 36px !important; background: url("./assets/bubble/kitty1.png") center / contain no-repeat !important; opacity: .95 !important; transform: rotate(-8deg) !important; transition: transform .3s ease, opacity .3s ease !important; pointer-events: none !important; }',
-      '.msg-out:nth-child(4n+2) .msg-bubble::before { background-image: url("./assets/bubble/kitty2.png") !important; transform: rotate(14deg) !important; }',
-      '.msg-in:nth-child(4n+2) .msg-bubble::before { background-image: url("./assets/bubble/kitty2.png") !important; transform: rotate(-14deg) !important; }',
-      '.msg-out:nth-child(4n+3) .msg-bubble::before { background-image: url("./assets/bubble/kitty3.png") !important; transform: rotate(-6deg) !important; }',
-      '.msg-in:nth-child(4n+3) .msg-bubble::before { background-image: url("./assets/bubble/kitty3.png") !important; transform: rotate(6deg) !important; }',
-      '.msg-out:nth-child(4n+4) .msg-bubble::before { background-image: url("./assets/bubble/kitty4.png") !important; transform: rotate(10deg) !important; }',
-      '.msg-in:nth-child(4n+4) .msg-bubble::before { background-image: url("./assets/bubble/kitty4.png") !important; transform: rotate(-10deg) !important; }',
-      '.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; bottom: -10px !important; left: -10px !important; width: 22px !important; height: 22px !important; background: url("./assets/bubble/kitty2.png") center / contain no-repeat !important; opacity: .9 !important; transform: rotate(-12deg) !important; pointer-events: none !important; }',
-      '.msg-in .msg-bubble::after { content: "" !important; position: absolute !important; bottom: -10px !important; right: -10px !important; width: 22px !important; height: 22px !important; background: url("./assets/bubble/kitty2.png") center / contain no-repeat !important; opacity: .9 !important; transform: rotate(12deg) !important; pointer-events: none !important; }',
-      '.msg-out:nth-child(4n+2) .msg-bubble::after { background-image: url("./assets/bubble/kitty4.png") !important; }',
-      '.msg-in:nth-child(4n+2) .msg-bubble::after { background-image: url("./assets/bubble/kitty4.png") !important; }',
-      '.msg-out:nth-child(4n+3) .msg-bubble::after { background-image: url("./assets/bubble/kitty1.png") !important; }',
-      '.msg-in:nth-child(4n+3) .msg-bubble::after { background-image: url("./assets/bubble/kitty1.png") !important; }',
-      '.msg-out:nth-child(4n+4) .msg-bubble::after { background-image: url("./assets/bubble/kitty3.png") !important; }',
-      '.msg-in:nth-child(4n+4) .msg-bubble::after { background-image: url("./assets/bubble/kitty3.png") !important; }',
+      '.msg-out .msg-bubble { background: #fff1f7 !important; border: 1px solid #ffd6e8 !important; border-radius: 12px !important; padding: 5px 12px !important; box-shadow: 0 2px 6px rgba(255,182,213,.16) !important; color: #3a3a3a !important; }',
+      '.msg-in .msg-bubble { background: #ffffff !important; border: 1px solid #efe4ff !important; border-radius: 12px !important; padding: 5px 12px !important; box-shadow: 0 2px 6px rgba(190,170,255,.12) !important; color: #3a3a3a !important; }',
+      '.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; top: -12px !important; right: -10px !important; width: 30px !important; height: 30px !important; background: url("./assets/bubble/kitty.png") center / contain no-repeat !important; opacity: .95 !important; transform: rotate(8deg) !important; transition: transform .3s ease, opacity .3s ease !important; pointer-events: none !important; }',
+      '.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; top: -12px !important; left: -10px !important; width: 30px !important; height: 30px !important; background: url("./assets/bubble/kitty.png") center / contain no-repeat !important; opacity: .95 !important; transform: rotate(-8deg) !important; transition: transform .3s ease, opacity .3s ease !important; pointer-events: none !important; }',
+      '.msg-out:nth-child(3n+2) .msg-bubble::before { transform: rotate(14deg) !important; }',
+      '.msg-in:nth-child(3n+2) .msg-bubble::before { transform: rotate(-14deg) !important; }',
       '.msg-out .msg-bubble:hover::before, .msg-in .msg-bubble:hover::before { transform: rotate(0deg) scale(1.08) !important; opacity: 1 !important; }'
     ].join('\n')
   }];
