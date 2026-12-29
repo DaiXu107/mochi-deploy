@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mochi 气泡 CSS 写法范例</title>
+<style>
+  body { margin: 0; padding: 18px 16px 40px; font: 14px/1.75 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #222; background: #fafafa; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  h2 { font-size: 15px; margin: 22px 0 6px; }
+  p, li { font-size: 13px; }
+  code { background: #eef1f2; padding: 1px 5px; border-radius: 4px; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+  pre { background: #1f2630; color: #e7eef5; padding: 12px 12px; border-radius: 10px; overflow-x: auto; font: 12px/1.6 Consolas, Menlo, monospace; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { border: 1px solid #dde2e6; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef3f5; }
+  .tip { background: #fff7e6; border-left: 3px solid #e5a637; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; }
+  .demo { background: #fff; border: 1px solid #e3e7ea; border-radius: 12px; padding: 12px; margin: 8px 0; }
+  .demo .b { display: inline-block; padding: 8px 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>mochi 气泡 CSS 写法范例</h1>
+<p>在「聊天设置 → 美化 → 气泡 CSS」里贴 CSS（或点方案卡片套用内置方案）。贴进来以后 mochi 会自动补上 <code>#page-chat</code> 作用域——只影响单聊，不影响群聊。</p>
+
+<h2>一、可用的类名（mochi 的聊天 DOM）</h2>
+<table>
+  <tr><th>选择器</th><th>是什么</th></tr>
+  <tr><td><code>.msg-out .msg-bubble</code></td><td><b>我发出的</b>消息气泡（右侧）</td></tr>
+  <tr><td><code>.msg-in .msg-bubble</code></td><td><b>TA 发来的</b>消息气泡（左侧）</td></tr>
+  <tr><td><code>.msg-bubble::before / ::after</code></td><td>气泡上的贴纸、装饰（推荐放贴纸）</td></tr>
+  <tr><td><code>.msg</code>（<code>.msg-in</code> / <code>.msg-out</code>）</td><td>一整条消息（含头像、时间）</td></tr>
+  <tr><td><code>.msg-av</code> / <code>.msg-time</code></td><td>头像 / 时间</td></tr>
+</table>
+<p>旧模板里常见的别类名也认：<code>.me / .mine / .sent / .message-me / .message-sent / .self</code> → 当「我发的」；<code>.friend / .other / .received / .message-you / .incoming</code> → 当「TA 发的」；<code>.bubble / .message-bubble</code> → 当气泡本体。但<strong>最稳的写法是直接写 <code>.msg-out .msg-bubble</code> / <code>.msg-in .msg-bubble</code></strong>。</p>
+
+<h2>二、两种写法</h2>
+<p><b>① 纯声明</b>（不带 <code>{}</code>）＝自动同时套到双方气泡：</p>
+<pre>border-radius: 16px;
+padding: 8px 14px;</pre>
+<p><b>② 写完整选择器</b>（可以左右气泡分开设计）：</p>
+<pre>.msg-out .msg-bubble { background: #ffeef5; color: #333; }
+.msg-in  .msg-bubble { background: #ffffff; color: #333; }</pre>
+
+<h2>三、完整范例（左右撞色 + 渐变色 + 双贴纸，就是内置「薄荷猫」的做法）</h2>
+<pre>/* TA（左）薄荷绿：中心深 → 边缘浅的径向渐变 */
+.msg-in .msg-bubble {
+  background: radial-gradient(circle at 50% 42%, #a8d0c8 0%, #cfe6e1 50%, #f0f6f5 100%) !important;
+  border: 2px solid #7fb8ae !important;
+  border-radius: 9px !important;          /* 方形圆角 */
+  padding: 9px 15px !important;
+  color: #26403b !important;
+  outline: 1px dashed rgba(127,184,174,.5) !important;  /* 虚线内圈 */
+  outline-offset: -6px !important;
+}
+/* 我（右）粉色 */
+.msg-out .msg-bubble {
+  background: radial-gradient(circle at 50% 42%, #e2a8c2 0%, #f2cfdc 50%, #faf0f4 100%) !important;
+  border: 2px solid #ce8fae !important;
+  border-radius: 9px !important;
+  padding: 9px 15px !important;
+  color: #43222f !important;
+  outline: 1px dashed rgba(206,143,174,.5) !important;
+  outline-offset: -6px !important;
+}
+
+/* 贴纸：用 ::before / ::after，一定要有这四样 */
+.msg-in .msg-bubble::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -18px !important; top: -18px !important;   /* 贴到气泡角上 */
+  width: 40px !important; height: 40px !important;
+  background: url("./assets/bubble/cat-mint1.png") center / contain no-repeat !important;
+  transform: rotate(-6deg) !important;
+  z-index: 3 !important;          /* 不写会被气泡/上一条消息盖住 */
+  pointer-events: none !important; /* 不挡点击 */
+}
+.msg-in .msg-bubble::after {   /* 对角贴第二张：右下角 */
+  content: "" !important;
+  position: absolute !important;
+  right: -14px !important; bottom: -14px !important;
+  width: 32px !important; height: 32px !important;
+  background: url("./assets/bubble/cat-mint2.png") center / contain no-repeat !important;
+  transform: rotate(8deg) !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+/* 我这边同样：::before 右上、::after 左下（把图换成粉色贴纸即可） */</pre>
+
+<h2>四、贴纸图片怎么放</h2>
+<ul>
+  <li><b>本机图片</b>：放仓库 <code>assets/bubble/</code> 下，CSS 里写 <code>url("./assets/bubble/你的图.png")</code>（相对站点根目录）。</li>
+  <li><b>透明 PNG</b> 最好：jpg 白底/黑底会带个方块底。要做透明底可以找在线工具抠，或把白/黑底用 photoshop 魔棒去掉。</li>
+  <li><b>外链图片不建议</b>：外链站点容易挂（之前就挂过），离线也用不了。</li>
+</ul>
+
+<h2>五、常见坑</h2>
+<ul>
+  <li>要压过 mochi 自带气泡样式，值后面加 <code>!important</code>。</li>
+  <li>贴纸 <code>::before</code> / <code>::after</code> 必须写 <code>content: ""</code> + <code>position: absolute</code>，再配 <code>z-index: 3</code> 与 <code>pointer-events: none</code>。</li>
+  <li>气泡的 <code>position</code> 本身是 <code>relative</code>（mochi 自带），贴纸才能用负的 <code>left/top</code> 伸出气泡外。</li>
+  <li>改完想保存：把 CSS 贴到文本框 → 「存为方案」起个名字 → 以后在「气泡方案」里点一下就能套用；方案存在本机，跨桌面共用。</li>
+  <li>如果之前调过「气泡圆角 / 气泡底色不透明度」滑杆（非默认值），那两处会盖掉自定义 CSS，先归位默认。</li>
+</ul>
+
+<h2>六、自己动手试的效果预览（可粘贴进「气泡 CSS」直接看）</h2>
+<div class="demo">
+  <span class="b" style="background:#e8f6ff;border:1px solid #b9dcf5;border-radius:10px;color:#234">这是一个简单的浅蓝气泡范例</span>
+</div>
+<pre>.msg-out .msg-bubble, .msg-in .msg-bubble {
+  background: #e8f6ff !important;
+  border: 1px solid #b9dcf5 !important;
+  border-radius: 10px !important;
+  color: #223344 !important;
+}</pre>
+
+<p style="color:#888;font-size:12px;margin-top:26px">mochi · 气泡 CSS 范例文件（docs/bubble-css-example.html）</p>
+</body>
+</html>

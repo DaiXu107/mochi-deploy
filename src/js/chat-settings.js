@@ -2042,7 +2042,7 @@
   // 内置方案：天使凯蒂猫（贴纸素材取自桌面「hello kitty 天使凯蒂猫」素材包，已本地化 assets/bubble/kitty.png）
   const BCP_KEY = 'bubble-css-presets'; // 自存方案：全局根键 xy-home-v2:bubble-css-presets（跨桌面共用）
   const BCP_BUILTIN = [{
-    id: 'kitty', name: '天使凯蒂猫',
+    id: 'kitty', name: '凯蒂猫', preview: './assets/bubble/preview-kitty.png',
     css: [
       '/* 内置气泡方案 · 天使凯蒂猫 */',
       '.msg-out .msg-bubble { background: #fff1f7 !important; border: 1px solid #ffd6e8 !important; border-radius: 12px !important; padding: 5px 12px !important; box-shadow: 0 2px 6px rgba(255,182,213,.16) !important; color: #3a3a3a !important; }',
@@ -2054,7 +2054,7 @@
       '.msg-out .msg-bubble:hover::before, .msg-in .msg-bubble:hover::before { transform: rotate(0deg) scale(1.08) !important; opacity: 1 !important; }'
     ].join('\n')
   }, {
-    id: 'mintpink', name: '薄荷粉撞色',
+    id: 'mintpink', name: '薄荷猫', preview: './assets/bubble/preview-mint.png',
     css: [
       '/* 内置气泡方案 · 薄荷粉撞色（左薄荷绿 / 右粉 · 方形圆角 · 中心深→边缘浅径向渐变 · 虚线内圈 + 角括号 + 对角双天使猫贴纸） */',
       '.msg-in .msg-bubble { background: radial-gradient(circle at 50% 42%, #a8d0c8 0%, #cfe6e1 50%, #f0f6f5 100%) center / 100% 100% no-repeat !important; border: 2px solid #7fb8ae !important; border-radius: 9px !important; padding: 9px 15px !important; box-shadow: 0 2px 8px rgba(127,184,174,.20) !important; color: #26403b !important; outline: 1px dashed rgba(127,184,174,.5) !important; outline-offset: -6px !important; }',
@@ -2080,37 +2080,51 @@
     csCss.addEventListener('click', () => {
       if (!window.openTCPanel) return;
       window.openTCPanel('气泡 CSS', '' +
-        '<div class="sm-fld-hint" style="margin-bottom:8px">输入自定义样式，支持两种写法：<br>· 直接写声明，如 <code>border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.1)</code>（自动应用到双方气泡）<br>· 或写选择器，如 <code>.msg-out .msg-bubble{...}</code>；网页气泡模板常见的 <code>.me/.friend/.message-me/.bubble{...}</code> 等类名也会自动识别</div>' +
-        '<div style="display:flex;align-items:baseline;gap:6px;margin:2px 0 6px"><b style="font-size:12px">气泡方案</b><span style="font-size:11px;color:#8a8a8a">点一下直接套用 · 想存自己的：把 CSS 贴到下面 → 「存为方案」</span></div>' +
-        '<div id="cs-css-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>' +
-        '<textarea id="cs-css-input" class="tc-input" rows="6" placeholder="border-radius: 20px;' + '&#10;box-shadow: 0 2px 8px rgba(0,0,0,.12);"></textarea>' +
-        '<div class="mail-actions"><button class="cc-tool" id="cs-css-saveas">存为方案</button><button class="cc-tool" id="cs-css-clear">清空</button><button class="cc-tool" id="cs-css-ok">应用</button></div>');
+        '<div style="display:flex;align-items:baseline;gap:6px;margin:0 0 6px"><b style="font-size:12px;white-space:nowrap;flex:0 0 auto">气泡方案</b><span style="font-size:11px;color:#8a8a8a">点一下套用 · 自写的下面「存为方案」</span></div>' +
+        '<div id="cs-css-presets" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:8px;-webkit-overflow-scrolling:touch"></div>' +
+        '<textarea id="cs-css-input" class="tc-input" rows="3" style="height:86px;min-height:0;max-height:86px;resize:none;overflow-y:auto;line-height:1.5" placeholder="border-radius: 20px;' + '&#10;box-shadow: 0 2px 8px rgba(0,0,0,.12);"></textarea>' +
+        '<div class="mail-actions" style="margin-top:8px"><button class="cc-tool" id="cs-css-saveas">存为方案</button><button class="cc-tool" id="cs-css-clear">清空</button><button class="cc-tool" id="cs-css-ok">应用</button></div>' +
+        '<div style="margin-top:8px;font-size:12px;line-height:1.6"><a href="./docs/bubble-css-example.html" target="_blank" rel="noopener" style="color:#3a8f7c;text-decoration:underline">气泡 CSS 写法范例 ›</a><span style="color:#999">（mochi 可用的类名、渐变/贴纸示例都在里面）</span></div>');
       const ta = document.getElementById('cs-css-input');
       if (ta) ta.value = store.get(CSS_KEY) || '';
+      // 让代码框的滚动条常显（部分内核默认隐藏）
+      try {
+        if (!document.getElementById('cs-css-sb')) {
+          const stSc = document.createElement('style');
+          stSc.id = 'cs-css-sb';
+          stSc.textContent = '#cs-css-input{scrollbar-width:thin}#cs-css-input::-webkit-scrollbar{width:5px}#cs-css-input::-webkit-scrollbar-thumb{background:rgba(0,0,0,.28);border-radius:3px}#cs-css-input::-webkit-scrollbar-track{background:transparent}';
+          document.head.appendChild(stSc);
+        }
+      } catch (eSc) {}
       const chipsEl = document.getElementById('cs-css-presets');
       function paintChips() {
         if (!chipsEl) return;
         chipsEl.innerHTML = '';
-        const all = BCP_BUILTIN.map(function (x) { return { name: x.name, css: x.css, builtin: true }; })
-          .concat(bcpLoad().map(function (x) { return { name: x.name, css: x.css, builtin: false }; }));
+        const cur = store.get(CSS_KEY) || '';
+        const all = BCP_BUILTIN.map(function (x) { return { name: x.name, css: x.css, preview: x.preview || '', builtin: true }; })
+          .concat(bcpLoad().map(function (x) { return { name: x.name, css: x.css, preview: '', builtin: false }; }));
         all.forEach(function (it) {
-          const wrap = document.createElement('span');
-          wrap.style.cssText = 'display:inline-flex;align-items:center;border:1px solid #d8d8d8;border-radius:999px;overflow:hidden;background:#fff;';
-          const b = document.createElement('button');
-          b.type = 'button'; b.textContent = it.name; b.title = it.builtin ? '内置气泡方案' : '我保存的方案';
-          b.style.cssText = 'border:0;background:transparent;padding:5px 10px;font-size:12px;cursor:pointer;color:#333;';
-          b.addEventListener('click', function () {
+          const card = document.createElement('div');
+          card.style.cssText = 'position:relative;flex:0 0 auto;width:106px;border:1.5px solid ' + (cur && cur === it.css ? '#5aa58f' : '#dcdcdc') + ';border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;';
+          const img = document.createElement('img');
+          img.alt = '';
+          if (it.preview) { img.src = it.preview; img.style.cssText = 'display:block;width:100%;height:58px;object-fit:contain;background:#fafafa;border-bottom:1px solid #eee;'; }
+          else { img.style.cssText = 'display:block;width:100%;height:58px;background:linear-gradient(135deg,#f4f4f6,#e8eef2);border-bottom:1px solid #eee;'; }
+          const nm = document.createElement('div');
+          nm.textContent = it.name; nm.title = it.name;
+          nm.style.cssText = 'font-size:11px;color:#444;padding:4px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          card.appendChild(img); card.appendChild(nm);
+          card.addEventListener('click', function () {
             store.set(CSS_KEY, it.css);
             const hint = applyCss();
             if (ta) ta.value = it.css;
             document.getElementById('tc-mask').hidden = true;
             toast(hint || ('已套用气泡方案「' + it.name + '」'));
           });
-          wrap.appendChild(b);
           if (!it.builtin) {
             const d = document.createElement('button');
             d.type = 'button'; d.textContent = '✕'; d.title = '删除这个方案';
-            d.style.cssText = 'border:0;background:transparent;padding:4px 8px 4px 2px;font-size:11px;color:#999;cursor:pointer;';
+            d.style.cssText = 'position:absolute;right:2px;top:2px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:10px;line-height:18px;text-align:center;cursor:pointer;';
             d.addEventListener('click', function (e) {
               e.stopPropagation();
               if (!window.openModal) return;
@@ -2120,9 +2134,9 @@
                 toast('已删除方案「' + it.name + '」');
               }, { noInput: true });
             });
-            wrap.appendChild(d);
+            card.appendChild(d);
           }
-          chipsEl.appendChild(wrap);
+          chipsEl.appendChild(card);
         });
       }
       paintChips();
