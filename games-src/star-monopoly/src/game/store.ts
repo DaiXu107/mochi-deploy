@@ -146,7 +146,12 @@ export class StarGameStore {
         const setup = this.snapshot.setup
         if (this.snapshot.screen === 'setup' && setup) {
           if (setup.stage === 'ships') {
-            const available = SHIP_MODEL_LIST.filter((model) => !this.snapshot.players.some((player) => player.shipId === model.shipId))
+            // FIX 2026-12-30：自选·简单模式只允许 capital/escape/lucky —— AI 选船时先把不合规的舰型过滤掉
+            //（旧写法把所有 9 个机型都当候选，抽到 pirate/fuel/inspector 时 chooseShip 的守卫直接 return，
+            //  只能靠反复重抽才蒙到一艘合法的）
+            const simpleOnly = this.snapshot.gameMode === 'simple'
+            const available = SHIP_MODEL_LIST.filter((model) => !this.snapshot.players.some((player) => player.shipId === model.shipId)
+              && (!simpleOnly || ['capital', 'escape', 'lucky'].includes(model.shipId)))
             const model = available[Math.floor(this.random() * available.length)]
             if (model) this.chooseShip(model.id, true)
           }
@@ -825,7 +830,13 @@ export class StarGameStore {
         } else this.payRent(player, landlord, tile, rent)
       }
     } else if (tile.type === 'event') {
+      // FIX 2026-12-30：落「星际际遇」格后必须 return——drawEvent 已把 phase 置成 'decision' 并挂起剧情决策，
+      // 旧代码这里少了 return，继续走到函数末尾的 finishTurn() 直接把回合结束了（phase 变 moving→awaitRoll、
+      // 轮到下一位），snapshot.decision 却仍留着这条剧情 → 面板再次弹出时 phase 已不是 decision，
+      // chooseStory 的第一道守卫直接 return＝「点选项没反应/卡死」，退出重进后 continueSaved 把 phase
+      // 按 decision 复原成 'decision' 又能点 → 用户报的「隐藏剧情面板点了选项会卡死，出去重进才能继续」。
       this.drawEvent(player)
+      return
     } else if (tile.type === 'wormhole') {
       const destinations = BOARD.filter((item) => item.type === 'property')
       const target = destinations[Math.floor(this.random() * destinations.length)]
@@ -1176,7 +1187,10 @@ export class StarGameStore {
     do { nextIndex = (nextIndex + 1) % order.length } while (this.snapshot.players[order[nextIndex]].bankrupt)
     const next = order[nextIndex]
     this.snapshot.current = next
-    if (nextIndex === 0) {
+    // FIX 2026-12-30：回合 +1 的判据从「轮到 order[0]」改成「这一圈绕回去了（nextIndex <= previousIndex）」——
+    // 旧写法在三人局里若 order[0] 破产（被 do-while 跳过）就永远回不到 index 0 → round 卡死在第 1 回合，
+    // 20 回合上限结算永不触发（游戏只能靠别人破产结束）
+    if (nextIndex <= previousIndex) {
       this.snapshot.round += 1
       this.updateMarket()
       if (this.snapshot.round <= this.snapshot.maxRounds && this.snapshot.round % 4 === 0) {
@@ -1206,6 +1220,7 @@ export class StarGameStore {
     this.snapshot.paused = false
     this.snapshot.bonusRoll = false
     storage.remove(SAVE_KEY)
+    this.snapshot.hasSave = false // FIX 2026-12-30：结束即清存档标记，否则回主菜单还挂着「继续上次航程」，点了没反应
     this.audio.stopMusic()
     this.audio.sfx('win')
     this.log(`${this.snapshot.players[winner].name} 成为星际首富！`)
