@@ -2097,7 +2097,7 @@
       if (!window.openTCPanel) return;
       window.openTCPanel('气泡 CSS', '' +
         '<div style="display:flex;align-items:baseline;gap:6px;margin:0 0 6px"><b style="font-size:12px;white-space:nowrap;flex:0 0 auto">气泡方案</b><span style="font-size:11px;color:#8a8a8a">点一下套用 · 自写的下面「存为方案」</span></div>' +
-        '<div id="cs-css-presets" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:8px;-webkit-overflow-scrolling:touch"></div>' +
+        '<div id="cs-css-presets" style="display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;padding:1px 2px 4px 1px;margin-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none"></div>' +
         '<textarea id="cs-css-input" class="tc-input" rows="3" style="height:86px;min-height:0;max-height:86px;resize:none;overflow-y:auto;line-height:1.5" placeholder="border-radius: 20px;' + '&#10;box-shadow: 0 2px 8px rgba(0,0,0,.12);"></textarea>' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="cc-tool" id="cs-css-saveas">存为方案</button><button class="cc-tool" id="cs-css-clear">清空</button><button class="cc-tool" id="cs-css-ok">应用</button></div>' +
         '<div style="margin-top:8px;font-size:12px;line-height:1.6"><a href="./docs/bubble-css-example.html" target="_blank" rel="noopener" style="color:#3a8f7c;text-decoration:underline">气泡 CSS 写法范例 ›</a><span style="color:#999">（mochi 可用的类名、渐变/贴纸示例都在里面）</span></div>');
@@ -2108,7 +2108,7 @@
         if (!document.getElementById('cs-css-sb')) {
           const stSc = document.createElement('style');
           stSc.id = 'cs-css-sb';
-          stSc.textContent = '#cs-css-input{scrollbar-width:thin}#cs-css-input::-webkit-scrollbar{width:5px}#cs-css-input::-webkit-scrollbar-thumb{background:rgba(0,0,0,.28);border-radius:3px}#cs-css-input::-webkit-scrollbar-track{background:transparent}';
+          stSc.textContent = '#cs-css-input{scrollbar-width:thin}#cs-css-input::-webkit-scrollbar{width:5px}#cs-css-input::-webkit-scrollbar-thumb{background:rgba(0,0,0,.28);border-radius:3px}#cs-css-input::-webkit-scrollbar-track{background:transparent}#cs-css-presets::-webkit-scrollbar{display:none;width:0;height:0}';
           document.head.appendChild(stSc);
         }
       } catch (eSc) {}
@@ -2121,14 +2121,14 @@
           .concat(bcpLoad().map(function (x) { return { name: x.name, css: x.css, preview: '', builtin: false }; }));
         all.forEach(function (it) {
           const card = document.createElement('div');
-          card.style.cssText = 'position:relative;flex:0 0 auto;width:106px;border:1.5px solid ' + (cur && cur === it.css ? '#5aa58f' : '#dcdcdc') + ';border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;';
+          card.style.cssText = 'position:relative;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:5px 0;border:1.5px solid ' + (cur && cur === it.css ? '#5aa58f' : '#dcdcdc') + ';border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;';
           const img = document.createElement('img');
           img.alt = '';
-          if (it.preview) { img.src = it.preview; img.style.cssText = 'display:block;width:100%;height:58px;object-fit:contain;background:#fafafa;border-bottom:1px solid #eee;'; }
-          else { img.style.cssText = 'display:block;width:100%;height:58px;background:linear-gradient(135deg,#f4f4f6,#e8eef2);border-bottom:1px solid #eee;'; }
+          if (it.preview) { img.src = it.preview; img.style.cssText = 'display:block;width:76px;height:44px;object-fit:contain;background:#fafafa;border-right:1px solid #eee;flex:0 0 auto;'; }
+          else { img.style.cssText = 'display:block;width:76px;height:44px;background:linear-gradient(135deg,#f4f4f6,#e8eef2);border-right:1px solid #eee;flex:0 0 auto;'; }
           const nm = document.createElement('div');
           nm.textContent = it.name; nm.title = it.name;
-          nm.style.cssText = 'font-size:11px;color:#444;padding:4px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          nm.style.cssText = 'font-size:12px;color:#444;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
           card.appendChild(img); card.appendChild(nm);
           card.addEventListener('click', function () {
             store.set(CSS_KEY, it.css);
@@ -2140,7 +2140,7 @@
           if (!it.builtin) {
             const d = document.createElement('button');
             d.type = 'button'; d.textContent = '✕'; d.title = '删除这个方案';
-            d.style.cssText = 'position:absolute;right:2px;top:2px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:10px;line-height:18px;text-align:center;cursor:pointer;';
+            d.style.cssText = 'flex:0 0 auto;margin-right:6px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:10px;line-height:18px;text-align:center;cursor:pointer;';
             d.addEventListener('click', function (e) {
               e.stopPropagation();
               if (!window.openModal) return;
