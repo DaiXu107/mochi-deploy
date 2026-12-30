@@ -139,8 +139,9 @@
 /* 日记正文 / 卡片正文 / 便利贴文字吃 --diary-font（#page-memo 上由 JS 设） */
 .dc-text, .dw-text, .dw-note-tx { font-family: var(--diary-font, inherit); }
 /* 列表页整页纸（017：顶部粉条横幅 + 波浪边）；卡片浮在纸面上 */
-.diary-banner { height: 126px; margin: -14px -14px 8px; background: #fffdfc url("./assets/diary/paper-017.png") center 0 / 100% auto no-repeat; border-radius: 0 0 14px 14px; }
-.diary-body { padding-bottom: 110px; }
+/* 2026-12-30：首页壁纸换成用户给的整页手账纸（paper-016）：铺在 #page-memo 底层，列表浮在框内 */
+#page-memo { background: #fffdfc url("./assets/diary/paper-016.png") center top / 100% 100% no-repeat; }
+.diary-body { background: transparent; padding: 46px 46px 96px 44px; }
 .diary-empty-ico { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px; background: #fff url("./assets/diary/note-007.png") center / cover no-repeat; font-size: 0; box-shadow: 0 4px 12px rgba(219,150,158,.18); }
 /* 书写页顶部右侧按钮组（字 / 收好 / ⋯） */
 .dw-head-r { display: flex; align-items: center; gap: 6px; }
@@ -178,7 +179,7 @@
 .dw-note-due.overdue { color: #d05a5a; font-weight: 600; }
 .dw-note-due.today { color: #d98a2b; font-weight: 600; }
 .dw-note-pin { position: absolute; right: 4px; top: 4px; font-size: 11px; }
-[data-theme="dark"] .diary-banner { filter: saturate(.75) brightness(.85); }
+[data-theme="dark"] #page-memo { background-color: #1c1a1b; background-blend-mode: multiply; }
 [data-theme="dark"] .dw-font-menu { background: #2a2426; border-color: #5a4448; }
 [data-theme="dark"] .df-lab, [data-theme="dark"] .df-prev { color: #eadcdd; }
 [data-theme="dark"] .dw-note-tx { color: #eadcdd; }

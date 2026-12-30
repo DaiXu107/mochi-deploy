@@ -109,7 +109,6 @@
   memoPage.innerHTML =
     '<div class="chat-head"><span class="ch-back" id="memo-back"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="ch-name">日记本</span></div>' +
     '<div class="diary-body" id="diary-body">' +
-      '<div class="diary-banner"></div>' +
       '<div class="memo-msg glass" id="memo-msg"></div>' +
       '<div class="diary-list" id="memo-list"></div>' +
       '<div class="diary-empty" id="memo-empty" hidden>' +
