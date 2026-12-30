@@ -5564,3 +5564,5 @@ html.paper-skin .sm-f-close, html.paper-skin .sm-f-collapse { color:#7a7c76; }
 /* 2026-12-30：可点区域（我的心情/日记/待办/留言）没有按钮——给个手型 + 轻按反馈 */
 .cal-tap, #cal-diary, #cal-my-message, #cal-todo-list .cal-todo-row { cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .cal-tap:active, #cal-diary:active, #cal-my-message:active, #cal-todo-list .cal-todo-row:active { opacity:.6; }
+/* 联系人心情图标：有当天心情时显示 emoji（框里放 emoji，和「我的」那张同款） */
+#cal-mood-ico.emoji { font-size:24px; line-height:1; }
