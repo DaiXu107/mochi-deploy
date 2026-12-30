@@ -70,3 +70,63 @@
 .mc-close:active { background:rgba(0,0,0,.1); }
 @keyframes mc-fade { from { opacity:0; } to { opacity:1; } }
 @keyframes mc-pop { from { transform:scale(.92); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+/* ===== 2026-12-30：日记本（手账风，原备忘录页改版） =====
+   列表＝一天一张手账卡片；书写＝手账纸（assets/diary/paper-063.png，用户提供的素材）铺满 + 内层滚动。
+   配色沿用参考纸的粉/奶白/深棕字：纸 #fffbfa、描边 #f6d9dc、正文 #5a4646、次要 #b79a9a。 */
+#page-memo { position:relative; overflow:hidden; }
+.diary-body { flex:1; overflow-y:auto; box-sizing:border-box; padding:14px 14px 96px; display:flex; flex-direction:column; }
+.diary-list { display:flex; flex-direction:column; gap:14px; }
+.diary-card { position:relative; padding:15px 16px 13px; border-radius:16px; background:#fffbfa; border:1.5px solid #f6d9dc; box-shadow:0 3px 10px rgba(219,150,158,.12); cursor:pointer; }
+.diary-card::before { content:""; position:absolute; top:-7px; left:20px; width:42px; height:13px; background:rgba(246,201,205,.75); border-left:1px dashed rgba(255,255,255,.7); border-right:1px dashed rgba(255,255,255,.7); transform:rotate(-3deg); border-radius:2px; }
+.diary-card-today { border-color:#f3b9c0; }
+.diary-card:active { transform:scale(.995); }
+.dc-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.dc-mood { font-size:22px; line-height:1; }
+.dc-date { font-size:13px; color:#8a6f72; letter-spacing:.5px; font-weight:600; }
+.dc-today { font-size:10px; color:#fff; background:#f0a1ab; border-radius:8px; padding:1px 7px; }
+.dc-mood-name { font-size:11px; color:#b79a9a; margin-left:auto; }
+.dc-text { font-size:14px; color:#5a4646; line-height:1.85; white-space:pre-wrap; word-break:break-word; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.dc-hint { font-size:12px; color:#c3a5a8; }
+.dc-todos { display:flex; align-items:center; gap:6px; margin-top:9px; flex-wrap:wrap; }
+.dc-todo-chip { font-size:11px; color:#a37479; background:#fdf0f1; border:1px solid #f6d9dc; border-radius:9px; padding:1px 8px; }
+.dc-todo-mini { font-size:11px; color:#b79a9a; max-width:32%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.diary-empty { text-align:center; padding:46px 0 10px; }
+.diary-empty-ico { font-size:40px; margin-bottom:10px; }
+.diary-empty-txt { font-size:13px; color:#b79a9a; line-height:1.95; }
+.diary-empty-add { margin-top:16px; border:none; border-radius:20px; background:#f0a1ab; color:#fff; font-size:13px; font-weight:600; padding:9px 22px; cursor:pointer; }
+.diary-fab { position:absolute; right:16px; bottom:20px; z-index:4; border:none; border-radius:22px; background:#f0a1ab; color:#fff; font-size:14px; font-weight:600; padding:11px 18px; box-shadow:0 6px 16px rgba(240,161,171,.42); cursor:pointer; }
+.diary-fab:active { transform:scale(.96); }
+/* ---- 书写页（手账纸背景） ---- */
+.diary-write { position:absolute; inset:0; z-index:6; overflow:hidden; background:#fffaf8 url("./assets/diary/paper-050.png") center / cover no-repeat; }
+.diary-write[hidden] { display:none; }
+.dw-scroll { height:100%; overflow-y:auto; box-sizing:border-box; padding:19% 9% 10%; -webkit-overflow-scrolling:touch; }
+.dw-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.dw-btn { border:1px solid #f3cdd2; background:rgba(255,255,255,.8); border-radius:12px; font-size:12px; color:#8a6f72; padding:5px 11px; cursor:pointer; font-family:inherit; }
+.dw-save { background:#f0a1ab; border-color:#f0a1ab; color:#fff; }
+.dw-date { font-size:13px; color:#8a6f72; font-weight:600; letter-spacing:.5px; }
+.dw-moods { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+.dw-mood { width:34px; height:34px; border-radius:50%; border:1.5px solid transparent; background:rgba(255,255,255,.62); font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.dw-mood.on { border-color:#f0a1ab; background:#fff0f2; box-shadow:0 2px 7px rgba(240,161,171,.3); }
+.dw-text { display:block; width:100%; box-sizing:border-box; min-height:180px; border:none; outline:none; resize:none; background:transparent; font-size:15px; line-height:30px; color:#5a4646; padding:0 2px; font-family:inherit; }
+.dw-text::placeholder { color:#cbb0b3; }
+.dw-todos { margin-top:14px; background:rgba(255,255,255,.74); border:1.5px solid #f6d9dc; border-radius:14px; padding:10px 10px 9px; }
+.dw-todos-head { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#a37479; margin-bottom:6px; }
+.dw-todos-count { font-size:11px; color:#b79a9a; }
+.dw-todo-list { display:flex; flex-direction:column; gap:8px; }
+.dw-todo-list .memo-item { background:rgba(255,255,255,.7); padding:10px 8px 8px 10px; }
+.dw-todo-add { display:flex; gap:6px; margin-top:8px; }
+.dw-todo-inp { flex:1; min-width:0; height:36px; border:1px solid #f3cdd2; border-radius:10px; padding:0 10px; font-size:13px; background:#fff; color:#5a4646; }
+.dw-todo-inp:focus { outline:none; border-color:#f0a1ab; }
+.dw-todo-btn { flex-shrink:0; border:none; border-radius:10px; background:#f0a1ab; color:#fff; font-size:13px; font-weight:600; padding:0 14px; cursor:pointer; }
+.dw-todos .memo-remind-chips { margin:8px 0 0; }
+/* 深色主题：纸换暗粉灰，文字用浅色（素材图不换） */
+[data-theme="dark"] #page-memo .diary-body { background:#1c1a1b; }
+[data-theme="dark"] .diary-card { background:#2a2426; border-color:#5a4448; box-shadow:none; }
+[data-theme="dark"] .dc-date, [data-theme="dark"] .dw-date { color:#d8b8bc; }
+[data-theme="dark"] .dc-text, [data-theme="dark"] .dw-text { color:#eadcdd; }
+[data-theme="dark"] .dc-hint, [data-theme="dark"] .dc-mood-name, [data-theme="dark"] .diary-empty-txt, [data-theme="dark"] .dc-todo-mini { color:#9a8285; }
+[data-theme="dark"] .dc-todo-chip { background:#3a2f31; border-color:#5a4448; color:#d8b8bc; }
+[data-theme="dark"] .dw-todos { background:rgba(34,28,30,.78); border-color:#5a4448; }
+[data-theme="dark"] .dw-todo-list .memo-item { background:rgba(42,36,38,.8); }
+[data-theme="dark"] .dw-btn { background:rgba(42,36,38,.85); color:#d8b8bc; border-color:#5a4448; }

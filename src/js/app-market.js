@@ -42,7 +42,7 @@
     eat:         { cat: '工具', desc: '随机抽菜 / 转盘，问问 TA 吃什么' },
     piggy:       { cat: '工具', desc: '存取与心愿目标，TA 当监督人' },
     pomo:        { cat: '工具', desc: '番茄钟专注计时' },
-    memo:        { cat: '工具', desc: '备忘录：随手记下想说的' },
+    memo:        { cat: '工具', desc: '日记本：手账式日记 + 待办' },
     market:      { cat: '娱乐', desc: '心意市集 + 心意柜：挑礼物送 TA、收下并保管心意' },
     giftbox:     { cat: '娱乐', desc: '心意柜：收下与保管 TA 的心意' }
   };

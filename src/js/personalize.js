@@ -10622,7 +10622,7 @@ bindAdjDrag(headTop, false); // #1534：拖标题行移动面板（与桌面美�
       if (base === 'chat-msgs') return '聊天记录';
       if (base === 'group-chat-msgs') return '群聊记录';
       // —— 备忘录（必须在日历 memo- 规则之前）——
-      if (/^memo-app-/.test(base)) return '备忘录';
+      if (/^memo-app-/.test(base) || /^diary-/.test(base)) return '日记本';
       // —— 聊天设置全局键 ——
       if (base === 'reply-settings' || base === 'chat-settings') return '聊天设置';
       // —— 查岗 / TA 互动 ——
