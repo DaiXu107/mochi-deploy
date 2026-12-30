@@ -140,7 +140,7 @@
 .dc-text, .dw-text, .dw-note-tx { font-family: var(--diary-font, inherit); }
 /* 列表页整页纸（017：顶部粉条横幅 + 波浪边）；卡片浮在纸面上 */
 /* 2026-12-30：首页壁纸换成用户给的整页手账纸（paper-016）：铺在 #page-memo 底层，列表浮在框内 */
-#page-memo { background: #fffdfc url("./assets/diary/paper-075.png") center bottom / 100% 100% no-repeat; }
+#page-memo { background: #fffdfc url("./assets/diary/paper-075.png") center calc(100% + 46px) / 100% auto no-repeat; }
 .diary-body { background: transparent; padding: 14px 14px 96px; }
 .diary-empty-ico { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px; background: #fff url("./assets/diary/note-007.png") center / cover no-repeat; font-size: 0; box-shadow: 0 4px 12px rgba(219,150,158,.18); }
 /* 书写页顶部右侧按钮组（字 / 收好 / ⋯） */
