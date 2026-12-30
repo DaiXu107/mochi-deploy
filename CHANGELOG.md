@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（三十九续）**：「我的」卡片顶部加同款心情状态模块（用户：「我的卡片上面也放个和联系人一样的心情状态模块」）——`#cal-me-card` 头部 `.cal-row`：图标框里放日记本当天的心情 emoji + 心情名字（甜蜜/开心…）+ 一句摘要（当天日记正文前 26 字，没有就「今天记下了这个心情」）；没记心情时占位淡色 🙂 +「还没记心情 / 在日记本里选一个今天的心情」；`renderMeMood()` 随 render 刷新。
+
 - **2026-12-30（三十八续）**：日历当天详情重排（用户：情话上移到 TA 留言下面并改成「昵称 的情话」；我的日记/待办/留言单独一张卡；摸鱼值删掉）——① `#cal-day-card` 只留 TA 那一半：日期+心情 → TA 正在 → TA 留言 → 情话（标题 `#cal-quote-title` 由 JS 写成「{昵称} 的情话」）；② 新增 `#cal-me-card` 单独一张卡放「我的日记 / 待办 / 我的留言」；未来日期/首用前两张卡一起隐藏；③ 去掉 `render()` 里的 `ensureFishHeat()` 调用（「摸鱼 · 工作（日统计）」条状图卡不再插入），模板里「摸鱼 · 工作」段与 `#cal-stats` 一并删掉。
 
 - **2026-12-30（三十七续）**：去掉日历里「今天」的黑圆底（用户：「当天这样一个黑色圆圈怪好笑的，去掉」）——`.cal-cell.today .cal-dnum` 背景改透明、只留加粗；去掉当年给黑底用的 `.today.anniv` 双圈规则，纪念日橙圈直接画在数字外沿。
