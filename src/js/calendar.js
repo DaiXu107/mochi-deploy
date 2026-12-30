@@ -358,17 +358,14 @@
       const isToday = d === now.getDate() && y === now.getFullYear() && m === now.getMonth();
       let taEmoji = '';
       try { const tm = window.moodDiaryTaMood ? window.moodDiaryTaMood(ds) : null; if (tm && tm.e) taEmoji = tm.e; } catch (e) {}
-      // 2026-12-30（改）：彩点太密（用户：点点看得密集恐惧）→ 换成苹果日历那种细横条，一天最多 2 条（按重要度取）
-      const bars = [];
-      if (anniv[pad2(m + 1) + '-' + pad2(d)]) bars.push('b-anniv');
-      try { if (window.periodDayPhase) { const ph = window.periodDayPhase(ds); if (ph === 'period' || ph === 'predict') bars.push('b-period'); } } catch (e) {}
-      if (todoUndone[ds]) bars.push('b-todo');
-      if (dd[ds] && (dd[ds].text || dd[ds].mood)) bars.push('b-diary');
-      const barsHtml = bars.slice(0, 2).map(c => '<i class="cal-bar ' + c + '"></i>').join('');
-      html += '<span class="cal-cell' + (isToday ? ' today' : '') + (ds === selDate ? ' sel' : '') + '" data-date="' + ds + '">' +
+      // 2026-12-30（再改·用户重新设计）：日记/待办不在日历上体现；
+      // 经期日 → 整个日期方块浅粉底（.period）；纪念日 → 给日期数字画一圈（.anniv）
+      let isPeriod = false;
+      try { if (window.periodDayPhase) { const ph = window.periodDayPhase(ds); isPeriod = (ph === 'period' || ph === 'predict'); } } catch (e) {}
+      const isAnniv = !!anniv[pad2(m + 1) + '-' + pad2(d)];
+      html += '<span class="cal-cell' + (isToday ? ' today' : '') + (ds === selDate ? ' sel' : '') + (isPeriod ? ' period' : '') + (isAnniv ? ' anniv' : '') + '" data-date="' + ds + '">' +
         '<span class="cal-dnum">' + d + '</span>' +
         '<span class="cal-dta">' + taEmoji + '</span>' +
-        '<span class="cal-bars">' + barsHtml + '</span>' +
         '</span>';
     }
     grid.innerHTML = html;
