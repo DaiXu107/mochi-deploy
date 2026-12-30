@@ -45,6 +45,18 @@ const DIARY_MOODS = [
 { e: '😢', n: '难过' }, { e: '😡', n: '烦躁' }, { e: '😴', n: '疲惫' }
 ];
 const WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const DIARY_FONTS = [
+{ id: '', label: '默认', fam: 'inherit', tip: '系统默认字体' },
+{ id: 'kai', label: '文楷手账体', fam: '"Mochi Hand Kai", "Mochi Hand Kai"', tip: '霞鹜文楷 · 像手写楷书（OFL）' },
+{ id: 'cute', label: '奶酪快乐体', fam: '"Mochi Cute"', tip: '站酷快乐体 · 圆胖可爱（OFL）' },
+{ id: 'brush', label: '毛笔书法体', fam: '"Mochi Hand Brush"', tip: '马善政毛笔楷书 · 书法味（OFL）' }
+];
+function diaryFontId() { const s = gStore(); try { const v = s.get('diary-font') || ''; return DIARY_FONTS.some(f => f.id === v) ? v : ''; } catch (e) { return ''; } }
+function diaryApplyFont() {
+const id = diaryFontId();
+const f = DIARY_FONTS.find(x => x.id === id) || DIARY_FONTS[0];
+try { memoPage.style.setProperty('--diary-font', f.fam); } catch (e) {}
+}
 const host = (document.getElementById('page-phone') || {}).parentNode || document.body;
 const memoApp = document.createElement('div');
 memoApp.className = 'app'; memoApp.setAttribute('data-app', 'memo'); memoApp.setAttribute('data-desk-widget', 'app-memo');
@@ -61,6 +73,7 @@ memoPage.className = 'page'; memoPage.id = 'page-memo'; memoPage.hidden = true;
 memoPage.innerHTML =
 '<div class="chat-head"><span class="ch-back" id="memo-back"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="ch-name">日记本</span></div>' +
 '<div class="diary-body" id="diary-body">' +
+'<div class="diary-banner"></div>' +
 '<div class="memo-msg glass" id="memo-msg"></div>' +
 '<div class="diary-list" id="memo-list"></div>' +
 '<div class="diary-empty" id="memo-empty" hidden>' +
@@ -75,22 +88,30 @@ memoPage.innerHTML =
 '<div class="dw-head">' +
 '<button class="dw-btn" id="dw-close" type="button">‹ 收起</button>' +
 '<span class="dw-date" id="dw-date"></span>' +
+'<span class="dw-head-r">' +
+'<button class="dw-btn" id="dw-font" type="button" title="日记本字体">字</button>' +
 '<button class="dw-btn dw-save" id="dw-done" type="button">收好</button>' +
+'<button class="dw-btn" id="dw-more" type="button" title="更多设置">⋯</button>' +
+'</span>' +
 '</div>' +
+'<div class="dw-font-menu" id="dw-font-menu" hidden></div>' +
 '<div class="dw-moods" id="dw-moods"></div>' +
 '<textarea class="dw-text" id="memo-inp" placeholder="今天想记点什么…" maxlength="4000"></textarea>' +
 '<div class="dw-todos">' +
-'<div class="dw-todos-head"><span>☑ 这天的待办</span><span class="dw-todos-count" id="dw-todo-count"></span></div>' +
+'<div class="dw-todos-head"><span>📌 这天的便利贴</span><span class="dw-todos-count" id="dw-todo-count"></span></div>' +
 '<div class="dw-todo-list" id="dw-todo-list"></div>' +
-'<div class="dw-todo-add"><input class="dw-todo-inp" id="dw-todo-inp" type="text" maxlength="200" placeholder="加一件这天要做的事…"><button class="dw-todo-btn" id="dw-todo-btn" type="button">记下</button></div>' +
+'<div class="dw-todo-add"><input class="dw-todo-inp" id="dw-todo-inp" type="text" maxlength="200" placeholder="写一张便利贴…"><button class="dw-todo-btn" id="dw-todo-btn" type="button">贴上去</button></div>' +
+'<div class="dw-more-panel" id="dw-more-panel" hidden>' +
+'<div class="dw-more-tip">新便利贴的提醒方式（点便利贴本体也能单独设）</div>' +
 '<div class="memo-remind-chips" id="memo-remind-chips"><span class="memo-rc" data-r="chat">聊天概率</span><span class="memo-rc" data-r="sysDue">到点弹窗</span><span class="memo-rc" data-r="contact">联系人弹窗</span></div>' +
-'</div>' +
 '<div class="memo-manage">' +
 '<button class="memo-send-btn" id="memo-send" type="button">完成发到聊天：关</button>' +
 '<button class="memo-send-btn" id="memo-remind" type="button">备忘提醒：开</button>' +
 '<button class="memo-send-btn" id="memo-remind-prob" type="button">提醒概率 2%</button>' +
 '<button class="memo-send-btn" id="memo-cleardone" type="button">清这天已完成</button>' +
 '<button class="memo-send-btn" id="dw-del" type="button">删掉这页</button>' +
+'</div>' +
+'</div>' +
 '</div>' +
 '</div>' +
 '</div>';
@@ -337,18 +358,21 @@ const delBtn = document.getElementById('dw-del');
 if (delBtn) delBtn.style.display = (diaryAll()[day] ? '' : 'none');
 }
 function autoGrow(ta) {
-try { ta.style.height = 'auto'; ta.style.height = Math.max(180, ta.scrollHeight) + 'px'; } catch (e) {}
+try { ta.style.height = 'auto'; ta.style.height = Math.max(210, ta.scrollHeight) + 'px'; } catch (e) {}
+try { const box = document.querySelector('#diary-write .ce-box[data-for="memo-inp"]'); if (box) box.style.minHeight = '210px'; } catch (e) {}
 }
 function renderTodoRows(box, items, day) {
 const rank = (it) => (it.pin ? 8 : 0) + ((memoUrgent(it) && !it.done) ? 4 : 0) + (it.done ? 0 : 2);
 const rows = items.slice().sort((a, b) => rank(b) - rank(a));
-rows.forEach(it => {
-const row = document.createElement('div');
-row.className = 'memo-item glass' + (it.done ? ' done' : '') + (it.pin ? ' pinned' : '') + (memoUrgent(it) ? ' urgent' : '');
+rows.forEach((it, idx) => {
+const note = document.createElement('div');
+note.className = 'dw-note' + (it.done ? ' done' : '') + (it.pin ? ' pinned' : '') + ((it.skin || idx) % 2 ? ' alt' : '');
+if (memoUrgent(it)) note.classList.add('urgent');
 const chk = document.createElement('span');
-chk.className = 'mm-check';
+chk.className = 'dw-note-chk';
 chk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-chk.addEventListener('click', () => {
+chk.addEventListener('click', (e) => {
+e.stopPropagation();
 if (editingNow()) return;
 const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
 cur.done = !cur.done; memoSave(a);
@@ -361,56 +385,40 @@ else if (Math.random() < 0.35) memoShowMsg(memoPick(DEF_MEMO_DONE));
 if (memoSendOn() && window.chatAddIn) { try { window.chatAddIn('✓ 完成啦：「' + cur.t + '」'); } catch (e) {} }
 }
 });
-const main = document.createElement('div'); main.className = 'mm-main';
-const txt = document.createElement('div'); txt.className = 'mm-text'; txt.textContent = it.t || '';
-txt.addEventListener('click', () => {
-if (editingNow()) return;
-if (!window.openModal) return;
-window.openModal('编辑待办', it.t, (v) => {
-const val = (v || '').trim(); if (!val) return;
-const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
-cur.t = val.slice(0, 500); cur.ts = Date.now(); memoSave(a); memoRender();
-}, { textarea: true });
-});
-const tm = document.createElement('div'); tm.className = 'mm-time';
+const tx = document.createElement('div'); tx.className = 'dw-note-tx'; tx.textContent = it.t || '';
+note.appendChild(chk); note.appendChild(tx);
 const urg = memoUrgent(it);
 if (it.due && !it.done) {
-if (urg === 'overdue') { tm.textContent = '已过期 ' + memoOverdueDays(it.due) + ' 天 · ' + memoFmt(it.ts || Date.now()); tm.classList.add('due-overdue'); }
-else if (urg === 'today') { tm.textContent = '今天截止 · ' + memoFmt(it.ts || Date.now()); tm.classList.add('due-today'); }
-else tm.textContent = it.due + ' 截止 · ' + memoFmt(it.ts || Date.now());
-} else tm.textContent = memoFmt(it.ts || Date.now());
-main.appendChild(txt); main.appendChild(tm);
-const rr = memoRemindOf(it);
-if (rr.chat || rr.sysDue || rr.contact) {
-const rm = document.createElement('div'); rm.className = 'mm-remind-marks';
-const mkMark = (k) => {
-const m = document.createElement('span'); m.className = 'mm-rm ' + k;
-if (k === 'chat') m.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-9 8.5 8.5 8.5 0 01-3.8-.9L3 21l1.9-5.2A8.38 8.38 0 0121 11.5z"/></svg>';
-else if (k === 'sysDue') m.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>';
-else m.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-m.title = k === 'chat' ? '聊天概率提醒' : (k === 'sysDue' ? '到点弹窗提醒' : '联系人弹窗提醒');
-return m;
-};
-if (rr.chat) rm.appendChild(mkMark('chat'));
-if (rr.sysDue) rm.appendChild(mkMark('sysDue'));
-if (rr.contact) rm.appendChild(mkMark('contact'));
-rm.addEventListener('click', (e) => { e.stopPropagation(); memoEditRemind(it); });
-main.appendChild(rm);
+const tag = document.createElement('div'); tag.className = 'dw-note-due' + (urg ? ' ' + urg : '');
+tag.textContent = urg === 'overdue' ? ('过期 ' + memoOverdueDays(it.due) + ' 天') : (urg === 'today' ? '今天截止' : (it.due.slice(5) + ' 截止'));
+note.appendChild(tag);
 }
-const dueBtn = document.createElement('button');
-dueBtn.className = 'mm-act mm-due' + (it.due ? ' on' : ''); dueBtn.title = '截止日期';
-dueBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/></svg>';
-dueBtn.addEventListener('click', () => {
-if (editingNow()) return;
+if (it.pin) { const p = document.createElement('span'); p.className = 'dw-note-pin'; p.textContent = '📌'; note.appendChild(p); }
+note.addEventListener('click', () => { if (editingNow()) return; openNoteMenu(it); });
+box.appendChild(note);
+});
+}
+function openNoteMenu(it) {
 if (!window.openModal) return;
+const r = memoRemindOf(it);
+const remTxt = [r.chat ? '聊天' : '', r.sysDue ? '到点弹窗' : '', r.contact ? '联系人' : ''].filter(Boolean).join('+') || '无';
+window.openModal('这张便利贴', '', (v) => {
+if (!v) return;
+if (v === 'edit') {
+window.openModal('改一下文字', it.t || '', (val) => {
+const nv = (val || '').trim(); if (!nv) return;
+const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
+cur.t = nv.slice(0, 500); cur.ts = Date.now(); memoSave(a); memoRender();
+}, { textarea: true });
+} else if (v === 'due') {
 const d = new Date();
 const fmt = (off) => { const x = new Date(d.getTime() + off * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
 const satOff = ((6 - d.getDay()) + 7) % 7 || 7;
-window.openModal('设置截止日期', '', (v) => {
-if (v === null || v === undefined) return;
+window.openModal('设置截止日期', '', (dv) => {
+if (dv === null || dv === undefined) return;
 const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
-cur.due = v === 'clear' ? null : v; memoSave(a); memoRender();
-toast(v === 'clear' ? '已清除截止' : '已设置截止');
+cur.due = dv === 'clear' ? null : dv; memoSave(a); memoRender();
+toast(dv === 'clear' ? '已清除截止' : '已设置截止');
 }, {
 noInput: true,
 staticText: '「' + memoClip(it.t, 14) + '」' + (it.due ? '当前截止：' + it.due : '未设置截止'),
@@ -420,33 +428,32 @@ pills: [
 { label: '清除', value: 'clear' }
 ]
 });
-});
-const shr = document.createElement('button');
-shr.className = 'mm-act mm-share'; shr.title = window.taFit ? window.taFit('发给TA') : '发给TA';
-shr.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 3.5L10 13.5"/><path d="M21.5 3.5L15 21l-5-7.5-7.5-4z"/></svg>';
-shr.addEventListener('click', () => {
-if (editingNow()) return;
+} else if (v === 'remind') {
+memoEditRemind(it);
+} else if (v === 'pin') {
+const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
+cur.pin = !cur.pin; memoSave(a); vibrate(6); memoRender();
+} else if (v === 'share') {
 if (!window.chatAddIn) { toast('聊天未就绪'); return; }
 const dueTxt = it.due ? '（' + it.due + ' 截止）' : '';
 try { window.chatAddIn('备忘 · ' + (it.t || '') + dueTxt); toast('已发送'); } catch (e) {}
-});
-const pin = document.createElement('button');
-pin.className = 'mm-act mm-pin' + (it.pin ? ' on' : ''); pin.textContent = '📌'; pin.title = it.pin ? '取消置顶' : '置顶';
-pin.addEventListener('click', () => {
-if (editingNow()) return;
-const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
-cur.pin = !cur.pin; memoSave(a); vibrate(6); memoRender();
-});
-const del = document.createElement('button');
-del.className = 'mm-act mm-del'; del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title = '删除';
-del.addEventListener('click', () => {
-if (editingNow()) return;
-if (!window.openModal) { memoSave(memoItems().filter(x => x.id !== it.id)); memoRender(); return; }
-const short = (it.t || '').length > 16 ? (it.t || '').slice(0, 16) + '…' : (it.t || '');
-window.openModal('删除这条待办？', '', () => { memoSave(memoItems().filter(x => x.id !== it.id)); memoRender(); toast('已删除'); }, { noInput: true, staticText: '「' + short + '」删除后无法恢复。' });
-});
-row.appendChild(chk); row.appendChild(main); row.appendChild(dueBtn); row.appendChild(shr); row.appendChild(pin); row.appendChild(del);
-box.appendChild(row);
+} else if (v === 'del') {
+window.openModal('删除这张便利贴？', '', () => {
+memoSave(memoItems().filter(x => x.id !== it.id)); memoRender(); toast('已删除');
+}, { noInput: true, staticText: '「' + memoClip(it.t, 18) + '」删除后无法恢复。' });
+}
+}, {
+noInput: true,
+staticText: '「' + memoClip(it.t, 18) + '」  提醒：' + remTxt,
+pillSubmit: true,
+pills: [
+{ label: '改文字', value: 'edit' },
+{ label: it.due ? ('截止 ' + it.due.slice(5)) : '设截止', value: 'due' },
+{ label: '提醒方式', value: 'remind' },
+{ label: it.pin ? '取消置顶' : '置顶', value: 'pin' },
+{ label: '发给TA', value: 'share' },
+{ label: '删除', value: 'del' }
+]
 });
 }
 function memoRender() {
@@ -524,7 +531,8 @@ if (stale.length && Math.random() < 0.3) { memoShowMsg('有 ' + stale.length + '
 if (undone.length) { if (Math.random() < 0.5) memoShowMsg('还有 ' + undone.length + ' 件没做完呢，慢慢来'); }
 else memoShowMsg(memoPick(DEF_MEMO_ALLDONE));
 }
-if (memoApp) memoApp.addEventListener('click', () => { if (editingNow()) return; openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; memoRender(); memoGreet(); setTimeout(memoSysDueCheck, 400); });
+if (memoApp) memoApp.addEventListener('click', () => { if (editingNow()) return; openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; diaryApplyFont(); memoRender(); memoGreet(); setTimeout(memoSysDueCheck, 400); });
+diaryApplyFont();
 document.getElementById('memo-back').addEventListener('click', () => {
 if (diaryOpenDay) { diaryClose(); return; } // 书写中先收起回列表，再按返回才离开
 backHome(memoPage);
@@ -534,6 +542,44 @@ const b = document.getElementById(id);
 if (b) b.addEventListener('click', () => { if (editingNow()) return; diaryOpen(todayStr()); });
 });
 document.getElementById('dw-close').addEventListener('click', () => { if (editingNow()) return; diaryClose(); });
+document.getElementById('dw-more').addEventListener('click', () => {
+const p = document.getElementById('dw-more-panel'); if (!p) return;
+p.hidden = !p.hidden;
+document.getElementById('dw-more').classList.toggle('on', !p.hidden);
+});
+function renderFontMenu() {
+const m = document.getElementById('dw-font-menu'); if (!m) return;
+const cur = diaryFontId();
+m.innerHTML = '';
+DIARY_FONTS.forEach(f => {
+const b = document.createElement('button');
+b.type = 'button'; b.className = 'df-opt' + (f.id === cur ? ' on' : '');
+b.style.fontFamily = f.fam;
+b.innerHTML = '<span class="df-lab">' + f.label + '</span><span class="df-prev">今天也想好好记一笔～</span>';
+b.title = f.tip;
+b.addEventListener('click', (ev) => {
+ev.stopPropagation();
+const st = gStore(); if (st) try { st.set('diary-font', f.id); } catch (e) {}
+diaryApplyFont(); renderFontMenu();
+m.hidden = true;
+document.getElementById('dw-font').classList.remove('on');
+toast('日记本字体：' + f.label);
+});
+m.appendChild(b);
+});
+}
+const dwFontBtn = document.getElementById('dw-font');
+if (dwFontBtn) dwFontBtn.addEventListener('click', (ev) => {
+ev.stopPropagation();
+const m = document.getElementById('dw-font-menu'); if (!m) return;
+renderFontMenu();
+m.hidden = !m.hidden;
+dwFontBtn.classList.toggle('on', !m.hidden);
+});
+try { document.getElementById('dw-scroll').addEventListener('click', (e) => {
+const m = document.getElementById('dw-font-menu');
+if (m && !m.hidden && !e.target.closest('#dw-font-menu') && !e.target.closest('#dw-font')) { m.hidden = true; dwFontBtn && dwFontBtn.classList.remove('on'); }
+}); } catch (e) {}
 document.getElementById('dw-done').addEventListener('click', () => {
 if (editingNow()) return;
 if (diaryOpenDay) {
