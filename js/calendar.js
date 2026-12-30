@@ -289,15 +289,16 @@ const ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
 const isToday = d === now.getDate() && y === now.getFullYear() && m === now.getMonth();
 let taEmoji = '';
 try { const tm = window.moodDiaryTaMood ? window.moodDiaryTaMood(ds) : null; if (tm && tm.e) taEmoji = tm.e; } catch (e) {}
-let dots = '';
-if (dd[ds] && (dd[ds].text || dd[ds].mood)) dots += '<i class="cal-dot d-diary"></i>';
-if (todoUndone[ds]) dots += '<i class="cal-dot d-todo"></i>';
-if (anniv[pad2(m + 1) + '-' + pad2(d)]) dots += '<i class="cal-dot d-anniv"></i>';
-try { if (window.periodDayPhase) { const ph = window.periodDayPhase(ds); if (ph === 'period' || ph === 'predict') dots += '<i class="cal-dot d-period"></i>'; } } catch (e) {}
+const bars = [];
+if (anniv[pad2(m + 1) + '-' + pad2(d)]) bars.push('b-anniv');
+try { if (window.periodDayPhase) { const ph = window.periodDayPhase(ds); if (ph === 'period' || ph === 'predict') bars.push('b-period'); } } catch (e) {}
+if (todoUndone[ds]) bars.push('b-todo');
+if (dd[ds] && (dd[ds].text || dd[ds].mood)) bars.push('b-diary');
+const barsHtml = bars.slice(0, 2).map(c => '<i class="cal-bar ' + c + '"></i>').join('');
 html += '<span class="cal-cell' + (isToday ? ' today' : '') + (ds === selDate ? ' sel' : '') + '" data-date="' + ds + '">' +
 '<span class="cal-dnum">' + d + '</span>' +
 '<span class="cal-dta">' + taEmoji + '</span>' +
-'<span class="cal-dots">' + dots + '</span>' +
+'<span class="cal-bars">' + barsHtml + '</span>' +
 '</span>';
 }
 grid.innerHTML = html;
