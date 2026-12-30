@@ -132,7 +132,7 @@
         '<div class="dw-moods" id="dw-moods"></div>' +
         '<textarea class="dw-text" id="memo-inp" placeholder="今天想记点什么…" maxlength="4000"></textarea>' +
         '<div class="dw-todos">' +
-          '<div class="dw-todos-head"><span>📌 这天的便利贴</span><span class="dw-todos-count" id="dw-todo-count"></span></div>' +
+          '<div class="dw-todos-head"><span>今天的待办清单</span><span class="dw-todos-count" id="dw-todo-count"></span></div>' +
           '<div class="dw-todo-list" id="dw-todo-list"></div>' +
           '<div class="dw-todo-add"><input class="dw-todo-inp" id="dw-todo-inp" type="text" maxlength="200" placeholder="写一张便利贴…"><button class="dw-todo-btn" id="dw-todo-btn" type="button">贴上去</button></div>' +
           '<div class="dw-more-panel" id="dw-more-panel" hidden>' +
