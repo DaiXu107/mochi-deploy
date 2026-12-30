@@ -2112,9 +2112,9 @@
     ].join('\n')
   }, {
     id: 'arctichare', name: '北极兔', preview: './assets/bubble/preview-bunny-pair.png',
-    css: bcpRabbitCss('lavender', 'blue'),
+    css: bcpRabbitCss('blue', 'lavender'),
     variants: [
-      { key: 'pair', label: '鸳鸯', css: bcpRabbitCss('lavender', 'blue') },
+      { key: 'pair', label: '鸳鸯', css: bcpRabbitCss('blue', 'lavender') },
       { key: 'lavender', label: '全淡紫', css: bcpRabbitCss('lavender', 'lavender') },
       { key: 'blue', label: '勿忘我蓝', css: bcpRabbitCss('blue', 'blue') }
     ]
