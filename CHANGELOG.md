@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（三十二续）**：便利贴改成「一整张便签装一张清单」（用户：「不是一件事一个便利贴，而是一整张便利贴上面有一个清单，放不下了再放到下一张」）——`renderTodoRows` 重写：按 `SHEET_MAX=5` 分页，每页一张正方形便签 `.dw-sheet`（素材 `note-010.png` 打底、第二张起 `note-007.png`，轻微交替旋转），里面是清单行 `.dw-sheet-row`（勾选圆圈 + 文字 + 截止小字，半透明白底保证压在插画上也看得清）；点某行弹原菜单（改文字/设截止/提醒方式/置顶/发给TA/删除）；没待办时显示一张空便签提示；置顶项排最前，不再画 📌 标记。
+
 - **2026-12-30（三十一续）**：书写页待办区标题「📌 这天的便利贴」→「今天的待办清单」（用户要求去掉图钉 emoji；便签样式不变，置顶便签右上角的 📌 标记保留）。
 
 - **2026-12-30（三十续）**：首页丝带壁纸再往下挪（用户：「丝带位置再往下一点」）——原 `100% 100%` 纵向拉伸把丝带顶到中下，改成 `center calc(100% + 46px) / 100% auto`（按原比例贴底再向下吃掉 46px 的图片底空白，尾巴刚好落在页面底沿上面，不截断）。
