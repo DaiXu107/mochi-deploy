@@ -1551,6 +1551,37 @@ document.head.appendChild(st);
 return hint;
 }
 const BCP_KEY = 'bubble-css-presets'; // 自存方案：全局根键 xy-home-v2:bubble-css-presets（跨桌面共用）
+const BCP_RABBIT_PAL = {
+lavender: { outBg: '#ffffff', outBd: '#dcc5f2', outInk: '#46305f', inBg: '#ffffff', inBd: '#b98ce6', inInk: '#4a2e6e', bunny: 'bunny-lavender.png', flower: 'flower-lavender.png' },
+blue: { outBg: '#fcfdff', outBd: '#c1cff3', outInk: '#2c3f6a', inBg: '#ffffff', inBd: '#7f9ee2', inInk: '#243a66', bunny: 'bunny-blue.png', flower: 'flower-blue.png' }
+};
+function bcpRabbitCss(inKey, outKey) {
+const I = BCP_RABBIT_PAL[inKey], O = BCP_RABBIT_PAL[outKey];
+return [
+'.msg-out .msg-bubble { background: ' + O.outBg + ' !important; border: 1.5px solid ' + O.outBd + ' !important; border-radius: 14px !important; padding: 10px 14px !important; box-shadow: 0 2px 6px rgba(120,150,190,.14) !important; color: ' + O.outInk + ' !important; }',
+'.msg-in .msg-bubble { background: ' + I.inBg + ' !important; border: 1.5px solid ' + I.inBd + ' !important; border-radius: 14px !important; padding: 10px 14px !important; box-shadow: 0 2px 6px rgba(120,150,190,.22) !important; color: ' + I.inInk + ' !important; }',
+'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: 2px !important; top: -18px !important; width: 42px !important; height: 22px !important; background: url("./assets/bubble/' + O.bunny + '") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
+'.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; left: 4px !important; bottom: -4px !important; width: 30px !important; height: 18px !important; background: url("./assets/bubble/' + O.flower + '") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
+'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; right: 2px !important; top: -18px !important; width: 42px !important; height: 22px !important; background: url("./assets/bubble/' + I.bunny + '") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
+'.msg-in .msg-bubble::after { content: "" !important; position: absolute !important; left: 4px !important; bottom: -4px !important; width: 30px !important; height: 18px !important; background: url("./assets/bubble/' + I.flower + '") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }'
+].join('\n');
+}
+const BCP_MINT_PAL = {
+mint: { grad: 'radial-gradient(circle at 50% 42%, #a8d0c8 0%, #cfe6e1 50%, #f0f6f5 100%)', bd: '#7fb8ae', ink: '#26403b', shadow: 'rgba(127,184,174,.20)', dash: 'rgba(127,184,174,.5)', s1: 'cat-mint1.png', s2: 'cat-mint2.png', r1: '-6deg', r2: '8deg' },
+pink: { grad: 'radial-gradient(circle at 50% 42%, #e2a8c2 0%, #f2cfdc 50%, #faf0f4 100%)', bd: '#ce8fae', ink: '#43222f', shadow: 'rgba(206,143,174,.20)', dash: 'rgba(206,143,174,.5)', s1: 'cat-pink1.png', s2: 'cat-pink2.png', r1: '6deg', r2: '-8deg' }
+};
+function bcpMintCss(inKey, outKey) {
+const I = BCP_MINT_PAL[inKey], O = BCP_MINT_PAL[outKey];
+return [
+'.msg-in .msg-bubble { background: ' + I.grad + ' center / 100% 100% no-repeat !important; border: 2px solid ' + I.bd + ' !important; border-radius: 9px !important; padding: 9px 15px !important; box-shadow: 0 2px 8px ' + I.shadow + ' !important; color: ' + I.ink + ' !important; outline: 1px dashed ' + I.dash + ' !important; outline-offset: -6px !important; }',
+'.msg-out .msg-bubble { background: ' + O.grad + ' center / 100% 100% no-repeat !important; border: 2px solid ' + O.bd + ' !important; border-radius: 9px !important; padding: 9px 15px !important; box-shadow: 0 2px 8px ' + O.shadow + ' !important; color: ' + O.ink + ' !important; outline: 1px dashed ' + O.dash + ' !important; outline-offset: -6px !important; }',
+'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; left: -18px !important; top: -18px !important; width: 40px !important; height: 40px !important; background: url("./assets/bubble/' + I.s1 + '") center / contain no-repeat !important; transform: rotate(' + I.r1 + ') !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
+'.msg-in .msg-bubble::after { content: "" !important; position: absolute !important; right: -14px !important; bottom: -14px !important; width: 32px !important; height: 32px !important; background: url("./assets/bubble/' + I.s2 + '") center / contain no-repeat !important; transform: rotate(' + I.r2 + ') !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
+'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: -18px !important; top: -18px !important; width: 40px !important; height: 40px !important; background: url("./assets/bubble/' + O.s1 + '") center / contain no-repeat !important; transform: rotate(' + O.r1 + ') !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
+'.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; left: -14px !important; bottom: -14px !important; width: 32px !important; height: 32px !important; background: url("./assets/bubble/' + O.s2 + '") center / contain no-repeat !important; transform: rotate(' + O.r2 + ') !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
+'.msg-in .msg-bubble:hover::before, .msg-out .msg-bubble:hover::before, .msg-in .msg-bubble:hover::after, .msg-out .msg-bubble:hover::after { transform: rotate(0deg) scale(1.08) !important; }'
+].join('\n');
+}
 const BCP_BUILTIN = [{
 id: 'kitty', name: '凯蒂猫', preview: './assets/bubble/preview-kitty.png',
 css: [
@@ -1565,16 +1596,12 @@ css: [
 ].join('\n')
 }, {
 id: 'mintpink', name: '薄荷猫', preview: './assets/bubble/preview-mint.png',
-css: [
-'/* 内置气泡方案 · 薄荷粉撞色（左薄荷绿 / 右粉 · 方形圆角 · 中心深→边缘浅径向渐变 · 虚线内圈 + 角括号 + 对角双天使猫贴纸） */',
-'.msg-in .msg-bubble { background: radial-gradient(circle at 50% 42%, #a8d0c8 0%, #cfe6e1 50%, #f0f6f5 100%) center / 100% 100% no-repeat !important; border: 2px solid #7fb8ae !important; border-radius: 9px !important; padding: 9px 15px !important; box-shadow: 0 2px 8px rgba(127,184,174,.20) !important; color: #26403b !important; outline: 1px dashed rgba(127,184,174,.5) !important; outline-offset: -6px !important; }',
-'.msg-out .msg-bubble { background: radial-gradient(circle at 50% 42%, #e2a8c2 0%, #f2cfdc 50%, #faf0f4 100%) center / 100% 100% no-repeat !important; border: 2px solid #ce8fae !important; border-radius: 9px !important; padding: 9px 15px !important; box-shadow: 0 2px 8px rgba(206,143,174,.20) !important; color: #43222f !important; outline: 1px dashed rgba(206,143,174,.5) !important; outline-offset: -6px !important; }',
-'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; left: -18px !important; top: -18px !important; width: 40px !important; height: 40px !important; background: url("./assets/bubble/cat-mint1.png") center / contain no-repeat !important; transform: rotate(-6deg) !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
-'.msg-in .msg-bubble::after { content: "" !important; position: absolute !important; right: -14px !important; bottom: -14px !important; width: 32px !important; height: 32px !important; background: url("./assets/bubble/cat-mint2.png") center / contain no-repeat !important; transform: rotate(8deg) !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
-'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: -18px !important; top: -18px !important; width: 40px !important; height: 40px !important; background: url("./assets/bubble/cat-pink1.png") center / contain no-repeat !important; transform: rotate(6deg) !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
-'.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; left: -14px !important; bottom: -14px !important; width: 32px !important; height: 32px !important; background: url("./assets/bubble/cat-pink2.png") center / contain no-repeat !important; transform: rotate(-8deg) !important; z-index: 3 !important; pointer-events: none !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.10)) !important; }',
-'.msg-in .msg-bubble:hover::before, .msg-out .msg-bubble:hover::before, .msg-in .msg-bubble:hover::after, .msg-out .msg-bubble:hover::after { transform: rotate(0deg) scale(1.08) !important; }'
-].join('\n')
+css: bcpMintCss('mint', 'pink'),
+variants: [
+{ key: 'pair', label: '鸳鸯', css: bcpMintCss('mint', 'pink') },
+{ key: 'mint', label: '全薄荷', css: bcpMintCss('mint', 'mint') },
+{ key: 'pink', label: '全粉', css: bcpMintCss('pink', 'pink') }
+]
 }, {
 id: 'wechat', name: '仿微信', preview: './assets/bubble/preview-wechat.png',
 css: [
@@ -1592,27 +1619,13 @@ css: [
 '.msg-in .msg-bubble { background: #e9e9eb !important; color: #111111 !important; border: 0 !important; border-radius: 18px !important; padding: 8px 14px !important; box-shadow: 0 1px 2px rgba(0,0,0,.06) !important; }'
 ].join('\n')
 }, {
-id: 'arctichare', name: '北极兔', preview: './assets/bubble/preview-arctichare.png',
-css: [
-'/* 内置气泡方案 · 北极兔（淡紫系：我=白 / TA=淡紫；兔子头与小花是实色图层，盖住边框线） */',
-'.msg-out .msg-bubble { background: #ffffff !important; border: 1.5px solid #dcc5f2 !important; border-radius: 14px !important; padding: 10px 14px !important; box-shadow: 0 2px 6px rgba(120,150,190,.14) !important; color: #46305f !important; }',
-'.msg-in .msg-bubble { background: #f5edff !important; border: 1.5px solid #b98ce6 !important; border-radius: 14px !important; padding: 10px 14px !important; box-shadow: 0 2px 6px rgba(120,150,190,.22) !important; color: #4a2e6e !important; }',
-'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: 8px !important; top: -18px !important; width: 50px !important; height: 22px !important; background: url("./assets/bubble/bunny-lavender.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
-'.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; left: 4px !important; bottom: -4px !important; width: 30px !important; height: 18px !important; background: url("./assets/bubble/flower-lavender.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
-'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; right: 8px !important; top: -18px !important; width: 50px !important; height: 22px !important; background: url("./assets/bubble/bunny-lavender.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
-'.msg-in .msg-bubble::after { content: "" !important; position: absolute !important; left: 4px !important; bottom: -4px !important; width: 30px !important; height: 18px !important; background: url("./assets/bubble/flower-lavender.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }'
-].join('\n')
-}, {
-id: 'forgetmenot', name: '勿忘我', preview: './assets/bubble/preview-forget.png',
-css: [
-'/* 内置气泡方案 · 勿忘我（勿忘我蓝：我=白 / TA=蓝；兔子头与小花是实色图层，盖住边框线） */',
-'.msg-out .msg-bubble { background: #fcfdff !important; border: 1.5px solid #c1cff3 !important; border-radius: 14px !important; padding: 10px 14px !important; box-shadow: 0 2px 6px rgba(120,150,190,.14) !important; color: #2c3f6a !important; }',
-'.msg-in .msg-bubble { background: #e8eeff !important; border: 1.5px solid #7f9ee2 !important; border-radius: 14px !important; padding: 10px 14px !important; box-shadow: 0 2px 6px rgba(120,150,190,.22) !important; color: #243a66 !important; }',
-'.msg-out .msg-bubble::before { content: "" !important; position: absolute !important; right: 8px !important; top: -18px !important; width: 50px !important; height: 22px !important; background: url("./assets/bubble/bunny-blue.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
-'.msg-out .msg-bubble::after { content: "" !important; position: absolute !important; left: 4px !important; bottom: -4px !important; width: 30px !important; height: 18px !important; background: url("./assets/bubble/flower-blue.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
-'.msg-in .msg-bubble::before { content: "" !important; position: absolute !important; right: 8px !important; top: -18px !important; width: 50px !important; height: 22px !important; background: url("./assets/bubble/bunny-blue.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }',
-'.msg-in .msg-bubble::after { content: "" !important; position: absolute !important; left: 4px !important; bottom: -4px !important; width: 30px !important; height: 18px !important; background: url("./assets/bubble/flower-blue.png") center / contain no-repeat !important; z-index: 3 !important; pointer-events: none !important; }'
-].join('\n')
+id: 'arctichare', name: '北极兔', preview: './assets/bubble/preview-bunny-pair.png',
+css: bcpRabbitCss('lavender', 'blue'),
+variants: [
+{ key: 'pair', label: '鸳鸯', css: bcpRabbitCss('lavender', 'blue') },
+{ key: 'lavender', label: '全淡紫', css: bcpRabbitCss('lavender', 'lavender') },
+{ key: 'blue', label: '勿忘我蓝', css: bcpRabbitCss('blue', 'blue') }
+]
 }];
 function bcpLoad() {
 try {
@@ -1648,11 +1661,12 @@ function paintChips() {
 if (!chipsEl) return;
 chipsEl.innerHTML = '';
 const cur = store.get(CSS_KEY) || '';
-const all = BCP_BUILTIN.map(function (x) { return { name: x.name, css: x.css, preview: x.preview || '', builtin: true }; })
+const all = BCP_BUILTIN.map(function (x) { return { name: x.name, css: x.css, variants: x.variants || null, preview: x.preview || '', builtin: true }; })
 .concat(bcpLoad().map(function (x) { return { name: x.name, css: x.css, preview: '', builtin: false }; }));
 all.forEach(function (it) {
 const card = document.createElement('div');
-card.style.cssText = 'position:relative;display:flex;flex-direction:column;border:1.5px solid ' + (cur && cur === it.css ? '#5aa58f' : '#dcdcdc') + ';border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;';
+const hit = !!(cur && (cur === it.css || (it.variants && it.variants.some(function (v) { return v.css === cur; }))));
+card.style.cssText = 'position:relative;display:flex;flex-direction:column;border:1.5px solid ' + (hit ? '#5aa58f' : '#dcdcdc') + ';border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;';
 const img = document.createElement('img');
 img.alt = '';
 if (it.preview) { img.src = it.preview; img.style.cssText = 'display:block;width:100%;height:52px;object-fit:contain;background:#fafafa;border-bottom:1px solid #eee;'; }
@@ -1661,6 +1675,26 @@ const nm = document.createElement('div');
 nm.textContent = it.name; nm.title = it.name;
 nm.style.cssText = 'font-size:11px;color:#444;padding:4px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
 card.appendChild(img); card.appendChild(nm);
+if (it.variants && it.variants.length) {
+const vrow = document.createElement('div');
+vrow.style.cssText = 'display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:0 4px 4px;';
+it.variants.forEach(function (v) {
+const vb = document.createElement('button');
+vb.type = 'button'; vb.textContent = v.label;
+const von = !!(cur && cur === v.css);
+vb.style.cssText = 'font-size:10px;line-height:16px;padding:0 6px;border-radius:8px;border:1px solid ' + (von ? '#5aa58f' : '#dcdcdc') + ';background:' + (von ? '#5aa58f' : '#fafafa') + ';color:' + (von ? '#fff' : '#555') + ';cursor:pointer;white-space:nowrap;';
+vb.addEventListener('click', function (ev) {
+ev.stopPropagation();
+store.set(CSS_KEY, v.css);
+const hint = applyCss();
+if (ta) ta.value = v.css;
+document.getElementById('tc-mask').hidden = true;
+toast(hint || ('已套用气泡方案「' + it.name + ' · ' + v.label + '」'));
+});
+vrow.appendChild(vb);
+});
+card.appendChild(vrow);
+}
 card.addEventListener('click', function () {
 store.set(CSS_KEY, it.css);
 const hint = applyCss();
