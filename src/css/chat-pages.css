@@ -5521,14 +5521,13 @@ html.paper-skin .sm-f-close, html.paper-skin .sm-f-collapse { color:#7a7c76; }
 .cal-grid .cal-cell { aspect-ratio:auto; height:52px; flex-direction:column; gap:0; border-radius:12px; font-size:12px; }
 .cal-grid .cal-cell .cal-dnum { width:24px; height:24px; line-height:24px; text-align:center; border-radius:50%; font-size:12.5px; }
 .cal-grid .cal-cell.today { background:transparent; color:inherit; font-weight:400; }
-.cal-grid .cal-cell.today .cal-dnum { background:var(--ink); color:#fff; font-weight:700; }
+.cal-grid .cal-cell.today .cal-dnum { background:transparent; color:var(--ink); font-weight:700; }
 .cal-grid .cal-cell.sel { background:rgba(0,0,0,.06); color:inherit; font-weight:400; }
 .cal-grid .cal-cell .cal-dta { height:15px; line-height:15px; font-size:13px; }
 /* 经期日：整个格子浅粉底；纪念日：日期数字外面画一圈 */
 .cal-grid .cal-cell.period { background:#ffe4eb; }
 .cal-grid .cal-cell.period.sel { background:#ffd2de; }
 .cal-grid .cal-cell.anniv .cal-dnum { box-shadow:0 0 0 2px #f2a23c; }
-.cal-grid .cal-cell.today.anniv .cal-dnum { box-shadow:0 0 0 2px #f2a23c, 0 0 0 4px #fff; }
 .cal-legend { display:flex; gap:12px; justify-content:center; margin-top:10px; font-size:10.5px; color:var(--muted); }
 .cal-lg { display:inline-flex; align-items:center; gap:4px; }
 .cal-sw { width:14px; height:14px; border-radius:4px; display:inline-block; }
