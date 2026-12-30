@@ -359,13 +359,23 @@ function autoGrow(ta) {
 try { ta.style.height = 'auto'; ta.style.height = Math.max(210, ta.scrollHeight) + 'px'; } catch (e) {}
 try { const box = document.querySelector('#diary-write .ce-box[data-for="memo-inp"]'); if (box) box.style.minHeight = '210px'; } catch (e) {}
 }
+const SHEET_MAX = 5;
 function renderTodoRows(box, items, day) {
 const rank = (it) => (it.pin ? 8 : 0) + ((memoUrgent(it) && !it.done) ? 4 : 0) + (it.done ? 0 : 2);
 const rows = items.slice().sort((a, b) => rank(b) - rank(a));
-rows.forEach((it, idx) => {
-const note = document.createElement('div');
-note.className = 'dw-note' + (it.done ? ' done' : '') + (it.pin ? ' pinned' : '') + ((it.skin || idx) % 2 ? ' alt' : '');
-if (memoUrgent(it)) note.classList.add('urgent');
+if (!rows.length) {
+const sh = document.createElement('div'); sh.className = 'dw-sheet dw-sheet-empty';
+sh.textContent = '还没有待办，在下面写一件贴上来吧';
+box.appendChild(sh);
+return;
+}
+for (let start = 0; start < rows.length; start += SHEET_MAX) {
+const chunk = rows.slice(start, start + SHEET_MAX);
+const sheet = document.createElement('div');
+sheet.className = 'dw-sheet' + ((start / SHEET_MAX) % 2 ? ' alt' : '');
+chunk.forEach(it => {
+const row = document.createElement('div');
+row.className = 'dw-sheet-row' + (it.done ? ' done' : '') + (memoUrgent(it) ? ' urgent' : '');
 const chk = document.createElement('span');
 chk.className = 'dw-note-chk';
 chk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -383,18 +393,20 @@ else if (Math.random() < 0.35) memoShowMsg(memoPick(DEF_MEMO_DONE));
 if (memoSendOn() && window.chatAddIn) { try { window.chatAddIn('✓ 完成啦：「' + cur.t + '」'); } catch (e) {} }
 }
 });
-const tx = document.createElement('div'); tx.className = 'dw-note-tx'; tx.textContent = it.t || '';
-note.appendChild(chk); note.appendChild(tx);
+const tx = document.createElement('div'); tx.className = 'dw-sheet-tx';
 const urg = memoUrgent(it);
+tx.textContent = it.t || '';
 if (it.due && !it.done) {
-const tag = document.createElement('div'); tag.className = 'dw-note-due' + (urg ? ' ' + urg : '');
-tag.textContent = urg === 'overdue' ? ('过期 ' + memoOverdueDays(it.due) + ' 天') : (urg === 'today' ? '今天截止' : (it.due.slice(5) + ' 截止'));
-note.appendChild(tag);
+const due = document.createElement('span'); due.className = 'dw-sheet-due' + (urg ? ' ' + urg : '');
+due.textContent = urg === 'overdue' ? ('过期 ' + memoOverdueDays(it.due) + ' 天') : (urg === 'today' ? '今天截止' : (it.due.slice(5) + ' 截止'));
+tx.appendChild(due);
 }
-if (it.pin) { const p = document.createElement('span'); p.className = 'dw-note-pin'; p.textContent = '📌'; note.appendChild(p); }
-note.addEventListener('click', () => { if (editingNow()) return; openNoteMenu(it); });
-box.appendChild(note);
+row.appendChild(chk); row.appendChild(tx);
+row.addEventListener('click', () => { if (editingNow()) return; openNoteMenu(it); });
+sheet.appendChild(row);
 });
+box.appendChild(sheet);
+}
 }
 function openNoteMenu(it) {
 if (!window.openModal) return;
