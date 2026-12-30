@@ -4832,18 +4832,33 @@ b.appendChild(btn);
 // 触发：TA 的普通文字消息（in 侧、无 special/type/parts/tag）入队后按概率把正文换成异星乱码，
 // 并在 rec.xeno = { real: 原句, open: false } 记下真实语句；气泡右边出「译」小按钮，点了把
 // rec.xeno.open 置 true 并在气泡下方显示译文（微信式）。真实语句本来就是字卡库抽出来的那句。
-const XENO_GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛝᚸᛥᛪ';
+// 2026-12-30（用户）：乱码字符多来几种——每条消息随机抽一套「异星文字」（符文 / 欧甘 / 古意大利 / 腓尼基 /
+// 哥特 / 楔形 / 几何符号 / 提非纳 / 切罗基），同一句内用同一套，看起来像一门真的外语。
+const XENO_SCRIPTS = [
+  'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛝᚸᛥᛪ',
+  'ᚁᚂᚃᚄᚅᚆᚇᚈᚉᚊᚋᚌᚍᚎᚏ',
+  '𐌀𐌁𐌂𐌃𐌄𐌅𐌆𐌇𐌈𐌉𐌊𐌋𐌌𐌍𐌎𐌏𐌐𐌑𐌒𐌓𐌔𐌕𐌖𐌗',
+  '𐤀𐤁𐤂𐤃𐤄𐤅𐤆𐤇𐤈𐤉𐤊𐤋𐤌𐤍𐤎𐤏𐤐𐤑𐤒𐤓𐤔𐤕',
+  '𐌰𐌱𐌲𐌳𐌴𐌵𐌶𐌷𐌸𐌹𐌺𐌻𐌼𐌽𐌾𐌿𐍀𐍁𐍂𐍃𐍄𐍅𐍆𐍇𐍈',
+  '𒀀𒀁𒀂𒀃𒀄𒀅𒀆𒀇𒀈𒀉𒀊𒀋𒀌𒀍𒀎𒀏',
+  '⏃⏄⏅⏆⏇⏈⏉⏊⍜⍾⎔⌰⋔⏚⎓⍊⍙⏂⏁',
+  'ⴰⴱⴲⴳⴴⴵⴶⴷⴸⴹⴺⴻⴼⴽⴾⴿⵀⵁⵂⵃ',
+  'ᎠᎡᎢᎣᎤᎥᎦᎧᎨᎩᎪᎫᎬᎭᎮᎯᎰᎱᎲᎳ'
+];
 function xenoGarbled(s) {
+  // 注意：古意大利/腓尼基/哥特/楔形等是 4 字节字符（代理对）——必须按「码点」切，不能按 UTF-16 码元切，
+  // 否则会切出半个代理对渲染成 �（2026-12-30 实测踩到）。输入输出都走 Array.from。
+  var G = Array.from(XENO_SCRIPTS[Math.floor(Math.random() * XENO_SCRIPTS.length)]);
   var out = '';
-  var str = String(s == null ? '' : s);
-  for (var i = 0; i < str.length; i++) {
-    var ch = str[i];
+  var chars = Array.from(String(s == null ? '' : s));
+  for (var i = 0; i < chars.length; i++) {
+    var ch = chars[i];
     if (ch === '\n') { out += '\n'; continue; }
     if (/\s/.test(ch)) { out += ' '; continue; }
     if (/[，。！？、；：…—,.!?;:()（）「」“”"'’]/.test(ch)) { out += ch; continue; }
-    out += XENO_GLYPHS[Math.floor(Math.random() * XENO_GLYPHS.length)];
+    out += G[Math.floor(Math.random() * G.length)];
   }
-  return out || 'ᚠᚢᚦ';
+  return out || G.slice(0, 3).join('');
 }
 function xenoMaybe(rec) {
   try {
