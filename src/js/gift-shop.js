@@ -1272,7 +1272,7 @@
     }, randInt(900, 2400));
   }
 
-  function buyAndSend(gift, side, wish) {
+  function buyAndSend(gift, side, wish, opts) {
     const priceFen = Math.round((gift.price || 0) * 100);
     // v3.15.x：余额不足也照买——心意币直接透支为负数，不再拦截
     const w = walletGet();
@@ -1284,7 +1284,9 @@
     // 回复要同步到心意柜那件礼物，反之亦然）
     const entry = recordBox(gift, side, wish);
     if (entry && entry.id) rec.giftBoxId = entry.id;
-    if (window.chatAddGift) window.chatAddGift(rec); else if (window.chatAddIn) window.chatAddIn('', { special: 'gift' });
+    // 2026-12-30：从聊天「TA 的心愿」卡片点【送 TA】成交时不另发一张「我送出」礼物卡（用户要求省空间）——
+    // 就地在这张心愿卡上转「已送出 · 寄语」；心意柜记录、TA 回一句、鱼日志照旧（回话会落到心意柜那件礼物上）。
+    if (!(opts && opts.skipChatCard)) { if (window.chatAddGift) window.chatAddGift(rec); else if (window.chatAddIn) window.chatAddIn('', { special: 'gift' }); }
     if (window.logFish) window.logFish();
     // #848：我送出给 TA 的这一刻起，TA 有概率回一句（走当前桌面的聊天，延迟里切桌面则补投）
     // #985：这句回话拿到之后同时贴到「我送出」那张礼物卡与心意柜那件礼物上（传 rec 给它认领）
@@ -1475,12 +1477,14 @@
       if (sentOnce) return;
       const wish = (wishEl && wishEl.value || '').trim() || (gift.wish || '心意');
       sentOnce = true;
-      if (buyAndSend(gift, 'out', wish)) {
+      // 2026-12-30：从聊天「TA 的心愿」卡片进来的（带 onDone）＝不另发礼物卡，把寄语写回那张卡
+      const fromCard = !!(opts.fromTaWish && typeof opts.onDone === 'function');
+      if (buyAndSend(gift, 'out', wish, { skipChatCard: fromCard })) {
         // 任何途径买下 TA 正许愿的礼物都算心愿兑现：送出即从 TA 心愿单移除（礼物进 TA 的心意柜「收到的」）
         wishTaRemove(gift.id);
         closeTc(); if (!chatOnScreen()) toast('已送出');
         // #660：从聊天「TA 的心愿」卡片点进来的，成交后让聊天把那张卡就地转「已送出」
-        if (opts.onDone) { try { opts.onDone(); } catch (e) {} }
+        if (opts.onDone) { try { opts.onDone(wish); } catch (e) {} }
       }
     });
     if (cancelBtn) cancelBtn.addEventListener('click', closeTc);

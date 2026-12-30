@@ -3342,9 +3342,9 @@ const FIX_SENTINELS = [
   { name: '#663g TA 心愿 id 缓存按桌面打标（删＝切联系人后心愿卡待买/已送出误判，市集「☆ TA许愿的」角标也串桌面）', file: 'js/gift-shop.js', needle: '_taWishIdsFor !== tag' },
   // #1316 重锚（同名换 needle，不算缩尺）：待买/已送出的判据从「TA 心愿单此刻还有这件」收成 wishCardIsPending 一把尺子
   { name: '#663h 聊天里 TA 心愿卡的渲染分支（删＝聊天里只剩空气泡，TA 的心愿看不见）', file: 'js/chat.js', needle: 'const wStill = wishCardIsPending(rec);' },
-  { name: '#663i 【送 TA】点击接线（删＝点按钮打不开购买弹窗）', file: 'js/chat.js', needle: 'window.giftBuyFromWishCard(wRec, function () {' },
+  { name: '#663i 【送 TA】点击接线（删＝点按钮打不开购买弹窗）', file: 'js/chat.js', needle: 'window.giftBuyFromWishCard(wRec, function (wishTxt) {' },
   // #1316 重锚：成交回调不再改「点击时捕获的那个节点」，改为报出「这件心愿兑现了」这个事实、由聊天按新数据逐张重画
-  { name: '#663j 成交后卡片就地转「已送出」（删＝买完卡片还挂着【送 TA】，看着像没生效、还可能被重复买）', file: 'js/chat.js', needle: "window.giftBuyFromWishCard(wRec, function () { chatWishSettled(wRec.wishGiftId); });" },
+  { name: '#663j 成交后卡片就地转「已送出」（删＝买完卡片还挂着【送 TA】，看着像没生效、还可能被重复买）', file: 'js/chat.js', needle: "window.giftBuyFromWishCard(wRec, function (wishTxt) { chatWishSettled(wRec.wishGiftId, wishTxt); });" },
   // #1347 重锚（同名换 needle＝合法重锚，不是缩尺）：#663k 当年把 wish 补进【卡片类型名白名单】，
   // 本批把那层名单整撤了、换成结构判据（in 侧内容 − 纯状态回声），心愿卡由这条更宽的判据包住。针
   // 随之指向新判据那一行——名单复活（＝名单外的卡片又装死）时这一行消失，照样拦得住。

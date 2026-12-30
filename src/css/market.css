@@ -129,6 +129,7 @@
 .msg-wish-buy { width: 100%; padding: 11px 0; border-radius: 13px; border: none; background: #111; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
 .msg-wish-buy:active { transform: scale(0.97); }
 .msg-wish-done { margin-top: 14px; font-size: 12.5px; color: #b5b5b5; letter-spacing: 0.5px; }
+.msg-wish-done .msg-wish-msg { margin-left: 5px; color: #a58a6b; word-break: break-word; }
 
 /* ===== 心意市集 hero（黑白简约 · 深炭灰底白字 + 点阵，融入全站简约风） =====
    v3.10.x：width:100% 必须显式声明——.page 是纵向 flex 容器，块级子元素

@@ -4434,7 +4434,7 @@ const wItem = wishBuyBtn.closest('.msg-wish');
 const wIdx = wItem && wItem.dataset.idx !== undefined ? Number(wItem.dataset.idx) : -1;
 const wRec = wIdx >= 0 ? msgs[wIdx] : null;
 if (!wRec || wRec.special !== 'wish' || !window.giftBuyFromWishCard) { toast('这张卡片已经翻篇啦'); return; }
-window.giftBuyFromWishCard(wRec, function () { chatWishSettled(wRec.wishGiftId); });
+window.giftBuyFromWishCard(wRec, function (wishTxt) { chatWishSettled(wRec.wishGiftId, wishTxt); });
 return;
 }
 const rpCard = e.target.closest('.msg-rp-card');
@@ -6305,24 +6305,36 @@ if (!rec || rec.special !== 'wish') return false;
 if (rec.wishSent) return false; // 卡片自己记着的既成事实，优先于任何实时推断
 return !window.giftTaWishHas || window.giftTaWishHas(rec.wishGiftId);
 }
-function wishDoneHtml() {
+function wishDoneInner(rec) {
 // 此处不能用 renderMsg 局部的 T()，用同层其它提示的 taFit 口径（失焦/兜底同理）
-return '<div class="msg-wish-done">\u2713 ' + escTxt(window.taFit ? window.taFit('已送出') : '已送出') + '</div>';
+const done = '\u2713 ' + escTxt(window.taFit ? window.taFit('已送出') : '已送出');
+// 2026-12-30：从心愿卡直接送出时不再另发礼物卡，我写的寄语就贴在「已送出」后面（省一条消息的位置）
+const msg = rec && rec.wishReply ? '<span class="msg-wish-msg">\u201C' + escTxt(rec.wishReply) + '\u201D</span>' : '';
+return done + msg;
+}
+function wishDoneHtml(rec) {
+return '<div class="msg-wish-done">' + wishDoneInner(rec) + '</div>';
 }
 // 心愿被兑现这一刻：把事实记到该商品的每一张心愿卡记录上，再按**新数据**重画屏上的心愿卡（一张都不落）。
 // 刻意不接「点按钮时捕获的那个节点」，也刻意不只看 TA 心愿单此刻的数据——成交那一刻屏上可能已经是另一批
 // 节点（中途重画过），而同一件商品的兄弟卡片问的是同一个 id，只有按数据逐张重判才两者都盖住。
 // gift-shop 在 wishTaRemove（心愿清单被消费掉的唯一收口）处调用，聊天卡／市集心愿单／直接买下 TA 正许愿
 // 的礼物这三扇门因此走同一条路。
-function chatWishSettled(giftId) {
+function chatWishSettled(giftId, wishReply) {
+// 2026-12-30：多带一个 wishReply（从心愿卡点【送 TA】时我写的寄语）——
+// 这条路径上 wishTaRemove 会先无参调一次本函数把卡转「已送出」，随后 onDone 再带寄语调第二次，
+// 所以 wishSent 已落的记录只补寄语、不重复记时间。
+const rep = wishReply ? String(wishReply).trim() : '';
 try {
 if (giftId) {
 let marked = false;
 for (let i = 0; i < msgs.length; i++) {
 const r = msgs[i];
-if (!r || r.special !== 'wish' || r.wishGiftId !== giftId || r.wishSent) continue;
-r.wishSent = Date.now();
-marked = true;
+if (!r || r.special !== 'wish' || r.wishGiftId !== giftId) continue;
+let hit = false;
+if (!r.wishSent) { r.wishSent = Date.now(); hit = true; }
+if (rep && !r.wishReply) { r.wishReply = rep; hit = true; }
+if (hit) marked = true;
 }
 if (marked) saveMsgs();
 }
@@ -6335,7 +6347,8 @@ if (!isFinite(idx) || idx < 0 || idx >= msgs.length) continue; // 认不出记�
 const r = msgs[idx];
 if (!wishCardIsPending(r)) {
 const acts = els[i].querySelector('.msg-wish-acts');
-if (acts) acts.outerHTML = wishDoneHtml();
+if (acts) acts.outerHTML = wishDoneHtml(r);
+else { const dn = els[i].querySelector('.msg-wish-done'); if (dn) dn.innerHTML = wishDoneInner(r); }
 }
 }
 } catch (e) {}
@@ -6768,7 +6781,7 @@ m.innerHTML = '<div class="msg-gift-card msg-wish-card">' +
 '<span class="msg-gift-price">\u00A5' + escTxt(Number(rec.wishGiftPrice || 0).toFixed(2)) + '</span></div>' +
 (wStill
 ? '<div class="msg-wish-acts"><button class="msg-wish-buy" type="button">' + T('送 TA') + '</button></div>'
-: '<div class="msg-wish-done">\u2713 ' + T('已送出') + '</div>') +
+: wishDoneHtml(rec)) +
 favHeartHtml(rec) +
 '</div>';
 appendMsg(m);
