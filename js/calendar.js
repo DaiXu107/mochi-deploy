@@ -635,8 +635,13 @@ const actEl = document.getElementById('cal-activity');
 if (actEl) actEl.textContent = e ? (window.taFit ? window.taFit(e.activity) : e.activity) : '—';
 const msgEl = document.getElementById('cal-message');
 if (msgEl) msgEl.textContent = e ? (window.taFit ? window.taFit(calCleanMsg(e.message)) : calCleanMsg(e.message)) : calEmptyTxt('这一天还没有留言');
+const taNm = store.get('lbl-partner') || 'TA';
 const qtEl = document.getElementById('cal-quote-title');
-if (qtEl) qtEl.textContent = (store.get('lbl-partner') || 'TA') + ' 的情话';
+if (qtEl) qtEl.textContent = taNm + ' 的情话';
+const actLbl = document.getElementById('cal-act-label');
+if (actLbl) actLbl.textContent = taNm + ' 正在';
+const msgTtl = document.getElementById('cal-msg-title');
+if (msgTtl) msgTtl.textContent = taNm + ' 留言';
 renderMyMessage();
 renderDayNotes(dd, isFuture);
 try { renderDiaryPreview(); } catch (eD) {}
@@ -819,7 +824,7 @@ try {
 const md = window.moodDiaryToday ? window.moodDiaryToday() : null;
 if (md && md.ta) mdLine = '\n梦角（心情日记）：' + md.ta.e + ' ' + md.ta.n;
 } catch (e) { mdLine = ''; }
-const gbody = '今日心情：' + e2.mood + '（' + e2.cat + '）\nTA 正在：' + e2.activity + '\n\nTA 留言：\n' + calCleanMsg(e2.message) + mdLine;
+const gbody = '今日心情：' + e2.mood + '（' + e2.cat + '）\n' + name + ' 正在：' + e2.activity + '\n\n' + name + ' 留言：\n' + calCleanMsg(e2.message) + mdLine;
 el._b.textContent = window.taFit ? window.taFit(gbody) : gbody;
 el.hidden = false;
 el.style.transition = 'none';
