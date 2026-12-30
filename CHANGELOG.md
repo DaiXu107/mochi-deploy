@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（十五续）**：薄荷猫粉色贴纸「上面那只」缩小一点（用户：「薄荷猫粉色款上面那只小猫缩小一点点」）——`BCP_MINT_PAL` 粉色加 `s1s:'34px'`（薄荷仍 `40px`），`bcpMintCss` 里 `::before`（上/左上那只）尺寸改用 `s1s`；对应 `cat-pink1.png` 40×40 → 34×34（右下那只 `cat-pink2.png` 32px 不变）。
+
 - **2026-12-30（十四续）**：北极兔「鸳鸯」改成左蓝右紫（用户：「鸳鸯款北极兔改为左蓝右紫」）——`bcpRabbitCss('blue','lavender')`（TA=勿忘我蓝 / 我=淡紫），卡片默认 `css` 同步改；`preview-bunny-pair.png` 重画（左蓝右紫）。
 
 - **2026-12-30（十三续）**：内置气泡方案支持「一款多搭」（用户：兔子两个同款不用分两卡、要做鸳鸯色；薄荷猫也要鸳鸯款，允许全薄荷或全粉）——① `BCP_BUILTIN` 每条可带 `variants: [{ key, label, css }]`，面板卡片在名字下面多一行小色块按钮，点哪个就套哪个（当前搭配高亮），点卡片本体 = 套第一个搭配；② 兔子系合并成一个款式「北极兔」（删掉独立卡片「勿忘我」），三种搭配：**鸳鸯**（TA 淡紫 / 我 勿忘我蓝）、**全淡紫**、**勿忘我蓝**，新增预览图 `preview-bunny-pair.png`；③ 勿忘我的 TA 气泡底色 `#e8eeff → #ffffff`（与北极兔一致，左右都白底，靠边框与兔子/小花颜色区分）；④ 薄荷猫三种搭配：**鸳鸯**（TA 薄荷 / 我 粉）、**全薄荷**、**全粉**；⑤ 配色由 `bcpRabbitCss(inKey,outKey)` / `bcpMintCss(inKey,outKey)` 两个调色板函数生成，避免同一段 CSS 抄多份。
