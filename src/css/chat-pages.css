@@ -5514,3 +5514,46 @@ html.paper-skin .sm-f-close, html.paper-skin .sm-f-collapse { color:#7a7c76; }
     right: calc(50% - 120px);
   }
 }
+
+/* ===== 2026-12-30（期2）：日历改苹果日历风 =====
+   格子：日期数字圆点（今天实心）+ 联系人当天心情 emoji + 一排彩点（粉日记/蓝待办/橙纪念日/紫经期）；
+   下面「当天」卡列出 TA 心情·正在·留言 / 我的日记 / 待办 / 我的留言 / 情话 / 摸鱼；最底「本月心情曲线」默认折叠。 */
+.cal-grid .cal-cell { aspect-ratio:auto; height:52px; flex-direction:column; gap:0; border-radius:12px; font-size:12px; }
+.cal-grid .cal-cell .cal-dnum { width:24px; height:24px; line-height:24px; text-align:center; border-radius:50%; font-size:12.5px; }
+.cal-grid .cal-cell.today { background:transparent; color:inherit; font-weight:400; }
+.cal-grid .cal-cell.today .cal-dnum { background:var(--ink); color:#fff; font-weight:700; }
+.cal-grid .cal-cell.sel { background:rgba(0,0,0,.06); color:inherit; font-weight:400; }
+.cal-grid .cal-cell .cal-dta { height:15px; line-height:15px; font-size:13px; }
+.cal-grid .cal-cell .cal-dots { display:flex; gap:2.5px; height:4px; align-items:center; }
+.cal-dot { width:4px; height:4px; border-radius:50%; display:inline-block; }
+.cal-dot.d-diary { background:#ff8fb1; }
+.cal-dot.d-todo { background:#5b9df9; }
+.cal-dot.d-anniv { background:#f2a23c; }
+.cal-dot.d-period { background:#a77bf0; }
+.cal-legend { display:flex; gap:12px; justify-content:center; margin-top:10px; font-size:10.5px; color:var(--muted); }
+.cal-lg { display:inline-flex; align-items:center; gap:4px; }
+.cal-day-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.cal-row { display:flex; align-items:center; gap:12px; margin-bottom:2px; }
+.cal-row .cal-mood-ico { width:44px; height:44px; border-radius:14px; }
+.cal-row .cal-mood-ico svg { width:22px; height:22px; }
+.cal-row-main { min-width:0; }
+.cal-row .cal-mood-name { font-size:16px; }
+.cal-row-line { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); padding:8px 0 2px; }
+.cal-todo-row { display:flex; gap:8px; align-items:flex-start; padding:3px 0; cursor:pointer; }
+.cal-todo-chk { width:18px; height:18px; border-radius:50%; border:1.5px solid rgba(0,0,0,.3); flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-top:2px; color:#fff; }
+.cal-todo-chk svg { width:10px; height:10px; opacity:0; }
+.cal-todo-row.done .cal-todo-chk { background:var(--ink); border-color:var(--ink); }
+.cal-todo-row.done .cal-todo-chk svg { opacity:1; }
+.cal-todo-row.done .cal-todo-tx { opacity:.45; text-decoration:line-through; }
+.cal-todo-tx { font-size:13.5px; line-height:1.5; color:var(--ink); word-break:break-word; }
+.cal-todo-empty { font-size:13px; color:var(--muted); }
+.cal-curve-head { display:flex; align-items:center; gap:8px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.cal-curve-sum { margin-left:auto; font-size:11px; color:var(--muted); }
+.cal-curve-arrow { font-size:12px; color:var(--muted); width:14px; text-align:right; }
+.cal-curve-body { margin-top:10px; }
+.cal-curve-legend { display:flex; gap:12px; justify-content:flex-end; font-size:11px; margin-top:2px; }
+.cal-curve-legend .ml-me { color:#ff6b9d; }
+.cal-curve-legend .ml-ta { color:#6ba7ff; }
+.cal-curve-stats { font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.7; }
+.cal-mood-link { text-align:center; padding:8px 0 22px; font-size:12px; color:var(--muted); cursor:pointer; }
+[data-theme="dark"] .cal-grid .cal-cell.sel { background:rgba(255,255,255,.10); }

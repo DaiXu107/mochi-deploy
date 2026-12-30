@@ -4477,7 +4477,7 @@
       </div>
       <div class="cal-scroll">
         <div class="birthday-banner-stack" id="birthday-cal-stack" hidden></div>
-        <!-- 月历（上移：选日期 → 看详情） -->
+        <!-- 月历（2026-12-30 改版·苹果日历风：日期 + 联系人当天心情表情 + 彩点） -->
         <div class="cal-card glass" id="cal-grid-card">
           <div class="cal-month-head">
             <button class="cal-month-btn" id="cal-prev" title="上个月">
@@ -4489,47 +4489,43 @@
             </button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
-        </div>
-
-        <!-- 心情日记入口（#303：v3.27.x 由「聊天更多功能→工具」迁入桌面日历；点卡片直接进心情日记页，下方实时预览我/梦角今日心情） -->
-        <div class="cal-card glass mood-entry-card" id="cal-mood-entry">
-          <div class="mood-entry-head">
-            <span class="cal-sec-title">心情日记 <span class="mood-entry-sub">每日心情 · 月度曲线</span></span>
-            <span class="mood-entry-go">进入 ›</span>
+          <div class="cal-legend">
+            <span class="cal-lg"><i class="cal-dot d-diary"></i>写了日记</span>
+            <span class="cal-lg"><i class="cal-dot d-todo"></i>待办</span>
+            <span class="cal-lg"><i class="cal-dot d-anniv"></i>纪念日</span>
+            <span class="cal-lg"><i class="cal-dot d-period"></i>经期</span>
           </div>
-          <div class="mood-entry-row"><span class="mood-entry-k">我的心情</span><span class="mood-entry-v" id="mood-entry-mine">今天还没记心情</span></div>
-          <div class="mood-entry-row"><span class="mood-entry-k" id="mood-entry-ta-label">梦角（心情日记）</span><span class="mood-entry-v" id="mood-entry-ta">今天还没有互动</span></div>
         </div>
 
-        <!-- TA 今天（合并：心情 + 正在 + 留言 + 情话） -->
-        <div class="cal-card glass" id="cal-ta-card">
-          <div class="cal-date-head">
+        <!-- 选定那天的详情（苹果日历点日期 → 下面一条条列出来） -->
+        <div class="cal-card glass cal-day-card" id="cal-day-card">
+          <div class="cal-day-head">
             <span class="cal-date-txt" id="cal-today-date"></span>
             <span class="cal-cat-tag" id="cal-mood-cat"></span>
           </div>
-          <div class="cal-mood-row">
+          <div class="cal-row">
             <span class="cal-mood-ico" id="cal-mood-ico"></span>
-            <div>
+            <div class="cal-row-main">
               <div class="cal-mood-name" id="cal-mood-name">—</div>
               <div class="cal-mood-desc" id="cal-mood-desc"></div>
             </div>
           </div>
-          <div class="cal-activity">
-            <span class="cal-act-label">TA 正在</span>
-            <span id="cal-activity">—</span>
-          </div>
+          <div class="cal-row-line"><span class="cal-act-label">TA 正在</span><span id="cal-activity">—</span></div>
           <div class="cal-sec">
-            <div class="cal-sec-title">留言</div>
+            <div class="cal-sec-title">TA 留言</div>
             <div class="cal-sec-body" id="cal-message">今天也想对你说点什么...</div>
           </div>
           <div class="cal-sec">
-            <div class="cal-sec-title">情话</div>
-            <div class="cal-sec-body" id="cal-quote"></div>
+            <div class="cal-sec-head">
+              <div class="cal-sec-title">我的日记</div>
+              <button class="cal-edit-btn" id="cal-diary-btn" type="button">写日记</button>
+            </div>
+            <div class="cal-sec-body cal-mine" id="cal-diary"></div>
           </div>
-        </div>
-
-        <!-- 我今天（合并：留言 + 备忘 + 心情 + 摸鱼/工作值） -->
-        <div class="cal-card glass" id="cal-me-card">
+          <div class="cal-sec">
+            <div class="cal-sec-title">待办</div>
+            <div class="cal-sec-body" id="cal-todo-list"></div>
+          </div>
           <div class="cal-sec">
             <div class="cal-sec-head">
               <div class="cal-sec-title">我的留言</div>
@@ -4541,12 +4537,8 @@
             <div class="cal-sec-body cal-mine" id="cal-my-message">今天想说点什么...</div>
           </div>
           <div class="cal-sec">
-            <div class="cal-sec-title">备忘</div>
-            <div class="cal-sec-body cal-mine" id="cal-memo"></div>
-          </div>
-          <div class="cal-sec">
-            <div class="cal-sec-title">心情</div>
-            <div class="cal-sec-body cal-mine" id="cal-mood"></div>
+            <div class="cal-sec-title">情话</div>
+            <div class="cal-sec-body" id="cal-quote"></div>
           </div>
           <div class="cal-sec">
             <div class="cal-sec-title">摸鱼 · 工作</div>
@@ -4554,10 +4546,26 @@
           </div>
         </div>
 
-        <!-- 空态（未来日期统一提示，不再各卡各说一遍） -->
+        <!-- 空态（未来日期 / 开始使用之前） -->
         <div class="cal-card glass cal-empty" id="cal-empty-card" hidden>
           <div class="cal-empty-txt" id="cal-empty-txt">这一天还没有内容</div>
         </div>
+
+        <!-- 本月心情曲线（默认收起；我的心情读日记本 diary-days，TA 读 mood-diary 的按日伪随机） -->
+        <div class="cal-card glass" id="cal-curve-card">
+          <div class="cal-curve-head" id="cal-curve-head" role="button" tabindex="0">
+            <span class="cal-sec-title">本月心情曲线</span>
+            <span class="cal-curve-sum" id="cal-curve-sum"></span>
+            <span class="cal-curve-arrow" id="cal-curve-arrow">▸</span>
+          </div>
+          <div class="cal-curve-body" id="cal-curve-body" hidden>
+            <div id="cal-curve-svg"></div>
+            <div id="cal-curve-stats" class="cal-curve-stats"></div>
+          </div>
+        </div>
+
+        <!-- 旧「心情日记」入口：保留 id=#cal-mood-entry（功能大全搜索「心情日记」直达仍走它），点开是原心情日记页 -->
+        <div class="cal-mood-link" id="cal-mood-entry"><span>心情日记 · 逐日心情对照 ›</span></div>
       </div>
     </div>
 

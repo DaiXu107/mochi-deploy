@@ -870,5 +870,7 @@
   setInterval(memoRemindTick, 240000); // 每 4 分钟一掷（同吃饭提醒），命中且当天未提醒过才发
   setInterval(memoSysDueCheck, 300000); // 到点弹窗每 5 分钟检查（必定触发，打开应用/回前台亦检查）
   document.addEventListener('mochi-fg-resume', function () { setTimeout(memoRemindTick, 2000 + Math.floor(Math.random() * 4000)); setTimeout(memoSysDueCheck, 1500); }); // 回前台补触发（同 ta-ask 通道）
+  // 2026-12-30：给日历用——直接打开日记本并翻到某一天
+  window.memoOpenDiary = function (day) { try { openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; diaryApplyFont(); diaryOpen(day || todayStr()); } catch (e) {} };
   document.addEventListener('contact-switched', () => { diaryMigrateMood(); if (!memoPage.hidden) memoRender(); });
 })();

@@ -391,6 +391,9 @@
   else init();
 
   window.openMoodDiary = openMoodDiary;
+  // 2026-12-30（日历改版）：导出给日历用——某天 TA 的心情（emoji+名字，无互动返回 null）与心情分值（画曲线用）
+  window.moodDiaryTaMood = function (dateKey) { try { const m = taMoodFor(dateKey); return m ? { e: m.e, n: m.n } : null; } catch (e) { return null; } };
+  window.moodDiaryScore = function (e) { const m = moodByEmoji(e); return m ? m.s : null; };
   // 日历/开屏横幅复用：返回今天的心情日记摘要
   // { mine:{e,n,note}|null, ta:{e,n}|null, taUnknown:bool }——ta 仅当那天有过互动才有，否则 null；
   // taUnknown＝这一发既没读到聊天、days 里也还没记下今天（＝不知道，不许说成「还没有互动」，#1353c）
