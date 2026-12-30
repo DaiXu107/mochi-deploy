@@ -126,7 +126,6 @@
           '<span class="dw-date" id="dw-date"></span>' +
           '<span class="dw-head-r">' +
             '<button class="dw-btn" id="dw-font" type="button" title="日记本字体">字</button>' +
-            '<button class="dw-btn dw-save" id="dw-done" type="button">收好</button>' +
             '<button class="dw-btn" id="dw-more" type="button" title="更多设置">⋯</button>' +
           '</span>' +
         '</div>' +
@@ -690,17 +689,6 @@
     if (m && !m.hidden && !e.target.closest('#dw-font-menu') && !e.target.closest('#dw-font')) { m.hidden = true; dwFontBtn && dwFontBtn.classList.remove('on'); }
   }); } catch (e) {}
 
-  document.getElementById('dw-done').addEventListener('click', () => {
-    if (editingNow()) return;
-    if (diaryOpenDay) {
-      const ta = document.getElementById('memo-inp');
-      const v = ta ? ta.value : diaryDraft;
-      const en = diaryAll()[diaryOpenDay] || {};
-      if (String(v || '') !== String(en.text || '')) diarySet(diaryOpenDay, { text: v || '' });
-    }
-    toast('收好啦');
-    diaryClose();
-  });
   document.getElementById('dw-del').addEventListener('click', () => {
     if (editingNow()) return;
     const day = diaryOpenDay; if (!day) return;
