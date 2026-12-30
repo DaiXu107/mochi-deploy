@@ -353,9 +353,16 @@ function renderMyMessage() {
 const el = document.getElementById('cal-my-message');
 if (!el) return;
 const msg = store.get('cal-my-' + selDate);
-el.textContent = msg || (selDate === todayStr() ? '今天想说点什么...' : calEmptyTxt('这一天没有留下留言'));
-const btn = document.getElementById('cal-edit-btn');
-if (btn) btn.hidden = selDate !== todayStr();
+el.textContent = msg || (selDate === todayStr() ? '今天想说点什么…点这里写' : calEmptyTxt('这一天没有留下留言，点这里写'));
+el.onclick = function () {
+if (!window.openModal) return;
+window.openModal('我的留言 · ' + selDate, store.get('cal-my-' + selDate) || '', (v) => {
+const val = (v || '').trim();
+if (val) { store.set('cal-my-' + selDate, val); try { if (window.idbSet) window.idbSet(window.activePrefix() + ':cal-my-' + selDate, val); } catch (e) {} }
+else { store.remove('cal-my-' + selDate); }
+renderMyMessage();
+});
+};
 }
 function calEmptyTxt(finalTxt) {
 return (window.mochiDataPending && window.mochiDataPending()) ? window.mochiLoadingText() : finalTxt;
@@ -451,22 +458,37 @@ if (taEl) taEl.textContent = (md && md.ta) ? (md.ta.e + ' ' + md.ta.n)
 document.addEventListener('mood-interact-recorded', function () { try { renderMoodEntry(); } catch (e) {} });
 function renderDiaryPreview() {
 const el = document.getElementById('cal-diary');
-const btn = document.getElementById('cal-diary-btn');
+if (!el) return;
 const day = diaryAllMap()[selDate];
 const isToday = selDate === todayStr();
-if (btn) btn.hidden = !isToday;
-if (!el) return;
 if (day && (day.text || day.mood)) {
 el.textContent = (day.mood ? day.mood + ' ' : '') + String(day.text || '').replace(/\s+/g, ' ').slice(0, 80);
-el.style.cursor = 'pointer';
-el.onclick = function () { try { if (window.memoOpenDiary) window.memoOpenDiary(selDate); } catch (e) {} };
 } else {
-el.textContent = calEmptyTxt(isToday ? '今天还没写日记，点右上「写日记」' : '这一天没有写日记');
-el.style.cursor = '';
-el.onclick = null;
+el.textContent = calEmptyTxt(isToday ? '今天还没写日记，点这里去写' : '这一天没有写日记，点这里去写');
 }
+el.onclick = function () { try { if (window.memoOpenDiary) window.memoOpenDiary(selDate); } catch (e) {} };
 }
 const ME_MOOD_NAMES = { '😊': '开心', '🥰': '甜蜜', '😄': '快乐', '😌': '平静', '🤒': '不舒服', '😔': '低落', '😢': '难过', '😡': '烦躁', '😴': '疲惫' };
+function openMeMoodEditor() {
+if (!window.openModal) return;
+const cur = (diaryAllMap()[selDate] || {}).mood || '';
+const pills = Object.keys(ME_MOOD_NAMES).map(e => ({ label: e + ' ' + ME_MOOD_NAMES[e] + (e === cur ? ' ✓' : ''), value: e }));
+window.openModal('我的心情 · ' + selDate, '', (v) => {
+if (!v) return;
+const all = diaryAllMap();
+const d = all[selDate] || { mood: '', text: '', ts: 0 };
+d.mood = v; d.ts = Date.now();
+if (!d.mood && !String(d.text || '').trim()) delete all[selDate]; else all[selDate] = d;
+try { calRoot().set('diary-days', JSON.stringify(all)); } catch (e) {}
+try {
+const md = JSON.parse(store.get('mood-diary') || '{}') || {};
+md.d = md.d || {};
+md.d[selDate] = { m: v, n: String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, 40), ts: Date.now() };
+store.set('mood-diary', JSON.stringify(md));
+} catch (e) {}
+render();
+}, { noInput: true, staticText: '选一个这一天的心情（点了就写进日记本）', pills: pills, pillSubmit: true });
+}
 function renderMeMood() {
 const ico = document.getElementById('cal-me-mood-ico');
 const nm = document.getElementById('cal-me-mood-name');
@@ -492,8 +514,9 @@ if (!box) return;
 const list = todoAllItems().filter(it => it && it.t && todoDayKey(it) === selDate);
 box.innerHTML = '';
 if (!list.length) {
-const d = document.createElement('div'); d.className = 'cal-todo-empty';
-d.textContent = calEmptyTxt('这一天没有待办');
+const d = document.createElement('div'); d.className = 'cal-todo-empty cal-tap';
+d.textContent = calEmptyTxt(selDate === todayStr() ? '这一天没有待办，点这里去日记本写一条' : '这一天没有待办');
+d.addEventListener('click', function () { try { if (window.memoOpenDiary) window.memoOpenDiary(selDate); } catch (e) {} });
 box.appendChild(d);
 return;
 }
@@ -512,6 +535,7 @@ renderTodosForDay(); renderGrid();
 });
 const tx = document.createElement('span'); tx.className = 'cal-todo-tx'; tx.textContent = it.t;
 row.appendChild(chk); row.appendChild(tx);
+row.addEventListener('click', function () { try { if (window.memoOpenDiary) window.memoOpenDiary(selDate); } catch (e) {} });
 box.appendChild(row);
 });
 }
@@ -703,6 +727,8 @@ html += '<div class="fh-bar-row ' + b.cls + '">' +
 });
 wrap.innerHTML = html;
 }
+const meMoodRow = document.getElementById('cal-me-mood');
+if (meMoodRow) meMoodRow.addEventListener('click', () => { try { openMeMoodEditor(); } catch (e) {} });
 const calApp = document.querySelector('.app[data-app="calendar"]');
 if (calApp && page) {
 calApp.addEventListener('click', () => {
