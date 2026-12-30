@@ -5566,3 +5566,5 @@ html.paper-skin .sm-f-close, html.paper-skin .sm-f-collapse { color:#7a7c76; }
 .cal-tap:active, #cal-diary:active, #cal-my-message:active, #cal-todo-list .cal-todo-row:active { opacity:.6; }
 /* 联系人心情图标：有当天心情时显示 emoji（框里放 emoji，和「我的」那张同款） */
 #cal-mood-ico.emoji { font-size:24px; line-height:1; }
+/* 2026-12-30（用户）：emoji 状态的心情图标不要黑底（黑底配 😡 显得很愤怒）——联系人和我的都用浅灰底 */
+#cal-mood-ico.emoji, #cal-me-mood-ico.emoji { background: rgba(0,0,0,.08); color: inherit; }

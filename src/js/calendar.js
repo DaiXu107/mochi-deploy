@@ -607,11 +607,13 @@
     if (mood) {
       ico.textContent = mood;
       ico.classList.remove('empty');
+      ico.classList.add('emoji');
       nm.textContent = ME_MOOD_NAMES[mood] || '我的心情';
       ds.textContent = day.text ? String(day.text).replace(/\s+/g, ' ').slice(0, 26) : '今天记下了这个心情';
     } else {
       ico.textContent = '🙂';
       ico.classList.add('empty');
+      ico.classList.remove('emoji');
       nm.textContent = calEmptyTxt('还没记心情');
       ds.textContent = '在日记本里选一个今天的心情';
     }
