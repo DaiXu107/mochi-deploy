@@ -1037,7 +1037,7 @@ deliverGiftReply(cid, chatRec, txt, useChatStyle);
 } catch (e) {}
 }, randInt(900, 2400));
 }
-function buyAndSend(gift, side, wish) {
+function buyAndSend(gift, side, wish, opts) {
 const priceFen = Math.round((gift.price || 0) * 100);
 const w = walletGet();
 if (side === 'out') { w.myBalance -= priceFen; }
@@ -1046,7 +1046,7 @@ walletSet(w);
 const rec = { side: side, special: 'gift', rateAllow: true, giftId: gift.id, giftName: gift.name, giftEmoji: gift.emoji, giftImg: gift.img || '', giftPrice: gift.price, giftWish: wish, giftCat: gift.cat, ts: Date.now() };
 const entry = recordBox(gift, side, wish);
 if (entry && entry.id) rec.giftBoxId = entry.id;
-if (window.chatAddGift) window.chatAddGift(rec); else if (window.chatAddIn) window.chatAddIn('', { special: 'gift' });
+if (!(opts && opts.skipChatCard)) { if (window.chatAddGift) window.chatAddGift(rec); else if (window.chatAddIn) window.chatAddIn('', { special: 'gift' }); }
 if (window.logFish) window.logFish();
 if (side === 'out') giftReplyFeedback(gift, rec);
 return true;
@@ -1186,10 +1186,11 @@ if (okBtn) okBtn.addEventListener('click', function () {
 if (sentOnce) return;
 const wish = (wishEl && wishEl.value || '').trim() || (gift.wish || '心意');
 sentOnce = true;
-if (buyAndSend(gift, 'out', wish)) {
+const fromCard = !!(opts.fromTaWish && typeof opts.onDone === 'function');
+if (buyAndSend(gift, 'out', wish, { skipChatCard: fromCard })) {
 wishTaRemove(gift.id);
 closeTc(); if (!chatOnScreen()) toast('已送出');
-if (opts.onDone) { try { opts.onDone(); } catch (e) {} }
+if (opts.onDone) { try { opts.onDone(wish); } catch (e) {} }
 }
 });
 if (cancelBtn) cancelBtn.addEventListener('click', closeTc);
