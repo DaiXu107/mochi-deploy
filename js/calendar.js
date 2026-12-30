@@ -619,7 +619,12 @@ if (dateEl) dateEl.textContent = e ? e.date : selDate;
 const catEl = document.getElementById('cal-mood-cat');
 if (catEl) catEl.textContent = e ? e.cat : '未到来';
 const icoEl = document.getElementById('cal-mood-ico');
-if (icoEl) icoEl.innerHTML = MOOD_ICONS[e ? e.cat : '平静'] || MOOD_ICONS['平静'];
+if (icoEl) {
+let taEmo = '';
+try { const tm = window.moodDiaryTaMood ? window.moodDiaryTaMood(selDate) : null; if (tm && tm.e) taEmo = tm.e; } catch (eMood) {}
+if (taEmo) { icoEl.textContent = taEmo; icoEl.classList.add('emoji'); }
+else { icoEl.innerHTML = MOOD_ICONS[e ? e.cat : '平静'] || MOOD_ICONS['平静']; icoEl.classList.remove('emoji'); }
+}
 const nameEl = document.getElementById('cal-mood-name');
 if (nameEl) nameEl.textContent = e ? e.mood : '未来';
 const descEl = document.getElementById('cal-mood-desc');
