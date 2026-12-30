@@ -3627,7 +3627,7 @@ if (rec.xeno) return;
 if (typeof rec.text !== 'string' || !rec.text.trim()) return;
 var tx = rec.text;
 if (tx.indexOf('@@m:') >= 0 || tx.indexOf('|||') >= 0 || tx.indexOf('data:') === 0) return;
-var en = false; try { en = store.get('cs-translate-en') === '1'; } catch (e) {}
+var en = true; try { en = store.get('cs-translate-en') !== '0'; } catch (e) {} // 默认开启，显式 '0' 才关
 if (!en) return;
 var pv = 1;
 try { var c = cfg(); var v = c && c['ta-xeno-prob']; if (v !== undefined && v !== null && v !== '') pv = parseInt(v, 10) || 0; } catch (e2) {}
