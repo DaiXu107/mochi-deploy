@@ -3070,12 +3070,13 @@
   // 二改：翻译功能总开关（每联系人独立，默认关闭；概率在 回复设置·聊天 → 翻译 → 神秘话语出现概率，默认 1%）
   const csTrEn = document.getElementById('cs-translate-en');
   if (csTrEn) {
-    const trEnGet = () => { try { return store.get('cs-translate-en') === '1'; } catch (e) { return false; } };
+    // 2026-12-30（用户）：默认开启（想给在用的朋友一个惊喜）——只有显式存了 '0' 才是关闭
+    const trEnGet = () => { try { return store.get('cs-translate-en') !== '0'; } catch (e) { return true; } };
     const syncTrEn = () => { csTrEn.checked = trEnGet(); };
     syncTrEn();
     csTrEn.addEventListener('change', () => {
       try { store.set('cs-translate-en', csTrEn.checked ? '1' : '0'); } catch (e) {}
-      toast(csTrEn.checked ? '已开启翻译功能：TA 的消息有概率变成异星乱码' : '已关闭翻译功能');
+      toast(csTrEn.checked ? '已开启翻译功能：TA 的消息有概率变成异星乱码' : '已关闭翻译功能（默认开启）');
     });
     document.addEventListener('contact-switched', syncTrEn);
   }
