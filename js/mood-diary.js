@@ -320,6 +320,8 @@ if (!document.getElementById('mood-back')) setTimeout(bindChrome, 1500);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 window.openMoodDiary = openMoodDiary;
+window.moodDiaryTaMood = function (dateKey) { try { const m = taMoodFor(dateKey); return m ? { e: m.e, n: m.n } : null; } catch (e) { return null; } };
+window.moodDiaryScore = function (e) { const m = moodByEmoji(e); return m ? m.s : null; };
 window.moodDiaryToday = function () {
 try {
 const k = dkey(new Date());

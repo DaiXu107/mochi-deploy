@@ -8115,6 +8115,45 @@ html:not(.force-mobile):not(.tablet):not(.fs-active):not(.fs-css-active) .sm-lyr
 right: calc(50% - 120px);
 }
 }
+.cal-grid .cal-cell { aspect-ratio:auto; height:52px; flex-direction:column; gap:0; border-radius:12px; font-size:12px; }
+.cal-grid .cal-cell .cal-dnum { width:24px; height:24px; line-height:24px; text-align:center; border-radius:50%; font-size:12.5px; }
+.cal-grid .cal-cell.today { background:transparent; color:inherit; font-weight:400; }
+.cal-grid .cal-cell.today .cal-dnum { background:var(--ink); color:#fff; font-weight:700; }
+.cal-grid .cal-cell.sel { background:rgba(0,0,0,.06); color:inherit; font-weight:400; }
+.cal-grid .cal-cell .cal-dta { height:15px; line-height:15px; font-size:13px; }
+.cal-grid .cal-cell .cal-dots { display:flex; gap:2.5px; height:4px; align-items:center; }
+.cal-dot { width:4px; height:4px; border-radius:50%; display:inline-block; }
+.cal-dot.d-diary { background:#ff8fb1; }
+.cal-dot.d-todo { background:#5b9df9; }
+.cal-dot.d-anniv { background:#f2a23c; }
+.cal-dot.d-period { background:#a77bf0; }
+.cal-legend { display:flex; gap:12px; justify-content:center; margin-top:10px; font-size:10.5px; color:var(--muted); }
+.cal-lg { display:inline-flex; align-items:center; gap:4px; }
+.cal-day-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.cal-row { display:flex; align-items:center; gap:12px; margin-bottom:2px; }
+.cal-row .cal-mood-ico { width:44px; height:44px; border-radius:14px; }
+.cal-row .cal-mood-ico svg { width:22px; height:22px; }
+.cal-row-main { min-width:0; }
+.cal-row .cal-mood-name { font-size:16px; }
+.cal-row-line { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); padding:8px 0 2px; }
+.cal-todo-row { display:flex; gap:8px; align-items:flex-start; padding:3px 0; cursor:pointer; }
+.cal-todo-chk { width:18px; height:18px; border-radius:50%; border:1.5px solid rgba(0,0,0,.3); flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-top:2px; color:#fff; }
+.cal-todo-chk svg { width:10px; height:10px; opacity:0; }
+.cal-todo-row.done .cal-todo-chk { background:var(--ink); border-color:var(--ink); }
+.cal-todo-row.done .cal-todo-chk svg { opacity:1; }
+.cal-todo-row.done .cal-todo-tx { opacity:.45; text-decoration:line-through; }
+.cal-todo-tx { font-size:13.5px; line-height:1.5; color:var(--ink); word-break:break-word; }
+.cal-todo-empty { font-size:13px; color:var(--muted); }
+.cal-curve-head { display:flex; align-items:center; gap:8px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.cal-curve-sum { margin-left:auto; font-size:11px; color:var(--muted); }
+.cal-curve-arrow { font-size:12px; color:var(--muted); width:14px; text-align:right; }
+.cal-curve-body { margin-top:10px; }
+.cal-curve-legend { display:flex; gap:12px; justify-content:flex-end; font-size:11px; margin-top:2px; }
+.cal-curve-legend .ml-me { color:#ff6b9d; }
+.cal-curve-legend .ml-ta { color:#6ba7ff; }
+.cal-curve-stats { font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.7; }
+.cal-mood-link { text-align:center; padding:8px 0 22px; font-size:12px; color:var(--muted); cursor:pointer; }
+[data-theme="dark"] .cal-grid .cal-cell.sel { background:rgba(255,255,255,.10); }
 .msg-gift { align-self: center; width: 100%; display: flex; justify-content: center; margin: 8px 0; }
 .msg-gift-card {
 width: min(260px, 80vw); padding: 22px 18px 14px; border-radius: 20px; box-sizing: border-box;
@@ -15013,7 +15052,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798633637405" data-version="v8.42">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798634627763" data-version="v8.42">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -18956,7 +18995,7 @@ animation: fr-load 1.1s ease-in-out infinite;
       </div>
       <div class="cal-scroll">
         <div class="birthday-banner-stack" id="birthday-cal-stack" hidden></div>
-        <!-- 月历（上移：选日期 → 看详情） -->
+        <!-- 月历（2026-12-30 改版·苹果日历风：日期 + 联系人当天心情表情 + 彩点） -->
         <div class="cal-card glass" id="cal-grid-card">
           <div class="cal-month-head">
             <button class="cal-month-btn" id="cal-prev" title="上个月">
@@ -18968,47 +19007,43 @@ animation: fr-load 1.1s ease-in-out infinite;
             </button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
-        </div>
-
-        <!-- 心情日记入口（#303：v3.27.x 由「聊天更多功能→工具」迁入桌面日历；点卡片直接进心情日记页，下方实时预览我/梦角今日心情） -->
-        <div class="cal-card glass mood-entry-card" id="cal-mood-entry">
-          <div class="mood-entry-head">
-            <span class="cal-sec-title">心情日记 <span class="mood-entry-sub">每日心情 · 月度曲线</span></span>
-            <span class="mood-entry-go">进入 ›</span>
+          <div class="cal-legend">
+            <span class="cal-lg"><i class="cal-dot d-diary"></i>写了日记</span>
+            <span class="cal-lg"><i class="cal-dot d-todo"></i>待办</span>
+            <span class="cal-lg"><i class="cal-dot d-anniv"></i>纪念日</span>
+            <span class="cal-lg"><i class="cal-dot d-period"></i>经期</span>
           </div>
-          <div class="mood-entry-row"><span class="mood-entry-k">我的心情</span><span class="mood-entry-v" id="mood-entry-mine">今天还没记心情</span></div>
-          <div class="mood-entry-row"><span class="mood-entry-k" id="mood-entry-ta-label">梦角（心情日记）</span><span class="mood-entry-v" id="mood-entry-ta">今天还没有互动</span></div>
         </div>
 
-        <!-- TA 今天（合并：心情 + 正在 + 留言 + 情话） -->
-        <div class="cal-card glass" id="cal-ta-card">
-          <div class="cal-date-head">
+        <!-- 选定那天的详情（苹果日历点日期 → 下面一条条列出来） -->
+        <div class="cal-card glass cal-day-card" id="cal-day-card">
+          <div class="cal-day-head">
             <span class="cal-date-txt" id="cal-today-date"></span>
             <span class="cal-cat-tag" id="cal-mood-cat"></span>
           </div>
-          <div class="cal-mood-row">
+          <div class="cal-row">
             <span class="cal-mood-ico" id="cal-mood-ico"></span>
-            <div>
+            <div class="cal-row-main">
               <div class="cal-mood-name" id="cal-mood-name">—</div>
               <div class="cal-mood-desc" id="cal-mood-desc"></div>
             </div>
           </div>
-          <div class="cal-activity">
-            <span class="cal-act-label">TA 正在</span>
-            <span id="cal-activity">—</span>
-          </div>
+          <div class="cal-row-line"><span class="cal-act-label">TA 正在</span><span id="cal-activity">—</span></div>
           <div class="cal-sec">
-            <div class="cal-sec-title">留言</div>
+            <div class="cal-sec-title">TA 留言</div>
             <div class="cal-sec-body" id="cal-message">今天也想对你说点什么...</div>
           </div>
           <div class="cal-sec">
-            <div class="cal-sec-title">情话</div>
-            <div class="cal-sec-body" id="cal-quote"></div>
+            <div class="cal-sec-head">
+              <div class="cal-sec-title">我的日记</div>
+              <button class="cal-edit-btn" id="cal-diary-btn" type="button">写日记</button>
+            </div>
+            <div class="cal-sec-body cal-mine" id="cal-diary"></div>
           </div>
-        </div>
-
-        <!-- 我今天（合并：留言 + 备忘 + 心情 + 摸鱼/工作值） -->
-        <div class="cal-card glass" id="cal-me-card">
+          <div class="cal-sec">
+            <div class="cal-sec-title">待办</div>
+            <div class="cal-sec-body" id="cal-todo-list"></div>
+          </div>
           <div class="cal-sec">
             <div class="cal-sec-head">
               <div class="cal-sec-title">我的留言</div>
@@ -19020,12 +19055,8 @@ animation: fr-load 1.1s ease-in-out infinite;
             <div class="cal-sec-body cal-mine" id="cal-my-message">今天想说点什么...</div>
           </div>
           <div class="cal-sec">
-            <div class="cal-sec-title">备忘</div>
-            <div class="cal-sec-body cal-mine" id="cal-memo"></div>
-          </div>
-          <div class="cal-sec">
-            <div class="cal-sec-title">心情</div>
-            <div class="cal-sec-body cal-mine" id="cal-mood"></div>
+            <div class="cal-sec-title">情话</div>
+            <div class="cal-sec-body" id="cal-quote"></div>
           </div>
           <div class="cal-sec">
             <div class="cal-sec-title">摸鱼 · 工作</div>
@@ -19033,10 +19064,26 @@ animation: fr-load 1.1s ease-in-out infinite;
           </div>
         </div>
 
-        <!-- 空态（未来日期统一提示，不再各卡各说一遍） -->
+        <!-- 空态（未来日期 / 开始使用之前） -->
         <div class="cal-card glass cal-empty" id="cal-empty-card" hidden>
           <div class="cal-empty-txt" id="cal-empty-txt">这一天还没有内容</div>
         </div>
+
+        <!-- 本月心情曲线（默认收起；我的心情读日记本 diary-days，TA 读 mood-diary 的按日伪随机） -->
+        <div class="cal-card glass" id="cal-curve-card">
+          <div class="cal-curve-head" id="cal-curve-head" role="button" tabindex="0">
+            <span class="cal-sec-title">本月心情曲线</span>
+            <span class="cal-curve-sum" id="cal-curve-sum"></span>
+            <span class="cal-curve-arrow" id="cal-curve-arrow">▸</span>
+          </div>
+          <div class="cal-curve-body" id="cal-curve-body" hidden>
+            <div id="cal-curve-svg"></div>
+            <div id="cal-curve-stats" class="cal-curve-stats"></div>
+          </div>
+        </div>
+
+        <!-- 旧「心情日记」入口：保留 id=#cal-mood-entry（功能大全搜索「心情日记」直达仍走它），点开是原心情日记页 -->
+        <div class="cal-mood-link" id="cal-mood-entry"><span>心情日记 · 逐日心情对照 ›</span></div>
       </div>
     </div>
 
@@ -27442,4 +27489,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mya410rh -->
+<!-- __MOCHI_EOF__ mya4m8xf -->

@@ -249,6 +249,22 @@ set.add(dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-
 });
 return set;
 }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function calRoot() { try { return window.xyStore('xy-home-v2'); } catch (e) { return null; } }
+function diaryAllMap() { try { const o = JSON.parse((calRoot() && calRoot().get('diary-days')) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } }
+function todoAllItems() { try { const a = JSON.parse((calRoot() && calRoot().get('memo-app-items')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function todoDayKey(it) {
+if (!it) return '';
+if (it.day) return it.day;
+const t = new Date(it.ts || Date.now());
+return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+}
+function annivMdSet() {
+const set = {};
+try { const ls = String(store.get('love-start') || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(ls)) set[ls.slice(5)] = 1; } catch (e) {}
+try { (JSON.parse(store.get('mem-extras') || '[]') || []).forEach(x => { const d = x && String(x.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) set[d.slice(5)] = 1; }); } catch (e) {}
+return set;
+}
 function renderGrid() {
 const grid = document.getElementById('cal-grid');
 if (!grid) return;
@@ -263,17 +279,48 @@ const startWd = first.getDay();
 const wds = ['日', '一', '二', '三', '四', '五', '六'];
 let html = wds.map(w => '<span class="cal-wd">' + w + '</span>').join('');
 for (let i = 0; i < startWd; i++) html += '<span class="cal-cell blank"></span>';
-let recSet = null;
-try { recSet = dayRecordSet(y, m); } catch (e) { recSet = new Set(); }
+const dd = diaryAllMap();
+const todos = todoAllItems();
+const todoUndone = {};
+todos.forEach(it => { if (it && it.t && !it.done) todoUndone[todoDayKey(it)] = 1; });
+const anniv = annivMdSet();
 for (let d = 1; d <= days; d++) {
+const ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
 const isToday = d === now.getDate() && y === now.getFullYear() && m === now.getMonth();
-const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-let wCls = '';
-try { if (window.waterDayHas && window.waterDayHas(ds)) wCls = ' cal-water'; } catch (e) {}
-const rCls = recSet.has(ds) ? ' cal-rec' : '';
-html += '<span class="cal-cell' + wCls + rCls + (isToday ? ' today' : '') + (ds === selDate ? ' sel' : '') + '" data-date="' + ds + '">' + d + '</span>';
+let taEmoji = '';
+try { const tm = window.moodDiaryTaMood ? window.moodDiaryTaMood(ds) : null; if (tm && tm.e) taEmoji = tm.e; } catch (e) {}
+let dots = '';
+if (dd[ds] && (dd[ds].text || dd[ds].mood)) dots += '<i class="cal-dot d-diary"></i>';
+if (todoUndone[ds]) dots += '<i class="cal-dot d-todo"></i>';
+if (anniv[pad2(m + 1) + '-' + pad2(d)]) dots += '<i class="cal-dot d-anniv"></i>';
+try { if (window.periodDayPhase) { const ph = window.periodDayPhase(ds); if (ph === 'period' || ph === 'predict') dots += '<i class="cal-dot d-period"></i>'; } } catch (e) {}
+html += '<span class="cal-cell' + (isToday ? ' today' : '') + (ds === selDate ? ' sel' : '') + '" data-date="' + ds + '">' +
+'<span class="cal-dnum">' + d + '</span>' +
+'<span class="cal-dta">' + taEmoji + '</span>' +
+'<span class="cal-dots">' + dots + '</span>' +
+'</span>';
 }
 grid.innerHTML = html;
+}
+function dayRecordSet(y, m) {
+const set = new Set();
+const daysInMonth = new Date(y, m + 1, 0).getDate();
+for (let d = 1; d <= daysInMonth; d++) {
+const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+if (store.get('cal-my-' + ds) || store.get('memo-' + ds) || store.get('today-mood-' + ds)) set.add(ds);
+}
+['memo-history', 'mood-history'].forEach((hk) => {
+try {
+JSON.parse(store.get(hk) || '[]').forEach((x) => {
+if (!(x && x.ts && x.text)) return;
+const dt = new Date(x.ts);
+if (dt.getFullYear() === y && dt.getMonth() === m) {
+set.add(dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'));
+}
+});
+} catch (e) {}
+});
+return set;
 }
 const calGridEl = document.getElementById('cal-grid');
 if (calGridEl) {
@@ -286,10 +333,21 @@ selDate = ds;
 render();
 });
 }
+const curveHead = document.getElementById('cal-curve-head');
+if (curveHead) curveHead.addEventListener('click', () => {
+const body = document.getElementById('cal-curve-body');
+const arrow = document.getElementById('cal-curve-arrow');
+if (!body) return;
+body.hidden = !body.hidden;
+if (arrow) arrow.textContent = body.hidden ? '▸' : '▾';
+if (!body.hidden) { try { renderCurve(); } catch (e) {} }
+});
+const calDiaryBtn = document.getElementById('cal-diary-btn');
+if (calDiaryBtn) calDiaryBtn.addEventListener('click', () => { try { if (window.memoOpenDiary) window.memoOpenDiary(selDate); } catch (e) {} });
 const calPrev = document.getElementById('cal-prev');
-if (calPrev) calPrev.addEventListener('click', () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderGrid(); });
+if (calPrev) calPrev.addEventListener('click', () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderGrid(); try { renderCurve(); } catch (e) {} });
 const calNext = document.getElementById('cal-next');
-if (calNext) calNext.addEventListener('click', () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderGrid(); });
+if (calNext) calNext.addEventListener('click', () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderGrid(); try { renderCurve(); } catch (e) {} });
 function getMyMessage() {
 const v = store.get('cal-my-' + todayStr());
 return v || '';
@@ -394,6 +452,102 @@ if (taEl) taEl.textContent = (md && md.ta) ? (md.ta.e + ' ' + md.ta.n)
 : ((md && md.taUnknown) ? (window.mochiLoadingText ? window.mochiLoadingText() : calEmptyTxt('今天还没有互动')) : calEmptyTxt('今天还没有互动'));
 }
 document.addEventListener('mood-interact-recorded', function () { try { renderMoodEntry(); } catch (e) {} });
+function renderDiaryPreview() {
+const el = document.getElementById('cal-diary');
+const btn = document.getElementById('cal-diary-btn');
+const day = diaryAllMap()[selDate];
+const isToday = selDate === todayStr();
+if (btn) btn.hidden = !isToday;
+if (!el) return;
+if (day && (day.text || day.mood)) {
+el.textContent = (day.mood ? day.mood + ' ' : '') + String(day.text || '').replace(/\s+/g, ' ').slice(0, 80);
+el.style.cursor = 'pointer';
+el.onclick = function () { try { if (window.memoOpenDiary) window.memoOpenDiary(selDate); } catch (e) {} };
+} else {
+el.textContent = calEmptyTxt(isToday ? '今天还没写日记，点右上「写日记」' : '这一天没有写日记');
+el.style.cursor = '';
+el.onclick = null;
+}
+}
+function renderTodosForDay() {
+const box = document.getElementById('cal-todo-list');
+if (!box) return;
+const list = todoAllItems().filter(it => it && it.t && todoDayKey(it) === selDate);
+box.innerHTML = '';
+if (!list.length) {
+const d = document.createElement('div'); d.className = 'cal-todo-empty';
+d.textContent = calEmptyTxt('这一天没有待办');
+box.appendChild(d);
+return;
+}
+list.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+list.forEach(it => {
+const row = document.createElement('div');
+row.className = 'cal-todo-row' + (it.done ? ' done' : '');
+const chk = document.createElement('span'); chk.className = 'cal-todo-chk';
+chk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+chk.addEventListener('click', (ev) => {
+ev.stopPropagation();
+const a = todoAllItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
+cur.done = !cur.done;
+try { calRoot().set('memo-app-items', JSON.stringify(a)); } catch (e) {}
+renderTodosForDay(); renderGrid();
+});
+const tx = document.createElement('span'); tx.className = 'cal-todo-tx'; tx.textContent = it.t;
+row.appendChild(chk); row.appendChild(tx);
+box.appendChild(row);
+});
+}
+function renderCurve() {
+const svgEl = document.getElementById('cal-curve-svg');
+const statsEl = document.getElementById('cal-curve-stats');
+const sumEl = document.getElementById('cal-curve-sum');
+if (!svgEl) return;
+const now = new Date();
+if (viewM < 0) { viewY = now.getFullYear(); viewM = now.getMonth(); }
+const y = viewY, mo = viewM + 1;
+const days = new Date(y, mo, 0).getDate();
+const dd = diaryAllMap();
+const sc = window.moodDiaryScore || function () { return null; };
+const taM = window.moodDiaryTaMood || function () { return null; };
+const scoreMy = k => { const r = dd[k]; return (r && r.mood) ? sc(r.mood) : null; };
+const scoreTa = k => { const t = taM(k); return t ? sc(t.e) : null; };
+const W = 320, H = 110, L = 14, R = 8, T = 10, B = 24;
+const cxf = i => L + (days <= 1 ? 0 : (i / (days - 1)) * (W - L - R));
+const cyf = sc2 => T + (1 - (sc2 - 1) / 4) * (H - T - B);
+function poly(which, color) {
+let seg = [], segs = [];
+for (let i = 1; i <= days; i++) {
+const k = y + '-' + pad2(mo) + '-' + pad2(i);
+const s2 = which === 'me' ? scoreMy(k) : scoreTa(k);
+if (s2 == null) { if (seg.length > 1) segs.push(seg); seg = []; }
+else seg.push([cxf(i - 1), cyf(s2)]);
+}
+if (seg.length > 1) segs.push(seg);
+return segs.map(g => '<polyline points="' + g.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>').join('');
+}
+let marks = '';
+for (let i = 1; i <= days; i += 5) marks += '<text x="' + cxf(i - 1).toFixed(1) + '" y="' + (H - 6) + '" font-size="9" fill="#999" text-anchor="middle">' + i + '</text>';
+const taName = store.get('lbl-partner') || 'TA';
+svgEl.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;display:block">' +
+'<line x1="' + L + '" y1="' + cyf(3) + '" x2="' + (W - R) + '" y2="' + cyf(3) + '" stroke="rgba(0,0,0,.08)" stroke-dasharray="3 4"/>' +
+poly('ta', '#6ba7ff') + poly('me', '#ff6b9d') + marks + '</svg>' +
+'<div class="cal-curve-legend"><span class="ml-me">— 我</span><span class="ml-ta">— ' + calEsc(taName) + '</span></div>';
+let rec = 0, taRec = 0, streak = 0;
+const cnt = {};
+const moodNames = { '😊': '开心', '🥰': '甜蜜', '😄': '快乐', '😌': '平静', '🤒': '不舒服', '😔': '低落', '😢': '难过', '😡': '烦躁', '😴': '疲惫' };
+for (let i = 1; i <= days; i++) {
+const k = y + '-' + pad2(mo) + '-' + pad2(i);
+if (dd[k] && dd[k].mood) { rec++; const nm = moodNames[dd[k].mood] || dd[k].mood; cnt[nm] = (cnt[nm] || 0) + 1; }
+if (scoreTa(k) != null) taRec++;
+}
+let d = new Date();
+while (dd[d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())]) { streak++; d.setDate(d.getDate() - 1); }
+const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+if (sumEl) sumEl.textContent = '我 ' + rec + ' 天 · ' + taName + ' ' + taRec + ' 天';
+if (statsEl) statsEl.innerHTML = '本月记录 <b>' + rec + '</b> 天 · 连续 <b>' + streak + '</b> 天' + (top ? ' · 最常的心情：' + calEsc(top) : '');
+}
+function calEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function render() {
 try { ensureFishHeat(); } catch (e) {} // 摸鱼/工作「当日统计」随 selDate 切换刷新
 try { renderMoodEntry(); } catch (e) {}
@@ -404,20 +558,18 @@ const isFuture = dd > new Date(n2.getFullYear(), n2.getMonth(), n2.getDate());
 const e = isFuture ? null : getDayEntry(selDate);
 const isBefore = !isFuture && !e && selDate < firstUseDate();
 cleanPreFirstEntries();
-const taCard = document.getElementById('cal-ta-card');
-const meCard = document.getElementById('cal-me-card');
+const dayCard = document.getElementById('cal-day-card');
 const emptyCard = document.getElementById('cal-empty-card');
 const emptyTxt = document.getElementById('cal-empty-txt');
+try { renderCurve(); } catch (eC) {}
 if (isFuture || isBefore) {
-if (taCard) taCard.hidden = true;
-if (meCard) meCard.hidden = true;
+if (dayCard) dayCard.hidden = true;
 if (emptyCard) emptyCard.hidden = false;
 if (emptyTxt) emptyTxt.textContent = isFuture ? '这一天还没有内容，等到了那一天再来看看吧' : '开始使用之前的日子，没有留下内容';
 renderGrid();
 return;
 }
-if (taCard) taCard.hidden = false;
-if (meCard) meCard.hidden = false;
+if (dayCard) dayCard.hidden = false;
 if (emptyCard) emptyCard.hidden = true;
 const dateEl = document.getElementById('cal-today-date');
 if (dateEl) dateEl.textContent = e ? e.date : selDate;
@@ -435,6 +587,8 @@ const msgEl = document.getElementById('cal-message');
 if (msgEl) msgEl.textContent = e ? (window.taFit ? window.taFit(calCleanMsg(e.message)) : calCleanMsg(e.message)) : calEmptyTxt('这一天还没有留言');
 renderMyMessage();
 renderDayNotes(dd, isFuture);
+try { renderDiaryPreview(); } catch (eD) {}
+try { renderTodosForDay(); } catch (eT) {}
 renderGrid();
 }
 if (window.mochiOnDataReady) window.mochiOnDataReady(render);
