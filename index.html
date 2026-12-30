@@ -3251,6 +3251,18 @@ cursor: zoom-in !important;
 [data-theme="dark"] .msg-ask .meal-card .meal-btn.secondary { background:#2a2a2a; color:#f0f0f0; }
 [data-theme="dark"] .msg-ask .meal-card .meal-btn.primary { background:#f0f0f0; color:#161616; -webkit-text-fill-color:#161616; }
 [data-theme="dark"] .msg-ask .meal-card .meal-state { color:#9a9a9a; }
+.msg-xeno-btn {
+position:absolute; top:50%; transform:translateY(-50%); right:-26px;
+width:22px; height:22px; padding:0; border:1px solid rgba(0,0,0,.12); border-radius:7px;
+background:#fff; color:#4a6fa5; font-size:11px; line-height:20px; text-align:center;
+cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.12); font-family:inherit; z-index:2;
+-webkit-tap-highlight-color:transparent;
+}
+.msg-xeno-btn:active { background:rgba(0,0,0,.06); }
+.msg-xeno-tr {
+margin-top:8px; padding:7px 10px; border-radius:10px; background:rgba(0,0,0,.05);
+color:inherit; font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; opacity:.92;
+}
 #page-wxhome { background: var(--bg,#F7F6F9); }
 .wx-head { display:flex; align-items:center; gap:9px; padding:10px 16px 6px; }
 .wx-title { flex:1; font-size:20px; font-weight:700; letter-spacing:.4px; color:var(--ink,#111); }
@@ -15086,7 +15098,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798641943625" data-version="v8.46">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798643426929" data-version="v8.46">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -18098,6 +18110,11 @@ animation: fr-load 1.1s ease-in-out infinite;
             <div class="gs-sub">你点红色感叹号向 TA 申请撤销拒收时，TA 按这个概率同意；不同意则拒收保留。0 = 永远不答应，100 = 每次都答应。</div>
             <div class="gs-row"><span>TA 主动申请撤销拒收概率</span><div class="stepper" data-k="ta-reject-request-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ta-reject-request-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-sub">你拒收 TA 的普通消息后，TA 有概率主动发一条「可以不要拒收吗」的申请；你点那条消息旁的红色感叹号即可同意。0 = 永不主动申请，100 = 每次被拒收都申请。</div>
+          </div>
+          <div class="gs-title">翻译（神秘话语）</div>
+          <div class="set-group glass">
+            <div class="gs-row"><span>神秘话语出现概率</span><div class="stepper" data-k="ta-xeno-prob" data-min="0" data-max="100" data-step="1"><button class="stp-min">−</button><input class="stp-val" id="ta-xeno-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-sub">开启翻译功能（聊天设置里，每个联系人单独开）后：TA 的普通文字消息按这个概率变成异星乱码，气泡右边出现「译」小按钮，点一下在下方显示译文（TA 原本那句，本来就从字卡库出）。默认 1%，0 = 不出乱码。</div>
           </div>
           <div class="gs-title">回复机制（默认＝mochi 原机制）</div>
           <div class="set-group glass">
@@ -22328,6 +22345,12 @@ animation: fr-load 1.1s ease-in-out infinite;
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
           <div class="txt">启用拒收功能<span class="sub">关闭后本联系人不参与拒收；各项概率在总设置 → 回复设置 → 聊天里调</span></div>
           <label class="toggle"><input type="checkbox" id="cs-reject-en"><span class="tk"></span></label>
+        </div>
+
+        <div class="set-row" id="cs-translate-row">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2"/><path d="M11 5c-.8 3.2-3 6-6.5 8"/><path d="M6.5 9.5c1.5 1.8 3.3 3 5.5 3.8"/><path d="M13 20l3.8-9 3.8 9M14.3 17h5"/></svg></div>
+          <div class="txt">启用翻译功能<span class="sub">开启后 TA 的普通文字消息会按概率变成异星乱码，气泡右边出现「译」按钮，点开显示译文；概率在总设置 → 回复设置 → 聊天 → 翻译里调（默认 1%）</span></div>
+          <label class="toggle"><input type="checkbox" id="cs-translate-en"><span class="tk"></span></label>
         </div>
       </div>
       <!-- v3.12.x：隐藏联系人的表情包开关（默认关闭，全局生效）。开启后聊天与朋友圈的
@@ -27533,4 +27556,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mya8z1vt -->
+<!-- __MOCHI_EOF__ mya9uuep -->

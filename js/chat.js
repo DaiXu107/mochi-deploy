@@ -3594,11 +3594,75 @@ if (ctl2 && ctl2.okText) ctl2.okText('撤销拒收');
 });
 b.appendChild(btn);
 }
+const XENO_GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛝᚸᛥᛪ';
+function xenoGarbled(s) {
+var out = '';
+var str = String(s == null ? '' : s);
+for (var i = 0; i < str.length; i++) {
+var ch = str[i];
+if (ch === '\n') { out += '\n'; continue; }
+if (/\s/.test(ch)) { out += ' '; continue; }
+if (/[，。！？、；：…—,.!?;:()（）「」“”"'’]/.test(ch)) { out += ch; continue; }
+out += XENO_GLYPHS[Math.floor(Math.random() * XENO_GLYPHS.length)];
+}
+return out || 'ᚠᚢᚦ';
+}
+function xenoMaybe(rec) {
+try {
+if (!rec || rec.side !== 'in') return;
+if (rec.special || rec.type || rec.parts || rec.retracted || rec.tag) return;
+if (rec.nightAllow) return; // 系统回声 / 回执类（领红包捎话等）不翻
+if (rec.xeno) return;
+if (typeof rec.text !== 'string' || !rec.text.trim()) return;
+var tx = rec.text;
+if (tx.indexOf('@@m:') >= 0 || tx.indexOf('|||') >= 0 || tx.indexOf('data:') === 0) return;
+var en = false; try { en = store.get('cs-translate-en') === '1'; } catch (e) {}
+if (!en) return;
+var pv = 1;
+try { var c = cfg(); var v = c && c['ta-xeno-prob']; if (v !== undefined && v !== null && v !== '') pv = parseInt(v, 10) || 0; } catch (e2) {}
+if (pv <= 0 || Math.random() * 100 >= pv) return;
+rec.xeno = { real: tx, open: false };
+rec.text = xenoGarbled(tx);
+} catch (e3) {}
+}
+function decorateXenoMsg(m, rec) {
+try {
+if (!m || !rec || !rec.xeno || !rec.xeno.real) return;
+var b = m.querySelector('.msg-bubble');
+if (!b) return;
+var oldBtn = b.querySelector('.msg-xeno-btn');
+if (!rec.xeno.open) {
+if (!oldBtn) {
+var btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'msg-xeno-btn';
+btn.textContent = '译';
+btn.title = '翻译这条神秘话语';
+btn.addEventListener('click', function (e) {
+e.preventDefault(); e.stopPropagation();
+rec.xeno.open = true;
+try { saveMsgs(); } catch (e2) {}
+decorateXenoMsg(m, rec);
+});
+b.appendChild(btn);
+}
+} else if (oldBtn) {
+oldBtn.remove(); // 译过了就把按钮收掉
+}
+if (rec.xeno.open && !b.querySelector('.msg-xeno-tr')) {
+var d = document.createElement('div');
+d.className = 'msg-xeno-tr';
+d.textContent = '翻译：' + String(rec.xeno.real);
+b.appendChild(d);
+}
+} catch (e) {}
+}
 function appendMsg(m) {
 try {
 const ri = Number(m.dataset.idx);
 const rr = (ri >= 0 && msgs[ri]) ? msgs[ri] : null;
 if (rr && rr.rejected) decorateRejectedMsg(m, rr);
+if (rr && rr.xeno) decorateXenoMsg(m, rr);
 } catch (e) {}
 if (!batchRendering && chatVisible() && !document.hidden) enterMsgOnce(m); // #1151b · #1181a：闸口从「页面没被切走」补成「用户真的看得见」——浏览器后台期 chatVisible() 仍为真，而 #913 的暂停类会把这些气泡的入场动画冻在第 0 帧（fill:both＝opacity:0、动画永不结束、类永不摘除），攒一整段后台后在回前台那一瞬集体补播＝用户实报「切回来记录弹跳闪一下才恢复正常」
 if (batchDefer) {
@@ -5840,6 +5904,7 @@ return null;
 }
 }
 msgs.push(rec);
+try { xenoMaybe(rec); } catch (eXeno) {} // 2026-12-30：翻译/神秘话语（按概率把 TA 这句换成乱码，记下原句）
 if ((rec.side || '') === 'out') rlUserSpokeAt = Date.now();
 if (rec.rlReserveUsed) rlReserveFor = rlUserSpokeAt;
 try {

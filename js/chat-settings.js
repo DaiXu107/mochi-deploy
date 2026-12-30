@@ -2442,6 +2442,17 @@ toast(csRejEn.checked ? '已开启拒收功能' : '已关闭拒收功能');
 });
 document.addEventListener('contact-switched', syncRejEn);
 }
+const csTrEn = document.getElementById('cs-translate-en');
+if (csTrEn) {
+const trEnGet = () => { try { return store.get('cs-translate-en') === '1'; } catch (e) { return false; } };
+const syncTrEn = () => { csTrEn.checked = trEnGet(); };
+syncTrEn();
+csTrEn.addEventListener('change', () => {
+try { store.set('cs-translate-en', csTrEn.checked ? '1' : '0'); } catch (e) {}
+toast(csTrEn.checked ? '已开启翻译功能：TA 的消息有概率变成异星乱码' : '已关闭翻译功能');
+});
+document.addEventListener('contact-switched', syncTrEn);
+}
 const csBs = document.getElementById('cs-batch-send');
 if (csBs) {
 const bsGet = () => { try { return store.get('cs-batch-send') === '1'; } catch (e) { return false; } };
