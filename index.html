@@ -11125,8 +11125,8 @@ font-size: 12.5px; line-height: 1.65; color: #4a3038; font-style: italic;
 @font-face { font-family: "Mochi Cute"; src: url("assets/fonts/MochiCute-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Mochi Hand Brush"; src: url("assets/fonts/MochiHandBrush-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 .dc-text, .dw-text, .dw-note-tx { font-family: var(--diary-font, inherit); }
-.diary-banner { height: 126px; margin: -14px -14px 8px; background: #fffdfc url("./assets/diary/paper-017.png") center 0 / 100% auto no-repeat; border-radius: 0 0 14px 14px; }
-.diary-body { padding-bottom: 110px; }
+#page-memo { background: #fffdfc url("./assets/diary/paper-016.png") center top / 100% 100% no-repeat; }
+.diary-body { background: transparent; padding: 46px 46px 96px 44px; }
 .diary-empty-ico { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px; background: #fff url("./assets/diary/note-007.png") center / cover no-repeat; font-size: 0; box-shadow: 0 4px 12px rgba(219,150,158,.18); }
 .dw-head-r { display: flex; align-items: center; gap: 6px; }
 .dw-btn.on { background: #f0a1ab; border-color: #f0a1ab; color: #fff; }
@@ -11159,7 +11159,7 @@ font-size: 12.5px; line-height: 1.65; color: #4a3038; font-style: italic;
 .dw-note-due.overdue { color: #d05a5a; font-weight: 600; }
 .dw-note-due.today { color: #d98a2b; font-weight: 600; }
 .dw-note-pin { position: absolute; right: 4px; top: 4px; font-size: 11px; }
-[data-theme="dark"] .diary-banner { filter: saturate(.75) brightness(.85); }
+[data-theme="dark"] #page-memo { background-color: #1c1a1b; background-blend-mode: multiply; }
 [data-theme="dark"] .dw-font-menu { background: #2a2426; border-color: #5a4448; }
 [data-theme="dark"] .df-lab, [data-theme="dark"] .df-prev { color: #eadcdd; }
 [data-theme="dark"] .dw-note-tx { color: #eadcdd; }
@@ -15000,7 +15000,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798629889871" data-version="v8.40">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798630698096" data-version="v8.40">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -27429,4 +27429,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mya1sp5b -->
+<!-- __MOCHI_EOF__ mya2a0s0 -->
