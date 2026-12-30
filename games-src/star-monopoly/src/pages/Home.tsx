@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Building2, CheckCircle2, ChevronRight, Coins, Dices, Flag, Focus, Gauge, HelpCircle, History, Home as HomeIcon, Info, MapPin, Pause, Play, Rocket, RotateCcw, Route, ShieldCheck, Sparkles, Volume2, VolumeX, X, XCircle } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { startGame, stopGame, resetCamera } from '../game/boot'
-import { BOARD, GROUP_COLORS, marketPrice, marketRent, netWorth } from '../game/data'
+import { BOARD, GROUP_COLORS, hostFixedPlayers, marketPrice, marketRent, netWorth } from '../game/data'
 import { gameStore } from '../game/store'
 import { SHIPS, SHIP_MODEL_LIST, SHIP_MODELS } from '../game/ships'
 import { STORIES } from '../game/stories'
@@ -93,7 +93,8 @@ function Rules({ onClose }: { onClose: () => void }) {
 }
 
 function Title({ snapshot, onRules, mobileSolo }: { snapshot: GameSnapshot; onRules: () => void; mobileSolo: boolean }) {
-  const [count, setCount] = useState(snapshot.playerCount || 2)
+  const fixedCount = hostFixedPlayers() // 宿主锁定人数：2＝单人聊天入口、3＝群聊入口
+  const [count, setCount] = useState(fixedCount || snapshot.playerCount || 2)
   const [gameMode, setGameMode] = useState<GameMode>('simple')
   return <div className="title-screen">
     {EMBEDDED && <button type="button" className="embed-close" onClick={exitToHost} aria-label="返回小游戏"><X size={18} /></button>}
@@ -105,7 +106,7 @@ function Title({ snapshot, onRules, mobileSolo }: { snapshot: GameSnapshot; onRu
       <p className="title-description">驾驶飞船穿梭 24 个星域，投资星球、升级空间站，在虫洞与陨石之间成为最后的星际首富。</p>
       <div className="player-select" aria-label="选择玩家人数">
         <span>本次航程</span>
-        <div>{[2, 3].map((n) => <button key={n} className={count === n ? 'selected' : ''} onClick={() => setCount(n)}>{n} 位舰长</button>)}</div>
+        <div>{(fixedCount ? [fixedCount] : [2, 3]).map((n) => <button key={n} className={count === n ? 'selected' : ''} onClick={() => setCount(n)}>{n} 位舰长</button>)}</div>
       </div>
       <div className="player-select mode-select" aria-label="选择玩法模式">
         <span>航行规则</span>

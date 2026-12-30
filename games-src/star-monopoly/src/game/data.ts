@@ -42,12 +42,22 @@ export const PLAYER_PRESETS = [
 export function hostPlayerNames(): string[] {
   let me = '你'
   let ta = 'TA'
+  let p3 = '同行伙伴'
   try {
     const q = new URLSearchParams(location.search)
     me = (q.get('me') || '').trim() || me
     ta = (q.get('ta') || '').trim() || ta
+    p3 = (q.get('p3') || '').trim() || p3
   } catch { /* ignore */ }
-  return [me, ta, '同行伙伴']
+  return [me, ta, p3]
+}
+
+// 2026-12-30：宿主用 ?players=2|3 锁人数——单人聊天入口只许两人局、群聊入口只许三人局（0＝未指定，照旧可选）
+export function hostFixedPlayers(): number {
+  try {
+    const n = Number(new URLSearchParams(location.search).get('players'))
+    return n === 2 || n === 3 ? n : 0
+  } catch { return 0 }
 }
 
 export const GROUP_COLORS: Record<string, string> = {

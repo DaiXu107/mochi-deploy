@@ -10811,7 +10811,7 @@ const MORE_CATS = ['chat', 'game', 'tool', 'ask'];
 // 禁止在群聊里使用【小游戏】【TA的提问】【互动】功能。聊天页打开时关闭该模式、恢复全部分类。
 // v8.57：群聊模式放行「飞行棋」（群成员邀请对战，flight-chess.js 群聊上下文）。
 let moreGroupMode = false;
-const GROUP_MORE_ITEM_IDS = new Set(['more-decide', 'more-gdecide', 'more-search', 'more-divine', 'more-flight']);
+const GROUP_MORE_ITEM_IDS = new Set(['more-decide', 'more-gdecide', 'more-search', 'more-divine', 'more-flight', 'more-starmono']); // 2026-12-30：群聊模式放行星际大富翁（群聊只能 3 人局）
 // 2026-11-16：手机端「更多功能」按两行一张卡片分页——每页 8 个，竖向滑动翻页。
 // 不能删掉隐藏项（各功能模块靠 getElementById 接线），所以只把当前可见项搬进
 // .more-page 卡片，隐藏项留在网格里（display:none，不占布局）。

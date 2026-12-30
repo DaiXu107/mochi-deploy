@@ -9,14 +9,27 @@
   let opened = false;
   const GAME_URL = 'games/star-monopoly/index.html';
   // 2026-12-21：把「我」和联系人的昵称传给游戏（玩家名显示成你们俩，而不是固定的 青穹号/赤霄号）
+  // 2026-12-30：人数跟着入口走——单人聊天只能两人局（players=2），群聊模式只能三人局（players=3，我方 + 前两名群成员）
   function gameUrl() {
-    let me = '', ta = '';
-    try { me = (window.activeStore ? window.activeStore().get('lbl-user') : '') || ''; } catch (e) {}
-    try { ta = (window.chatPartnerName ? window.chatPartnerName() : '') || ''; } catch (e) {}
+    let me = '', ta = '', p3 = '';
+    const inGroup = !!(window.gcIsVisible && window.gcIsVisible());
+    if (inGroup) {
+      try {
+        const g = window.gcActiveMembers && window.gcActiveMembers();
+        const ms = (g && g.members) || [];
+        ta = (ms[0] && ms[0].name) || ''; p3 = (ms[1] && ms[1].name) || '';
+      } catch (e) {}
+      try { const pr = JSON.parse(window.xyStore('xy-home-v2').get('gc-profiles') || '{}'); if (pr && pr.me && pr.me.name) me = pr.me.name; } catch (e) {}
+    } else {
+      try { ta = (window.chatPartnerName ? window.chatPartnerName() : '') || ''; } catch (e) {}
+    }
+    if (!me) { try { me = (window.activeStore ? window.activeStore().get('lbl-user') : '') || ''; } catch (e) {} }
     const q = [];
     if (me) q.push('me=' + encodeURIComponent(me));
     if (ta) q.push('ta=' + encodeURIComponent(ta));
-    return GAME_URL + (q.length ? '?' + q.join('&') : '');
+    if (p3) q.push('p3=' + encodeURIComponent(p3));
+    q.push('players=' + (inGroup ? '3' : '2'));
+    return GAME_URL + '?' + q.join('&');
   }
   function open() {
     if (opened) return;

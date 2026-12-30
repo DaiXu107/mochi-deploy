@@ -4047,7 +4047,7 @@ if (defs && defs.type === 'text' && defs.text) t = defs.text;
       if (gcMoreAt && (item === gcMoreAt || item.contains(gcMoreAt))) return;
       // v3.26.x：帮我决定/多人决定 面板已移到 .phone 级，群聊里可直接在本页使用（不切聊天页），
       // 结果发送到群聊（decision.js/group-decision.js 通过 gcIsVisible 判断群聊上下文）
-      const keepInGroup = (item.id === 'more-decide' || item.id === 'more-gdecide' || item.id === 'more-flight');
+      const keepInGroup = (item.id === 'more-decide' || item.id === 'more-gdecide' || item.id === 'more-flight' || item.id === 'more-starmono');
       gcMorePanel.hidden = true;
       gcSetMoreTopbar(false);
       if (keepInGroup) return;
