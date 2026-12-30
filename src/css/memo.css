@@ -106,9 +106,9 @@
 .dw-save { background:#f0a1ab; border-color:#f0a1ab; color:#fff; }
 .dw-date { font-size:13px; color:#8a6f72; font-weight:600; letter-spacing:.5px; }
 .dw-moods { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
-.dw-mood { width:34px; height:34px; border-radius:50%; border:1.5px solid transparent; background:rgba(255,255,255,.62); font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.dw-mood { width:30px; height:30px; border-radius:50%; border:1.5px solid transparent; background:rgba(255,255,255,.62); font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
 .dw-mood.on { border-color:#f0a1ab; background:#fff0f2; box-shadow:0 2px 7px rgba(240,161,171,.3); }
-.dw-text { display:block; width:100%; box-sizing:border-box; min-height:180px; border:none; outline:none; resize:none; background:transparent; font-size:15px; line-height:30px; color:#5a4646; padding:0 2px; font-family:inherit; }
+.dw-text { display:block; width:100%; box-sizing:border-box; min-height:210px; border:none; outline:none; resize:none; background:transparent; font-size:15px; line-height:30px; color:#5a4646; padding:0 2px; font-family:inherit; }
 .dw-text::placeholder { color:#cbb0b3; }
 .dw-todos { margin-top:14px; background:rgba(255,255,255,.74); border:1.5px solid #f6d9dc; border-radius:14px; padding:10px 10px 9px; }
 .dw-todos-head { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#a37479; margin-bottom:6px; }
@@ -130,3 +130,55 @@
 [data-theme="dark"] .dw-todos { background:rgba(34,28,30,.78); border-color:#5a4448; }
 [data-theme="dark"] .dw-todo-list .memo-item { background:rgba(42,36,38,.8); }
 [data-theme="dark"] .dw-btn { background:rgba(42,36,38,.85); color:#d8b8bc; border-color:#5a4448; }
+
+/* ===== 2026-12-30（二期）：日记本书写页去杂 + 横线 + 便利贴 + 自选字体 ===== */
+/* 日记本字体（GB2312 常用字子集，OFL，按需懒加载：只有选了才下载；UI 字体不受影响） */
+@font-face { font-family: "Mochi Hand Kai"; src: url("assets/fonts/MochiHandKai-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Mochi Cute"; src: url("assets/fonts/MochiCute-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Mochi Hand Brush"; src: url("assets/fonts/MochiHandBrush-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+/* 日记正文 / 卡片正文 / 便利贴文字吃 --diary-font（#page-memo 上由 JS 设） */
+.dc-text, .dw-text, .dw-note-tx { font-family: var(--diary-font, inherit); }
+/* 列表页整页纸（017：顶部粉条横幅 + 波浪边）；卡片浮在纸面上 */
+.diary-banner { height: 126px; margin: -14px -14px 8px; background: #fffdfc url("./assets/diary/paper-017.png") center 0 / 100% auto no-repeat; border-radius: 0 0 14px 14px; }
+.diary-body { padding-bottom: 110px; }
+.diary-empty-ico { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px; background: #fff url("./assets/diary/note-007.png") center / cover no-repeat; font-size: 0; box-shadow: 0 4px 12px rgba(219,150,158,.18); }
+/* 书写页顶部右侧按钮组（字 / 收好 / ⋯） */
+.dw-head-r { display: flex; align-items: center; gap: 6px; }
+.dw-btn.on { background: #f0a1ab; border-color: #f0a1ab; color: #fff; }
+/* 正文横线：和 line-height 30px 对齐，像横线本 */
+.dw-text { line-height: 30px; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 28px, rgba(240,161,171,.42) 28px, rgba(240,161,171,.42) 30px); background-attachment: local; padding: 0 2px; }
+/* 字体选择菜单（浮在 header 下方） */
+.dw-font-menu { position: absolute; right: 22px; top: 54px; z-index: 12; width: min(230px, 72%); background: #fffdfc; border: 1.5px solid #f3cdd2; border-radius: 14px; box-shadow: 0 8px 22px rgba(219,150,158,.25); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.dw-font-menu[hidden] { display: none; }
+.df-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 6px 9px; cursor: pointer; text-align: left; }
+.df-opt:hover { background: #fdf1f2; }
+.df-opt.on { background: #fdf0f2; border-color: #f0a1ab; }
+.df-lab { font-size: 13px; color: #8a5f66; font-family: inherit; }
+.df-prev { font-size: 13px; color: #5a4646; }
+/* 「⋯」更多面板（提醒 chips + 各种全局开关，默认收着） */
+.dw-more-panel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #f3cdd2; }
+.dw-more-panel[hidden] { display: none; }
+.dw-more-tip { font-size: 11px; color: #b79a9a; margin-bottom: 6px; }
+.dw-todos .memo-remind-chips { margin: 0 0 8px; }
+/* 待办 = 便利贴：两列贴纸，点本体弹菜单，只有勾圆圈留在便签上 */
+.dw-todo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dw-note { position: relative; min-height: 74px; padding: 13px 26px 12px 10px; border-radius: 10px; background: #fff8e9; border: 1px solid rgba(219,150,158,.28); box-shadow: 2px 3px 6px rgba(180,120,110,.14); display: flex; align-items: flex-start; gap: 6px; cursor: pointer; transform: rotate(-.6deg); overflow: hidden; }
+.dw-note::after { content: ""; position: absolute; right: -4px; bottom: -6px; width: 58px; height: 58px; background: url("./assets/diary/note-010.png") center / cover no-repeat; opacity: .55; pointer-events: none; border-radius: 8px; }
+.dw-note.alt { background: #fff3f5; transform: rotate(.7deg); }
+.dw-note.alt::after { background-image: url("./assets/diary/note-007.png"); }
+.dw-note.done { opacity: .55; }
+.dw-note.done .dw-note-tx { text-decoration: line-through; }
+.dw-note.urgent { box-shadow: 2px 3px 6px rgba(200,110,110,.3); border-color: #f0a1ab; }
+.dw-note-chk { flex-shrink: 0; width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid #c9a1a5; background: rgba(255,255,255,.82); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.dw-note-chk svg { width: 11px; height: 11px; opacity: 0; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dw-note.done .dw-note-chk { background: #f0a1ab; border-color: #f0a1ab; }
+.dw-note.done .dw-note-chk svg { opacity: 1; }
+.dw-note-tx { position: relative; z-index: 1; flex: 1; min-width: 0; font-size: 13px; line-height: 1.6; color: #5a4646; word-break: break-word; white-space: pre-wrap; }
+.dw-note-due { position: absolute; left: 10px; bottom: 6px; font-size: 10px; color: #b08a6b; background: rgba(255,255,255,.75); border-radius: 7px; padding: 0 6px; }
+.dw-note-due.overdue { color: #d05a5a; font-weight: 600; }
+.dw-note-due.today { color: #d98a2b; font-weight: 600; }
+.dw-note-pin { position: absolute; right: 4px; top: 4px; font-size: 11px; }
+[data-theme="dark"] .diary-banner { filter: saturate(.75) brightness(.85); }
+[data-theme="dark"] .dw-font-menu { background: #2a2426; border-color: #5a4448; }
+[data-theme="dark"] .df-lab, [data-theme="dark"] .df-prev { color: #eadcdd; }
+[data-theme="dark"] .dw-note-tx { color: #eadcdd; }
