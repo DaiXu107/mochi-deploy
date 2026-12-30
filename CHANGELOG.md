@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（四十三续）**：日历 TA 板块标签统一用联系人昵称（用户：「TA 的板块用的都是昵称吗，我看既有他也有 TA」）——模板里写死的「TA 正在」「TA 留言」加 id（`#cal-act-label` / `#cal-msg-title`），render 里和「{昵称} 的情话」一起按 `lbl-partner || 'TA'` 写；每日留言横幅文案里的「TA 正在 / TA 留言」也改成用同一个昵称。
+
 - **2026-12-30（四十二续）**：心情 emoji 的图标底不要黑色（用户：「不要黑色底，显得很愤怒。跟我的底一样就行」）——`.cal-mood-ico.emoji` / `#cal-me-mood-ico.emoji` 改浅灰底 `rgba(0,0,0,.08)`、字色继承（黑底留给退回的矢量图标）；我的卡片 emoji 态也同步加 `.emoji` 类。
 
 - **2026-12-30（四十一续）**：联系人卡片的心情图标也换成他当天的心情 emoji（用户：「联系人的那个黑心爱心也用他当天的心情 emoji」）——`#cal-mood-ico` 优先显示 `moodDiaryTaMood(selDate)` 的 emoji（和格子里那颗一致），那天没互动没有 TA 心情时退回原来的分类矢量图标；emoji 态加 `.emoji` 字号 24px。
