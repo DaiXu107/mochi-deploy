@@ -227,3 +227,12 @@
 [data-theme="dark"] .diary-tab.sel { background:#2a2426; border-color:#f0a1ab; color:#f0c5cc; }
 /* hidden 属性要压过 .diary-body 的 display:flex（页签切换时藏/显用 hidden） */
 .diary-body[hidden] { display:none; }
+
+/* ===== 2026-12-30（用户）：小天使猫（河马素材05）做「我的日记」的装饰 =====
+   三处：空态插画 / 列表卡片右下角淡印 / 书写页右下角贴纸 */
+.diary-empty-ico { background:#fff url("./assets/diary/my-note-kitty.png") center / contain no-repeat; box-shadow:none; width:130px; height:112px; border-radius:0; }
+.diary-card { overflow:hidden; }
+.diary-card::after { content:""; position:absolute; right:2px; bottom:0; width:52px; height:45px; background:url("./assets/diary/my-note-kitty.png") center / contain no-repeat; opacity:.55; pointer-events:none; }
+.diary-write::after { content:""; position:absolute; right:8px; bottom:6px; width:84px; height:72px; background:url("./assets/diary/my-note-kitty.png") center / contain no-repeat; opacity:.95; pointer-events:none; z-index:1; }
+.dw-scroll { padding-bottom: 92px; }
+[data-theme="dark"] .diary-card::after, [data-theme="dark"] .diary-write::after, [data-theme="dark"] .diary-empty-ico { filter: saturate(.85) brightness(.9); }
