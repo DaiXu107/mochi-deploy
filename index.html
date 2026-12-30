@@ -15052,7 +15052,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798636149402" data-version="v8.43">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798637094104" data-version="v8.43">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -19013,7 +19013,7 @@ animation: fr-load 1.1s ease-in-out infinite;
           </div>
         </div>
 
-        <!-- 选定那天的详情（苹果日历点日期 → 下面一条条列出来） -->
+        <!-- 选定那天的详情：TA 那边（心情 / 正在 / 留言 / 情话） -->
         <div class="cal-card glass cal-day-card" id="cal-day-card">
           <div class="cal-day-head">
             <span class="cal-date-txt" id="cal-today-date"></span>
@@ -19031,6 +19031,14 @@ animation: fr-load 1.1s ease-in-out infinite;
             <div class="cal-sec-title">TA 留言</div>
             <div class="cal-sec-body" id="cal-message">今天也想对你说点什么...</div>
           </div>
+          <div class="cal-sec">
+            <div class="cal-sec-title" id="cal-quote-title">TA 的情话</div>
+            <div class="cal-sec-body" id="cal-quote"></div>
+          </div>
+        </div>
+
+        <!-- 我这边单独一张卡：我的日记 / 待办 / 我的留言 -->
+        <div class="cal-card glass cal-day-card" id="cal-me-card">
           <div class="cal-sec">
             <div class="cal-sec-head">
               <div class="cal-sec-title">我的日记</div>
@@ -19051,14 +19059,6 @@ animation: fr-load 1.1s ease-in-out infinite;
               </button>
             </div>
             <div class="cal-sec-body cal-mine" id="cal-my-message">今天想说点什么...</div>
-          </div>
-          <div class="cal-sec">
-            <div class="cal-sec-title">情话</div>
-            <div class="cal-sec-body" id="cal-quote"></div>
-          </div>
-          <div class="cal-sec">
-            <div class="cal-sec-title">摸鱼 · 工作</div>
-            <div class="cal-sec-body" id="cal-stats"></div>
           </div>
         </div>
 
@@ -27487,4 +27487,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mya5iv16 -->
+<!-- __MOCHI_EOF__ mya633yw -->
