@@ -131,6 +131,21 @@
 .msg-wish-done { margin-top: 14px; font-size: 12.5px; color: #b5b5b5; letter-spacing: 0.5px; }
 .msg-wish-done .msg-wish-msg { margin-left: 5px; color: #a58a6b; word-break: break-word; }
 
+/* 2026-12-30：睡觉邀请卡（到点 TA 发来；点【一起去睡】打开睡眠小屋）。自带一套骨架，
+   不复用 .msg-gift-card，免得被「苏打饼干」礼物卡皮肤一起改样。 */
+.msg-sleep-card { width: min(260px, 80vw); padding: 20px 18px 14px; border-radius: 20px; box-sizing: border-box; background: #fff; border: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); text-align: center; }
+.msg-sleep-tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: #eef1fb; color: #4a5a86; font-size: 10.5px; letter-spacing: 0.5px; white-space: nowrap; }
+.msg-sleep-emoji { width: 72px; height: 72px; line-height: 72px; margin: 12px auto 0; border-radius: 50%; background: #eef1fb; font-size: 36px; }
+.msg-sleep-title { font-size: 15px; font-weight: 600; color: #111; letter-spacing: 2px; margin-top: 12px; }
+.msg-sleep-divider { width: 46px; height: 1px; background: #e5e5e5; margin: 10px auto 0; }
+.msg-sleep-text { font-size: 13px; color: #8a8a8a; line-height: 1.75; margin-top: 10px; word-break: break-word; }
+.msg-sleep-acts { display: flex; gap: 10px; margin-top: 14px; }
+.msg-sleep-go, .msg-sleep-no { flex: 1; padding: 11px 0; border-radius: 13px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.15s; }
+.msg-sleep-go { background: #111; color: #fff; }
+.msg-sleep-no { background: #f2f2f5; color: #555; }
+.msg-sleep-go:active, .msg-sleep-no:active { transform: scale(0.97); }
+.msg-sleep-done { margin-top: 14px; font-size: 12.5px; color: #b5b5b5; letter-spacing: 0.5px; }
+
 /* ===== 心意市集 hero（黑白简约 · 深炭灰底白字 + 点阵，融入全站简约风） =====
    v3.10.x：width:100% 必须显式声明——.page 是纵向 flex 容器，块级子元素
    写 margin:0 auto + max-width 时 auto 边距会让 flex item 按 fit-content

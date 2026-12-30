@@ -4437,6 +4437,28 @@ if (!wRec || wRec.special !== 'wish' || !window.giftBuyFromWishCard) { toast('�
 window.giftBuyFromWishCard(wRec, function (wishTxt) { chatWishSettled(wRec.wishGiftId, wishTxt); });
 return;
 }
+// 2026-12-30：睡觉邀请卡【一起去睡】/【还不想睡】——状态写回记录并就地换掉按钮区；
+// 同意后再把睡眠小屋打开（等状态落盘 + 按钮反馈一下，420ms）。
+const sleepBtn = e.target.closest('.msg-sleep-go, .msg-sleep-no');
+if (sleepBtn) {
+e.stopPropagation();
+const sItem = sleepBtn.closest('.msg-sleep');
+const sIdx = sItem && sItem.dataset.idx !== undefined ? Number(sItem.dataset.idx) : -1;
+const sRec = sIdx >= 0 ? msgs[sIdx] : null;
+if (!sRec || sRec.special !== 'sleepask') return;
+if (sRec.sleepAskStatus && sRec.sleepAskStatus !== 'pending') return;
+const goSleep = sleepBtn.classList.contains('msg-sleep-go');
+sRec.sleepAskStatus = goSleep ? 'yes' : 'no';
+try { saveMsgs(); } catch (e) {}
+const sActs = sItem.querySelector('.msg-sleep-acts');
+if (sActs) sActs.outerHTML = sleepAskActsHtml(sRec);
+if (goSleep) {
+setTimeout(function () { try { if (window.openSleepRoom) window.openSleepRoom(); } catch (e) {} }, 420);
+} else {
+try { toast('今晚先不睡，再陪你聊一会儿'); } catch (e) {}
+}
+return;
+}
 const rpCard = e.target.closest('.msg-rp-card');
 if (rpCard) {
 if (rpPressSuppressClick) { rpPressSuppressClick = false; return; }
@@ -6315,6 +6337,17 @@ return done + msg;
 function wishDoneHtml(rec) {
 return '<div class="msg-wish-done">' + wishDoneInner(rec) + '</div>';
 }
+// 2026-12-30：睡觉邀请卡的动作区（待回应＝两个按钮；已回应＝一行灰字）
+function sleepAskActsHtml(rec) {
+const st = rec && rec.sleepAskStatus;
+const F = function (x) { return window.taFit ? window.taFit(x) : x; };
+if (st === 'yes') return '<div class="msg-sleep-done">\u2713 ' + escTxt(F('好，一起去睡')) + '</div>';
+if (st === 'no') return '<div class="msg-sleep-done">' + escTxt(F('今晚先不睡')) + '</div>';
+return '<div class="msg-sleep-acts">' +
+'<button class="msg-sleep-no" type="button">' + escTxt(F('还不想睡')) + '</button>' +
+'<button class="msg-sleep-go" type="button">' + escTxt(F('一起去睡')) + '</button>' +
+'</div>';
+}
 // 心愿被兑现这一刻：把事实记到该商品的每一张心愿卡记录上，再按**新数据**重画屏上的心愿卡（一张都不落）。
 // 刻意不接「点按钮时捕获的那个节点」，也刻意不只看 TA 心愿单此刻的数据——成交那一刻屏上可能已经是另一批
 // 节点（中途重画过），而同一件商品的兄弟卡片问的是同一个 id，只有按数据逐张重判才两者都盖住。
@@ -6782,6 +6815,24 @@ m.innerHTML = '<div class="msg-gift-card msg-wish-card">' +
 (wStill
 ? '<div class="msg-wish-acts"><button class="msg-wish-buy" type="button">' + T('送 TA') + '</button></div>'
 : wishDoneHtml(rec)) +
+favHeartHtml(rec) +
+'</div>';
+appendMsg(m);
+maybeScrollChatBottom(rec.side);
+return m;
+}
+// 2026-12-30：睡觉邀请卡（sleeproom.js 每天 23 点随机发一张）——
+// 点【一起去睡】→ 直接打开睡眠小屋；点【还不想睡】→ 当天的邀请就到此为止。
+if (rec.special === 'sleepask') {
+m.className = 'msg-gift msg-sleep';
+m.dataset.idx = __msgAt;
+m.innerHTML = '<div class="msg-sleep-card">' +
+'<div class="msg-sleep-tag">' + T('睡觉邀请') + '</div>' +
+'<div class="msg-sleep-emoji">\uD83C\uDF19</div>' +
+'<div class="msg-sleep-title">' + T('该睡觉啦') + '</div>' +
+'<div class="msg-sleep-divider"></div>' +
+'<div class="msg-sleep-text">' + escTxt(T(rec.text || '一起去睡觉吧')) + '</div>' +
+sleepAskActsHtml(rec) +
 favHeartHtml(rec) +
 '</div>';
 appendMsg(m);

@@ -27,6 +27,9 @@
     return n.slice(0, 12);
   }
 
+  function storeSet(key, val) {
+    try { var s = window.activeStore && window.activeStore(); if (s) s.set(key, val); } catch (e) {}
+  }
   function storeGet(key) {
     try {
       var s = window.activeStore && window.activeStore();
@@ -202,6 +205,50 @@
   }
   window.mochiSleepRoomCards = sleepRoomCards;
 
+  // ===== 2026-12-30：晚上睡觉点的「睡眠邀请」=====
+  // 每天 23:00 起的 1 小时内随机挑一个时刻，联系人往聊天发一张睡觉邀请卡（chat.js special:'sleepask'）；
+  // 点【一起去睡】→ open()（睡眠小屋）；点【还不想睡】→ 当天的邀请到此为止（卡上状态改掉即可）。
+  // ① 每天最多一张：activeStore 的 sleep-invite-day 记着当天日期（发出即记，拒绝/同意都不再发）；
+  // ② sleep-invite-plan = { day, at }：当天第一次 tick 时定下随机的 at（23:00 + 0~59 分钟），存起来，
+  //    刷新/重开 app 不会重掷；过了当天 23 点这一小时还没发（比如 app 一直没开）就算错过，等明天；
+  // ③ 夜间免打扰开启（22:00–7:00 生效）时不发，免得半夜叮一声；
+  // ④ 已经在睡眠小屋里 / TA 限流满 / 聊天接口没就绪 → 本分钟跳过，下一分钟再看。
+  var SLEEP_INVITE_LINES = [
+    '到睡觉的点啦，一起去睡觉吧～',
+    '夜深了，别熬了，一起去睡眠小屋躺着吧。',
+    '困不困？该睡觉啦，我陪你一起。',
+    '已经很晚了，来睡觉吧，明天再聊。',
+    '到点啦，去跟被窝约个会——一起睡好不好？'
+  ];
+  function sleepInviteDayKey(d) {
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function sleepInviteTick() {
+    try {
+      if (opened) return;
+      if (window.nightModeActive && window.nightModeActive()) return;
+      if (!window.chatAddGift) return;
+      var now = Date.now();
+      var d = new Date(now);
+      var key = sleepInviteDayKey(d);
+      if (storeGet('sleep-invite-day') === key) return;
+      var plan = null;
+      try { plan = JSON.parse(storeGet('sleep-invite-plan') || 'null'); } catch (e) { plan = null; }
+      if (!plan || plan.day !== key) {
+        var base = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 0, 0, 0).getTime();
+        plan = { day: key, at: base + Math.floor(Math.random() * 60) * 60000 };
+        storeSet('sleep-invite-plan', JSON.stringify(plan));
+      }
+      if (now < plan.at) return;
+      if (now > plan.at + 60 * 60000) return; // 错过 23 点这一小时：今天不补
+      if (window.chatRateLimitFull && window.chatRateLimitFull()) return;
+      var line = SLEEP_INVITE_LINES[Math.floor(Math.random() * SLEEP_INVITE_LINES.length)];
+      window.chatAddGift({ side: 'in', special: 'sleepask', text: line, sleepAskStatus: 'pending', ts: now });
+      storeSet('sleep-invite-day', key);
+    } catch (e) {}
+  }
+  window.__sleepInviteTick = sleepInviteTick;
+
   function buildUrl() {
     var p = new URLSearchParams();
     p.set('embed', '1');
@@ -280,6 +327,13 @@
       if (opened && e.key === 'Escape') close();
     });
 
+    // 2026-12-30：睡眠邀请的分钟级检查（回前台 / 切联系人时也补查一次）
+    try {
+      setInterval(sleepInviteTick, 60000);
+      setTimeout(sleepInviteTick, 6000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sleepInviteTick(); });
+      document.addEventListener('contact-switched', function () { sleepInviteTick(); });
+    } catch (e) {}
     window.openSleepRoom = open;
     window.closeSleepRoom = close;
     window.__sleepRoomOpened = function () { return opened; };
