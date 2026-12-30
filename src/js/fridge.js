@@ -527,7 +527,7 @@
       sendReceipt(items, 'in');
     } else {
       tripSave({ by: 'ta', ts: Date.now(), items: items });
-      say('我列了个补货清单：\n' + text + '\n要一起去吗？不想动的话我自己去也行。');
+      say(partner() + '列了个补货清单，邀请你一起去：\n' + text + '\n要一起去吗？不想动的话 ' + partner() + '自己去也行。');
     }
     push(); syncBadge();
   }
