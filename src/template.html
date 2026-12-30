@@ -4495,7 +4495,7 @@
           </div>
         </div>
 
-        <!-- 选定那天的详情（苹果日历点日期 → 下面一条条列出来） -->
+        <!-- 选定那天的详情：TA 那边（心情 / 正在 / 留言 / 情话） -->
         <div class="cal-card glass cal-day-card" id="cal-day-card">
           <div class="cal-day-head">
             <span class="cal-date-txt" id="cal-today-date"></span>
@@ -4513,6 +4513,14 @@
             <div class="cal-sec-title">TA 留言</div>
             <div class="cal-sec-body" id="cal-message">今天也想对你说点什么...</div>
           </div>
+          <div class="cal-sec">
+            <div class="cal-sec-title" id="cal-quote-title">TA 的情话</div>
+            <div class="cal-sec-body" id="cal-quote"></div>
+          </div>
+        </div>
+
+        <!-- 我这边单独一张卡：我的日记 / 待办 / 我的留言 -->
+        <div class="cal-card glass cal-day-card" id="cal-me-card">
           <div class="cal-sec">
             <div class="cal-sec-head">
               <div class="cal-sec-title">我的日记</div>
@@ -4533,14 +4541,6 @@
               </button>
             </div>
             <div class="cal-sec-body cal-mine" id="cal-my-message">今天想说点什么...</div>
-          </div>
-          <div class="cal-sec">
-            <div class="cal-sec-title">情话</div>
-            <div class="cal-sec-body" id="cal-quote"></div>
-          </div>
-          <div class="cal-sec">
-            <div class="cal-sec-title">摸鱼 · 工作</div>
-            <div class="cal-sec-body" id="cal-stats"></div>
           </div>
         </div>
 

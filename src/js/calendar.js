@@ -652,7 +652,6 @@
   function calEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   function render() {
-    try { ensureFishHeat(); } catch (e) {} // 摸鱼/工作「当日统计」随 selDate 切换刷新
     try { renderMoodEntry(); } catch (e) {}
     const parts = selDate.split('-');
     const dd = new Date(+parts[0], +parts[1] - 1, +parts[2]);
@@ -667,14 +666,17 @@
     const emptyCard = document.getElementById('cal-empty-card');
     const emptyTxt = document.getElementById('cal-empty-txt');
     try { renderCurve(); } catch (eC) {}
+    const meCard = document.getElementById('cal-me-card');
     if (isFuture || isBefore) {
       if (dayCard) dayCard.hidden = true;
+      if (meCard) meCard.hidden = true;
       if (emptyCard) emptyCard.hidden = false;
       if (emptyTxt) emptyTxt.textContent = isFuture ? '这一天还没有内容，等到了那一天再来看看吧' : '开始使用之前的日子，没有留下内容';
       renderGrid();
       return;
     }
     if (dayCard) dayCard.hidden = false;
+    if (meCard) meCard.hidden = false;
     if (emptyCard) emptyCard.hidden = true;
     const dateEl = document.getElementById('cal-today-date');
     if (dateEl) dateEl.textContent = e ? e.date : selDate;
@@ -690,6 +692,8 @@
     if (actEl) actEl.textContent = e ? (window.taFit ? window.taFit(e.activity) : e.activity) : '—';
     const msgEl = document.getElementById('cal-message');
     if (msgEl) msgEl.textContent = e ? (window.taFit ? window.taFit(calCleanMsg(e.message)) : calCleanMsg(e.message)) : calEmptyTxt('这一天还没有留言');
+    const qtEl = document.getElementById('cal-quote-title');
+    if (qtEl) qtEl.textContent = (store.get('lbl-partner') || 'TA') + ' 的情话';
     renderMyMessage();
     renderDayNotes(dd, isFuture);
     try { renderDiaryPreview(); } catch (eD) {}
