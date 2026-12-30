@@ -4521,7 +4521,7 @@
 
         <!-- 我这边单独一张卡：我的心情 / 我的日记 / 待办 / 我的留言 -->
         <div class="cal-card glass cal-day-card" id="cal-me-card">
-          <div class="cal-row">
+          <div class="cal-row cal-tap" id="cal-me-mood">
             <span class="cal-mood-ico" id="cal-me-mood-ico"></span>
             <div class="cal-row-main">
               <div class="cal-mood-name" id="cal-me-mood-name">—</div>
@@ -4529,25 +4529,16 @@
             </div>
           </div>
           <div class="cal-sec">
-            <div class="cal-sec-head">
-              <div class="cal-sec-title">我的日记</div>
-              <button class="cal-edit-btn" id="cal-diary-btn" type="button">写日记</button>
-            </div>
-            <div class="cal-sec-body cal-mine" id="cal-diary"></div>
+            <div class="cal-sec-title">我的日记</div>
+            <div class="cal-sec-body cal-mine cal-tap" id="cal-diary"></div>
           </div>
           <div class="cal-sec">
             <div class="cal-sec-title">待办</div>
             <div class="cal-sec-body" id="cal-todo-list"></div>
           </div>
           <div class="cal-sec">
-            <div class="cal-sec-head">
-              <div class="cal-sec-title">我的留言</div>
-              <button class="cal-edit-btn" id="cal-edit-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
-                编辑
-              </button>
-            </div>
-            <div class="cal-sec-body cal-mine" id="cal-my-message">今天想说点什么...</div>
+            <div class="cal-sec-title">我的留言</div>
+            <div class="cal-sec-body cal-mine cal-tap" id="cal-my-message">今天想说点什么...</div>
           </div>
         </div>
 
