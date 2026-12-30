@@ -199,3 +199,31 @@
 .dw-sheet-due.today { color: #d98a2b; font-weight: 600; }
 [data-theme="dark"] .dw-sheet-row { background: rgba(40,32,34,.66); }
 [data-theme="dark"] .dw-sheet-tx { color: #eadcdd; }
+
+/* ===== 2026-12-30（期3）：日记本页签 + TA 的备忘录（配色取自用户给的小灰蝶色卡：
+   A9B7D8 雾蓝紫 / 554037 深棕 / C6DFF7 浅天蓝 / 48484D 炭灰 / B5B1BB 灰紫） ===== */
+.diary-tabs { display:flex; gap:8px; padding:8px 14px 6px; flex:0 0 auto; }
+.diary-tab { flex:1; height:34px; border-radius:14px; border:1px solid rgba(0,0,0,.08); background:rgba(255,255,255,.62); font-size:13px; color:#8a7477; cursor:pointer; font-family:inherit; -webkit-tap-highlight-color:transparent; }
+.diary-tab.sel { background:#fff; border-color:#f0a1ab; color:#8a5f66; font-weight:600; box-shadow:0 2px 6px rgba(219,150,158,.18); }
+.diary-ta { flex:1; overflow-y:auto; box-sizing:border-box; padding:6px 14px 96px; }
+.diary-ta[hidden] { display:none; }
+.ta-note-hint { font-size:11.5px; color:#8a92ab; margin:2px 2px 10px; line-height:1.6; }
+.ta-note-list { display:flex; flex-direction:column; gap:12px; }
+.ta-note-card { position:relative; padding:15px 16px 15px 18px; border-radius:16px; background:#F4F8FE; border:1.5px solid #A9B7D8; box-shadow:0 3px 10px rgba(120,140,180,.15); cursor:pointer; }
+.ta-note-card::before { content:""; position:absolute; top:-7px; left:18px; width:42px; height:13px; background:rgba(198,223,247,.9); border-left:1px dashed rgba(255,255,255,.8); border-right:1px dashed rgba(255,255,255,.8); transform:rotate(-2deg); border-radius:2px; }
+.ta-note-card::after { content:""; position:absolute; right:8px; bottom:4px; width:46px; height:46px; background:url("./assets/diary/ta-note-2.png") center / contain no-repeat; opacity:.9; pointer-events:none; }
+.ta-note-card:active { transform:scale(.995); }
+.ta-note-date { font-size:12px; color:#6B7BA8; font-weight:600; letter-spacing:.5px; margin-bottom:6px; }
+.ta-note-tx { font-size:14px; line-height:1.85; color:#48484D; word-break:break-word; padding-right:44px; }
+.ta-note-empty { text-align:center; padding:36px 10px; }
+.ta-note-empty[hidden] { display:none; }
+.ta-note-empty-img { width:120px; height:auto; display:block; margin:0 auto; opacity:.92; }
+.ta-note-empty-txt { font-size:13px; color:#7c88a4; margin-top:10px; }
+.ta-note-empty-sub { font-size:11.5px; color:#9aa3b8; margin-top:4px; }
+[data-theme="dark"] .ta-note-card { background:#252a36; border-color:#5b6a8c; }
+[data-theme="dark"] .ta-note-date { color:#aab7d8; }
+[data-theme="dark"] .ta-note-tx { color:#dfe4ef; }
+[data-theme="dark"] .diary-tab { background:rgba(255,255,255,.06); color:#b9adb0; }
+[data-theme="dark"] .diary-tab.sel { background:#2a2426; border-color:#f0a1ab; color:#f0c5cc; }
+/* hidden 属性要压过 .diary-body 的 display:flex（页签切换时藏/显用 hidden） */
+.diary-body[hidden] { display:none; }

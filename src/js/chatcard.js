@@ -213,7 +213,7 @@
   // 管理页（page-custom-cards）功能分类 tab 可查看/编辑/删除，各功能经 default-cards.js
   // getLibPool 并入对应功能池抽取；CC_FUNC_KEYS 不进聊天通用回复池（getCustomCards*
   // 遍历全部分类时排除，防止功能字卡被聊天自动回复误抽）。
-  const CC_FUNC_KEYS = ['fish', 'eat', 'period', 'water', 'garden', 'sync', 'reach', 'cjian', 'room', 'piggy', 'drift', 'interact', 'music',
+  const CC_FUNC_KEYS = ['fish', 'eat', 'period', 'water', 'garden', 'sync', 'reach', 'cjian', 'room', 'piggy', 'drift', 'interact', 'music', 'taNote',
     'drinkname', 'mjfree']; // #317 梦角自由造句：程序生成的重造句卡（dream-free.js），管理页可查看/删除，不进聊天通用池
   const CC_ALL_TYPES = CC_TYPES.concat(CC_FUNC_KEYS);
   const CC_FUN_COUNT_KEYS = CC_FUNC_KEYS.filter(k => k !== 'mjfree');
@@ -5210,6 +5210,9 @@
   if (liFunMine) liFunMine.addEventListener('click', () => openCcPage('own', 'fish'));
   const liFunPub = document.getElementById('li-fun-cards-public');
   if (liFunPub) liFunPub.addEventListener('click', () => openCcPage('public', 'fish'));
+  // 2026-12-30：字卡库「可自定义字卡」里的「男朋友备忘录 · 我的添加」单独一行入口 → 直接落到 taNote 分类（专属作用域）
+  const liTaNoteMine = document.getElementById('li-ta-note-mine');
+  if (liTaNoteMine) liTaNoteMine.addEventListener('click', () => openCcPage('own', 'taNote'));
   const ccBack = document.getElementById('cc-back');
   if (ccBack) {
     ccBack.addEventListener('click', () => {

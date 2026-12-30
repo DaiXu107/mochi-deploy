@@ -213,7 +213,7 @@
       res: [/^drift-/] },
     { id: 'memo', name: '日记本', group: '桌面功能', scope: 'both', page: 'page-memo',  // desk→both：见 pomo 上方 #1325 批注
       desc: '日记（我的日记全局一本）、待办与提醒、发送记录、全局迁移标记',
-      res: [/^memo-app-/, /^diary-/] },
+      res: [/^memo-app-/, /^memo-ta-/, /^diary-/] },
     { id: 'period', name: '经期记录', group: '桌面功能', scope: 'both', page: 'page-period',
       desc: '经期记录与预测、每日状态、关心语与提醒设置',
       res: [/^period-/] },

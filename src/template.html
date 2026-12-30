@@ -889,6 +889,13 @@
         <input type="text" id="chatcard-search" class="tc-input" placeholder="搜索字卡内容…" style="width:100%">
       </div>
       <div class="cc-sect-body" id="cc-sect-custom">
+      <!-- 2026-12-30：男朋友备忘录 · 我的添加（用户自写的小纸条进 TA 的备忘录池） -->
+      <div class="chat-item glass" id="li-ta-note-mine">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></div>
+        <div class="ci"><div class="n">男朋友备忘录 · 我的添加</div><div class="m">你自己写的男朋友备忘录（TA 会当自己的日记写出来）</div></div>
+        <div class="t"></div>
+      </div>
+
       <!-- v3.11.x：自定义聊天字卡拆双作用域——公用（全桌面共享）/ 专属（仅当前桌面联系人） -->
       <div class="chat-item glass" id="li-custom-cards-public">
         <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 000 18M12 3a15 15 0 010 18"/></svg></div>
@@ -1640,6 +1647,7 @@
         <!-- v8.58：状态字卡——短状态文案池，聊天顶栏 TA 名字下方随机轮换显示，不参与聊天回复 -->
         <button class="cc-tab" data-type="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>状态</button>
         <button class="cc-tab" data-type="drinkname">饮品名</button>
+        <button class="cc-tab" data-type="taNote">男朋友备忘录</button>
         <!-- v3.32.x：其他互动功能字卡（自定义）——与系统预设【其他互动功能字卡】同分类，
              用户自建的功能字卡存本作用域 cc-groups 同名字段，各功能经 getLibPool 并入抽取；
              13 个功能 tab 仅「其他互动功能字卡」入口显示，公用/专属入口隐藏（openCcPage 按入口切换） -->
@@ -3644,6 +3652,7 @@
               <div class="gs-row"><span>TA的关心（经期）字卡概率</span><div class="stepper" id="dcf-prob-care-rs" data-dcfkey="care" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcf-prob-care-rs-val" readonly><button class="stp-max">+</button></div></div>
               <div class="gs-row"><span>备忘提醒字卡概率</span><div class="stepper" id="dcf-prob-memo-rs" data-dcfkey="memo" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcf-prob-memo-rs-val" readonly><button class="stp-max">+</button></div></div>
               <div class="gs-row"><span>TA主动提问字卡概率</span><div class="stepper" id="dcf-prob-ask-rs" data-dcfkey="ask" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcf-prob-ask-rs-val" readonly><button class="stp-max">+</button></div></div>
+              <div class="gs-row"><span>男朋友备忘录（TA 每天写一条）概率</span><div class="stepper" id="dcf-prob-taNote-rs" data-dcfkey="taNote" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcf-prob-taNote-rs-val" readonly><button class="stp-max">+</button></div></div>
               <div class="gs-sub">与 字卡库→其他互动功能字卡 页（含寻踪页）是同一批键，两处实时同步；各项详细说明在那页的「功能说明」标签里。</div>
             </div>
           </div>
@@ -4265,6 +4274,7 @@
         <button class="cc-tab" data-type="drift">漂流瓶</button>
         <button class="cc-tab" data-type="interact">互动回应</button>
         <button class="cc-tab" data-type="music">音乐</button>
+        <button class="cc-tab" data-type="taNote">男朋友备忘录</button>
       </div>
       <div class="cc-groups-bar" id="fc-groups-bar"></div>
       <div class="card-search glass">
@@ -4516,6 +4526,10 @@
           <div class="cal-sec">
             <div class="cal-sec-title" id="cal-quote-title">TA 的情话</div>
             <div class="cal-sec-body" id="cal-quote"></div>
+          </div>
+          <div class="cal-sec cal-tap" id="cal-tanote-sec" hidden>
+            <div class="cal-sec-title" id="cal-tanote-title">TA 的备忘录</div>
+            <div class="cal-sec-body" id="cal-tanote-text"></div>
           </div>
         </div>
 
