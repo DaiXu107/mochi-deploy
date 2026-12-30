@@ -3594,18 +3594,29 @@ if (ctl2 && ctl2.okText) ctl2.okText('撤销拒收');
 });
 b.appendChild(btn);
 }
-const XENO_GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛝᚸᛥᛪ';
+const XENO_SCRIPTS = [
+'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛝᚸᛥᛪ',
+'ᚁᚂᚃᚄᚅᚆᚇᚈᚉᚊᚋᚌᚍᚎᚏ',
+'𐌀𐌁𐌂𐌃𐌄𐌅𐌆𐌇𐌈𐌉𐌊𐌋𐌌𐌍𐌎𐌏𐌐𐌑𐌒𐌓𐌔𐌕𐌖𐌗',
+'𐤀𐤁𐤂𐤃𐤄𐤅𐤆𐤇𐤈𐤉𐤊𐤋𐤌𐤍𐤎𐤏𐤐𐤑𐤒𐤓𐤔𐤕',
+'𐌰𐌱𐌲𐌳𐌴𐌵𐌶𐌷𐌸𐌹𐌺𐌻𐌼𐌽𐌾𐌿𐍀𐍁𐍂𐍃𐍄𐍅𐍆𐍇𐍈',
+'𒀀𒀁𒀂𒀃𒀄𒀅𒀆𒀇𒀈𒀉𒀊𒀋𒀌𒀍𒀎𒀏',
+'⏃⏄⏅⏆⏇⏈⏉⏊⍜⍾⎔⌰⋔⏚⎓⍊⍙⏂⏁',
+'ⴰⴱⴲⴳⴴⴵⴶⴷⴸⴹⴺⴻⴼⴽⴾⴿⵀⵁⵂⵃ',
+'ᎠᎡᎢᎣᎤᎥᎦᎧᎨᎩᎪᎫᎬᎭᎮᎯᎰᎱᎲᎳ'
+];
 function xenoGarbled(s) {
+var G = Array.from(XENO_SCRIPTS[Math.floor(Math.random() * XENO_SCRIPTS.length)]);
 var out = '';
-var str = String(s == null ? '' : s);
-for (var i = 0; i < str.length; i++) {
-var ch = str[i];
+var chars = Array.from(String(s == null ? '' : s));
+for (var i = 0; i < chars.length; i++) {
+var ch = chars[i];
 if (ch === '\n') { out += '\n'; continue; }
 if (/\s/.test(ch)) { out += ' '; continue; }
 if (/[，。！？、；：…—,.!?;:()（）「」“”"'’]/.test(ch)) { out += ch; continue; }
-out += XENO_GLYPHS[Math.floor(Math.random() * XENO_GLYPHS.length)];
+out += G[Math.floor(Math.random() * G.length)];
 }
-return out || 'ᚠᚢᚦ';
+return out || G.slice(0, 3).join('');
 }
 function xenoMaybe(rec) {
 try {
