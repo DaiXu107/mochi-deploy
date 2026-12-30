@@ -135,7 +135,7 @@ ccTokenizeGiantMedia(ownPoolCache, 'own');
 return ownPoolCache;
 }
 const CC_TYPES = ['text', 'kaomoji', 'emoji', 'sticker', 'image', 'poke', 'voice', 'status'];
-const CC_FUNC_KEYS = ['fish', 'eat', 'period', 'water', 'garden', 'sync', 'reach', 'cjian', 'room', 'piggy', 'drift', 'interact', 'music',
+const CC_FUNC_KEYS = ['fish', 'eat', 'period', 'water', 'garden', 'sync', 'reach', 'cjian', 'room', 'piggy', 'drift', 'interact', 'music', 'taNote',
 'drinkname', 'mjfree']; // #317 梦角自由造句：程序生成的重造句卡（dream-free.js），管理页可查看/删除，不进聊天通用池
 const CC_ALL_TYPES = CC_TYPES.concat(CC_FUNC_KEYS);
 const CC_FUN_COUNT_KEYS = CC_FUNC_KEYS.filter(k => k !== 'mjfree');
@@ -4070,6 +4070,8 @@ const liFunMine = document.getElementById('li-fun-cards-mine');
 if (liFunMine) liFunMine.addEventListener('click', () => openCcPage('own', 'fish'));
 const liFunPub = document.getElementById('li-fun-cards-public');
 if (liFunPub) liFunPub.addEventListener('click', () => openCcPage('public', 'fish'));
+const liTaNoteMine = document.getElementById('li-ta-note-mine');
+if (liTaNoteMine) liTaNoteMine.addEventListener('click', () => openCcPage('own', 'taNote'));
 const ccBack = document.getElementById('cc-back');
 if (ccBack) {
 ccBack.addEventListener('click', () => {

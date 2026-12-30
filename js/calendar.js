@@ -642,6 +642,19 @@ const actLbl = document.getElementById('cal-act-label');
 if (actLbl) actLbl.textContent = taNm + ' 正在';
 const msgTtl = document.getElementById('cal-msg-title');
 if (msgTtl) msgTtl.textContent = taNm + ' 留言';
+try {
+const tnSec = document.getElementById('cal-tanote-sec');
+if (tnSec) {
+let tn = null;
+try { const arr = JSON.parse(store.get('memo-ta-notes') || '[]'); if (Array.isArray(arr)) tn = arr.find(x => x && x.day === selDate) || null; } catch (e) { tn = null; }
+if (tn && tn.text) {
+tnSec.hidden = false;
+const ttl = document.getElementById('cal-tanote-title'); if (ttl) ttl.textContent = taNm + ' 的备忘录';
+const tx = document.getElementById('cal-tanote-text'); if (tx) tx.textContent = '「' + tn.text + '」';
+tnSec.onclick = function () { try { if (window.memoOpenTaNotes) window.memoOpenTaNotes(); } catch (e) {} };
+} else { tnSec.hidden = true; }
+}
+} catch (eTN) {}
 renderMyMessage();
 renderDayNotes(dd, isFuture);
 try { renderDiaryPreview(); } catch (eD) {}

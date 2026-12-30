@@ -72,6 +72,10 @@ const memoPage = document.createElement('div');
 memoPage.className = 'page'; memoPage.id = 'page-memo'; memoPage.hidden = true;
 memoPage.innerHTML =
 '<div class="chat-head"><span class="ch-back" id="memo-back"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="ch-name">日记本</span></div>' +
+'<div class="diary-tabs">' +
+'<button class="diary-tab sel" id="diary-tab-mine" type="button">我的日记</button>' +
+'<button class="diary-tab" id="diary-tab-ta" type="button">TA 的备忘录</button>' +
+'</div>' +
 '<div class="diary-body" id="diary-body">' +
 '<div class="memo-msg glass" id="memo-msg"></div>' +
 '<div class="diary-list" id="memo-list"></div>' +
@@ -82,6 +86,15 @@ memoPage.innerHTML =
 '</div>' +
 '</div>' +
 '<button class="diary-fab" id="diary-fab">✎ 写今天</button>' +
+'<div class="diary-ta" id="diary-ta" hidden>' +
+'<div class="ta-note-hint" id="ta-note-hint"></div>' +
+'<div class="ta-note-list" id="ta-note-list"></div>' +
+'<div class="ta-note-empty" id="ta-note-empty" hidden>' +
+'<img class="ta-note-empty-img" src="./assets/diary/ta-note-1.png" alt="">' +
+'<div class="ta-note-empty-txt">他还没写下什么…</div>' +
+'<div class="ta-note-empty-sub">去「字卡库 → 男朋友备忘录」给他加点素材</div>' +
+'</div>' +
+'</div>' +
 '<div class="diary-write" id="diary-write" hidden>' +
 '<div class="dw-scroll" id="dw-scroll">' +
 '<div class="dw-head">' +
@@ -466,6 +479,93 @@ pills: [
 ]
 });
 }
+let diaryTab = 'mine';
+const TA_NOTE_FALLBACK = ['她说过的小事，我都记着。', '今天也想对她好一点。'];
+function taNoteStore() { try { return window.activeStore && window.activeStore(); } catch (e) { return null; } }
+function taPartnerName() { const st = taNoteStore(); return (st && st.get('lbl-partner')) || (window.chatPartnerName ? window.chatPartnerName() : '') || 'TA'; }
+function taNotesLoad() {
+const st = taNoteStore(); if (!st) return [];
+try { const a = JSON.parse(st.get('memo-ta-notes') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function taNotesSave(a) { const st = taNoteStore(); if (st) try { st.set('memo-ta-notes', JSON.stringify(a)); } catch (e) {} }
+function taNotePool() {
+let pool = [];
+try { if (window.getLibPool) pool = window.getLibPool('taNote', '男朋友备忘录', TA_NOTE_FALLBACK) || []; } catch (e) {}
+pool = (pool || []).filter(x => x && String(x).trim());
+return pool.length ? pool : TA_NOTE_FALLBACK;
+}
+function taNoteWrite(day) {
+const pool = taNotePool();
+const notes = taNotesLoad();
+const used = {};
+notes.slice(0, 30).forEach(n => { if (n && n.text) used[n.text] = 1; });
+let cand = pool.filter(x => !used[x]);
+if (!cand.length) cand = pool;
+const text = cand[Math.floor(Math.random() * cand.length)];
+const entry = { id: 'tn_' + Date.now() + '_' + Math.floor(Math.random() * 1000), day: day, text: text, ts: Date.now() };
+notes.unshift(entry);
+taNotesSave(notes);
+return entry;
+}
+function taNoteTick() {
+try {
+const st = taNoteStore(); if (!st) return;
+const day = todayStr();
+if (st.get('memo-ta-roll') === day) return;      // 一天只掷一次签
+const notes = taNotesLoad();
+if (notes.some(n => n && n.day === day)) { st.set('memo-ta-roll', day); return; }
+st.set('memo-ta-roll', day);
+const p = window.dcfGet ? Number(window.dcfGet('taNote')) : 60;
+const pct = isNaN(p) ? 60 : p;
+if (Math.random() * 100 >= pct) return;
+taNoteWrite(day);
+if (diaryTab === 'ta' && !memoPage.hidden) renderTaNotes();
+} catch (e) {}
+}
+function fmtTaDay(day) {
+try { const d = new Date(day + 'T00:00:00'); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_CN[d.getDay()]; } catch (e) { return day; }
+}
+function renderTaNotes() {
+const box = document.getElementById('ta-note-list');
+const empty = document.getElementById('ta-note-empty');
+const hint = document.getElementById('ta-note-hint');
+if (!box) return;
+const nm = taPartnerName();
+if (hint) hint.textContent = nm + ' 每天会从自己的备忘录里抽一条写在这（想加素材：字卡库 → 男朋友备忘录）';
+const notes = taNotesLoad().slice().sort((a, b) => (b.day || '').localeCompare(a.day || '') || (b.ts || 0) - (a.ts || 0));
+box.innerHTML = '';
+if (empty) empty.hidden = notes.length > 0;
+notes.forEach(n => {
+const card = document.createElement('div');
+card.className = 'ta-note-card';
+const d = document.createElement('div'); d.className = 'ta-note-date'; d.textContent = fmtTaDay(n.day || todayStr());
+const t = document.createElement('div'); t.className = 'ta-note-tx'; t.textContent = '「' + (n.text || '') + '」';
+card.appendChild(d); card.appendChild(t);
+card.addEventListener('click', () => {
+if (!window.openModal) return;
+window.openModal(fmtTaDay(n.day || todayStr()) + ' · ' + nm + ' 的备忘录', '', (v) => {
+if (v !== 'del') return;
+taNotesSave(taNotesLoad().filter(x => x.id !== n.id));
+renderTaNotes();
+toast('已删掉这条');
+}, { noInput: true, staticText: n.text || '', pills: [{ label: '删除这条', value: 'del' }], pillSubmit: true });
+});
+box.appendChild(card);
+});
+}
+function switchDiaryTab(tab) {
+if (tab !== 'mine' && tab !== 'ta') tab = 'mine';
+if (diaryOpenDay) diaryClose(); // 书写中先收起来
+diaryTab = tab;
+const tm = document.getElementById('diary-tab-mine'), tt = document.getElementById('diary-tab-ta');
+if (tm) tm.classList.toggle('sel', tab === 'mine');
+if (tt) tt.classList.toggle('sel', tab === 'ta');
+const body = document.getElementById('diary-body'); if (body) body.hidden = tab !== 'mine';
+const fab = document.getElementById('diary-fab'); if (fab) fab.hidden = tab !== 'mine';
+const ta = document.getElementById('diary-ta'); if (ta) ta.hidden = tab !== 'ta';
+if (tab === 'ta') { taNoteTick(); renderTaNotes(); } else renderDiaryList();
+}
+function refreshTaTabLabel() { const b = document.getElementById('diary-tab-ta'); if (b) b.textContent = taPartnerName() + ' 的备忘录'; }
 function memoRender() {
 if (diaryOpenDay) renderWrite(); else renderDiaryList();
 }
@@ -541,7 +641,7 @@ if (stale.length && Math.random() < 0.3) { memoShowMsg('有 ' + stale.length + '
 if (undone.length) { if (Math.random() < 0.5) memoShowMsg('还有 ' + undone.length + ' 件没做完呢，慢慢来'); }
 else memoShowMsg(memoPick(DEF_MEMO_ALLDONE));
 }
-if (memoApp) memoApp.addEventListener('click', () => { if (editingNow()) return; openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; diaryApplyFont(); memoRender(); memoGreet(); setTimeout(memoSysDueCheck, 400); });
+if (memoApp) memoApp.addEventListener('click', () => { if (editingNow()) return; openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; diaryApplyFont(); refreshTaTabLabel(); switchDiaryTab('mine'); memoGreet(); try { taNoteTick(); } catch (e) {} setTimeout(memoSysDueCheck, 400); });
 diaryApplyFont();
 document.getElementById('memo-back').addEventListener('click', () => {
 if (diaryOpenDay) { diaryClose(); return; } // 书写中先收起回列表，再按返回才离开
@@ -551,6 +651,8 @@ backHome(memoPage);
 const b = document.getElementById(id);
 if (b) b.addEventListener('click', () => { if (editingNow()) return; diaryOpen(todayStr()); });
 });
+document.getElementById('diary-tab-mine').addEventListener('click', () => { if (editingNow()) return; switchDiaryTab('mine'); });
+document.getElementById('diary-tab-ta').addEventListener('click', () => { if (editingNow()) return; switchDiaryTab('ta'); });
 document.getElementById('dw-close').addEventListener('click', () => { if (editingNow()) return; diaryClose(); });
 document.getElementById('dw-more').addEventListener('click', () => {
 const p = document.getElementById('dw-more-panel'); if (!p) return;
@@ -747,10 +849,13 @@ memoRenderChips();
 window.memoRemindTickNow = memoRemindTick; // 手动/回归验证触发口（同 triggerTaInviteNow 惯例）
 setTimeout(memoRemindTick, 60000);
 setInterval(memoRemindTick, 240000); // 每 4 分钟一掷（同吃饭提醒），命中且当天未提醒过才发
+setTimeout(taNoteTick, 8000);
+setInterval(taNoteTick, 600000); // TA 备忘录：每 10 分钟查一次当天要不要写（一天只掷一次签）
 setInterval(memoSysDueCheck, 300000); // 到点弹窗每 5 分钟检查（必定触发，打开应用/回前台亦检查）
 document.addEventListener('mochi-fg-resume', function () { setTimeout(memoRemindTick, 2000 + Math.floor(Math.random() * 4000)); setTimeout(memoSysDueCheck, 1500); }); // 回前台补触发（同 ta-ask 通道）
-window.memoOpenDiary = function (day) { try { openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; diaryApplyFont(); diaryOpen(day || todayStr()); } catch (e) {} };
-document.addEventListener('contact-switched', () => { diaryMigrateMood(); if (!memoPage.hidden) memoRender(); });
+window.memoOpenDiary = function (day) { try { openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; diaryApplyFont(); refreshTaTabLabel(); switchDiaryTab('mine'); diaryOpen(day || todayStr()); } catch (e) {} };
+window.memoOpenTaNotes = function () { try { openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; refreshTaTabLabel(); switchDiaryTab('ta'); } catch (e) {} };
+document.addEventListener('contact-switched', () => { diaryMigrateMood(); refreshTaTabLabel(); if (!memoPage.hidden) { if (diaryTab === 'ta') { taNoteTick(); renderTaNotes(); } else memoRender(); } });
 })();
 if (window.__mochiLoaded) window.__mochiLoaded.push("memo-app.js");
 } catch (__e) { if (window.__mochiErrLoaded) window.__mochiErrLoaded.push("memo-app.js"); try { console.error("[JS] memo-app.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push("[memo-app.js] " + String(__e && __e.message || __e)); } })();
