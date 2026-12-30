@@ -3425,7 +3425,7 @@ gcMorePanel.addEventListener('click', (e) => {
 const item = e.target.closest('.more-item');
 if (!item) return;
 if (gcMoreAt && (item === gcMoreAt || item.contains(gcMoreAt))) return;
-const keepInGroup = (item.id === 'more-decide' || item.id === 'more-gdecide' || item.id === 'more-flight');
+const keepInGroup = (item.id === 'more-decide' || item.id === 'more-gdecide' || item.id === 'more-flight' || item.id === 'more-starmono');
 gcMorePanel.hidden = true;
 gcSetMoreTopbar(false);
 if (keepInGroup) return;

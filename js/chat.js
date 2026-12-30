@@ -8139,7 +8139,7 @@ const moreGridFun = document.getElementById('more-grid-fun');
 const moreGridAsk = document.getElementById('more-grid-ask');
 const MORE_CATS = ['chat', 'game', 'tool', 'ask'];
 let moreGroupMode = false;
-const GROUP_MORE_ITEM_IDS = new Set(['more-decide', 'more-gdecide', 'more-search', 'more-divine', 'more-flight']);
+const GROUP_MORE_ITEM_IDS = new Set(['more-decide', 'more-gdecide', 'more-search', 'more-divine', 'more-flight', 'more-starmono']); // 2026-12-30：群聊模式放行星际大富翁（群聊只能 3 人局）
 const MORE_PAGE_SIZE = 8;
 function moreBuildPages(grid) {
 if (!grid) return;
