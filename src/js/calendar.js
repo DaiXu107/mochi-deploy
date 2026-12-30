@@ -569,6 +569,28 @@
       el.onclick = null;
     }
   }
+  // 2026-12-30：我的卡片顶部的心情状态模块（跟 TA 那张同款：图标 + 名字 + 一句描述）
+  // 数据来自日记本 diary-days 当天的心情 emoji；没记心情时给淡色占位 + 提示去日记本选。
+  const ME_MOOD_NAMES = { '😊': '开心', '🥰': '甜蜜', '😄': '快乐', '😌': '平静', '🤒': '不舒服', '😔': '低落', '😢': '难过', '😡': '烦躁', '😴': '疲惫' };
+  function renderMeMood() {
+    const ico = document.getElementById('cal-me-mood-ico');
+    const nm = document.getElementById('cal-me-mood-name');
+    const ds = document.getElementById('cal-me-mood-desc');
+    if (!ico || !nm || !ds) return;
+    const day = diaryAllMap()[selDate];
+    const mood = day && day.mood ? day.mood : '';
+    if (mood) {
+      ico.textContent = mood;
+      ico.classList.remove('empty');
+      nm.textContent = ME_MOOD_NAMES[mood] || '我的心情';
+      ds.textContent = day.text ? String(day.text).replace(/\s+/g, ' ').slice(0, 26) : '今天记下了这个心情';
+    } else {
+      ico.textContent = '🙂';
+      ico.classList.add('empty');
+      nm.textContent = calEmptyTxt('还没记心情');
+      ds.textContent = '在日记本里选一个今天的心情';
+    }
+  }
   function renderTodosForDay() {
     const box = document.getElementById('cal-todo-list');
     if (!box) return;
@@ -697,6 +719,7 @@
     renderMyMessage();
     renderDayNotes(dd, isFuture);
     try { renderDiaryPreview(); } catch (eD) {}
+    try { renderMeMood(); } catch (eM) {}
     try { renderTodosForDay(); } catch (eT) {}
     renderGrid();
   }

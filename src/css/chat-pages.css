@@ -5558,3 +5558,6 @@ html.paper-skin .sm-f-close, html.paper-skin .sm-f-collapse { color:#7a7c76; }
 .cal-curve-stats { font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.7; }
 .cal-mood-link { text-align:center; padding:8px 0 22px; font-size:12px; color:var(--muted); cursor:pointer; }
 [data-theme="dark"] .cal-grid .cal-cell.sel { background:rgba(255,255,255,.10); }
+/* 我的卡片顶部心情模块：图标框里放 emoji（比 TA 的 SVG 略大一号）；没记心情时淡掉 */
+#cal-me-mood-ico { font-size:22px; line-height:1; }
+#cal-me-mood-ico.empty { background:rgba(0,0,0,.08); opacity:.5; }
