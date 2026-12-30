@@ -8591,7 +8591,7 @@ const m = /^(?:[^:]+:)?(.*)$/.exec(tail);
 const base = m ? m[1] : tail;
 if (base === 'chat-msgs') return '聊天记录';
 if (base === 'group-chat-msgs') return '群聊记录';
-if (/^memo-app-/.test(base)) return '备忘录';
+if (/^memo-app-/.test(base) || /^diary-/.test(base)) return '日记本';
 if (base === 'reply-settings' || base === 'chat-settings') return '聊天设置';
 if (/^(ta-checkin|checkin-|ckq-|incoming-|desk-checkin-en|desk-call-en|desk-freq-mode|ta-ask|ta-invite|ti-last-id|ta-cc-state|interact-card-last|invite-ask-history|reply-gc-)/.test(base)) return '查岗/TA互动';
 if (/^(loc-|loc-lib-|loc-sense)/.test(base)) return '定位/轨迹';

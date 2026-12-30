@@ -36,15 +36,21 @@ const DEF_MEMO_ASK = [
 '又记下一件：「{m}」，什么时候开始？',
 '「{m}」……记下了，可别让我催你哦'
 ];
-const DEF_MEMO_REMIND = ['{m}——还躺在备忘录里哦，什么时候做呀？', '翻到你的备忘：「{m}」，别忘了它', '「{m}」还没完成呢，我先帮你记着', '叮——备忘提醒：「{m}」，要开始了吗？'];
+const DEF_MEMO_REMIND = ['{m}——还躺在备忘录里哦，什么时候做呀？', '翻到你的备忘：「{m}」，别忘了它', '「{m}」还没完成呢，我盯着你哦'];
 const DEF_MEMO_REMIND_DUE = ['「{m}」今天到期啦，别忘了', '提醒你：「{m}」就是今天哦', '「{m}」今天截止，来得及，快去吧'];
-const DEF_MEMO_REMIND_OVER = ['「{m}」已经过期 {n} 天了哦，今天补上吧', '「{m}」过期 {n} 天啦，要不清掉或改个日子？', '{n} 天前记的「{m}」，还打算做吗？'];
+const DEF_MEMO_REMIND_OVER = ['「{m}」已经过期 {n} 天了哦，今天补上吧', '「{m}」过期 {n} 天啦，要不清掉或改个日子？', '{n} 天前记的「{m}」还没做呢，补上吧'];
+const DIARY_MOODS = [
+{ e: '😊', n: '开心' }, { e: '🥰', n: '甜蜜' }, { e: '😄', n: '快乐' },
+{ e: '😌', n: '平静' }, { e: '🤒', n: '不舒服' }, { e: '😔', n: '低落' },
+{ e: '😢', n: '难过' }, { e: '😡', n: '烦躁' }, { e: '😴', n: '疲惫' }
+];
+const WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const host = (document.getElementById('page-phone') || {}).parentNode || document.body;
 const memoApp = document.createElement('div');
 memoApp.className = 'app'; memoApp.setAttribute('data-app', 'memo'); memoApp.setAttribute('data-desk-widget', 'app-memo');
 memoApp.innerHTML =
-'<div class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5h8a2 2 0 012 2V19a2 2 0 01-2 2H8a2 2 0 01-2-2V6.5a2 2 0 012-2z"/><path d="M9.5 3h5v3h-5z"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/></svg></div>' +
-'<div class="app-name">备忘录</div>';
+'<div class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5h8a2 2 0 012 2v11a2 2 0 01-2 2H8a2 2 0 01-2-2v-11a2 2 0 012-2z"/><path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/></svg></div>' +
+'<div class="app-name">日记本</div>';
 (function placeMemo() {
 const p3 = document.querySelector('.app-grid.p3-grid');
 if (p3) p3.appendChild(memoApp);
@@ -53,17 +59,40 @@ try { if (window.applyDeskLayout) window.applyDeskLayout(); } catch (e) {}
 const memoPage = document.createElement('div');
 memoPage.className = 'page'; memoPage.id = 'page-memo'; memoPage.hidden = true;
 memoPage.innerHTML =
-'<div class="chat-head"><span class="ch-back" id="memo-back"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="ch-name">备忘录</span></div>' +
-'<div class="memo-body">' +
-'<div class="memo-input-row"><input class="memo-inp" id="memo-inp" type="text" placeholder="记一件想做的事…" maxlength="200"><button class="memo-add" id="memo-add-btn">添加</button></div>' +
-'<div class="memo-remind-chips" id="memo-remind-chips"><span class="memo-rc" data-r="chat">聊天概率</span><span class="memo-rc" data-r="sysDue">到点弹窗</span><span class="memo-rc" data-r="contact">联系人弹窗</span></div>' +
+'<div class="chat-head"><span class="ch-back" id="memo-back"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="ch-name">日记本</span></div>' +
+'<div class="diary-body" id="diary-body">' +
 '<div class="memo-msg glass" id="memo-msg"></div>' +
-'<div class="memo-toolbar"><span class="memo-count" id="memo-count"></span><button class="memo-cleardone" id="memo-cleardone">清已完成</button></div>' +
-'<div class="memo-list" id="memo-list"></div>' +
-'<div class="memo-empty" id="memo-empty">还没有备忘<br>想做的事、要买的东西、突然的念头<br>都可以写在这里<br><button class="memo-send-btn" id="memo-empty-add" style="margin-top:8px">↓ 在下面输入框写第一条</button></div>' +
-'<div class="memo-manage"><button class="memo-send-btn" id="memo-send">完成发到聊天：关</button>' +
-'<button class="memo-send-btn" id="memo-remind">备忘提醒：开</button>' +
-'<button class="memo-send-btn" id="memo-remind-prob">提醒概率 2%</button></div>' +
+'<div class="diary-list" id="memo-list"></div>' +
+'<div class="diary-empty" id="memo-empty" hidden>' +
+'<div class="diary-empty-ico">📔</div>' +
+'<div class="diary-empty-txt">日记本还是空的<br>心情、想到的事、要做的事<br>都可以写进今天这一页</div>' +
+'<button class="diary-empty-add" id="memo-empty-add">写今天这一页</button>' +
+'</div>' +
+'</div>' +
+'<button class="diary-fab" id="diary-fab">✎ 写今天</button>' +
+'<div class="diary-write" id="diary-write" hidden>' +
+'<div class="dw-scroll" id="dw-scroll">' +
+'<div class="dw-head">' +
+'<button class="dw-btn" id="dw-close" type="button">‹ 收起</button>' +
+'<span class="dw-date" id="dw-date"></span>' +
+'<button class="dw-btn dw-save" id="dw-done" type="button">收好</button>' +
+'</div>' +
+'<div class="dw-moods" id="dw-moods"></div>' +
+'<textarea class="dw-text" id="memo-inp" placeholder="今天想记点什么…" maxlength="4000"></textarea>' +
+'<div class="dw-todos">' +
+'<div class="dw-todos-head"><span>☑ 这天的待办</span><span class="dw-todos-count" id="dw-todo-count"></span></div>' +
+'<div class="dw-todo-list" id="dw-todo-list"></div>' +
+'<div class="dw-todo-add"><input class="dw-todo-inp" id="dw-todo-inp" type="text" maxlength="200" placeholder="加一件这天要做的事…"><button class="dw-todo-btn" id="dw-todo-btn" type="button">记下</button></div>' +
+'<div class="memo-remind-chips" id="memo-remind-chips"><span class="memo-rc" data-r="chat">聊天概率</span><span class="memo-rc" data-r="sysDue">到点弹窗</span><span class="memo-rc" data-r="contact">联系人弹窗</span></div>' +
+'</div>' +
+'<div class="memo-manage">' +
+'<button class="memo-send-btn" id="memo-send" type="button">完成发到聊天：关</button>' +
+'<button class="memo-send-btn" id="memo-remind" type="button">备忘提醒：开</button>' +
+'<button class="memo-send-btn" id="memo-remind-prob" type="button">提醒概率 2%</button>' +
+'<button class="memo-send-btn" id="memo-cleardone" type="button">清这天已完成</button>' +
+'<button class="memo-send-btn" id="dw-del" type="button">删掉这页</button>' +
+'</div>' +
+'</div>' +
 '</div>';
 host.appendChild(memoPage);
 function memoItems() { const s = gStore(); if (!s) return []; try { const a = JSON.parse(s.get('memo-app-items') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -89,6 +118,7 @@ try { s.set('memo-app-remind', JSON.stringify(Object.assign(memoRemindCfg(), pat
 function memoPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function memoClip(t, n) { return (t || '').length > n ? (t || '').slice(0, n) + '…' : (t || ''); }
 function memoDayStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function todayStr() { return memoDayStr(new Date()); }
 function memoUrgent(it) {
 if (!it || !it.due || it.done) return null;
 const t = memoDayStr(new Date());
@@ -101,7 +131,53 @@ const d1 = new Date(due + 'T00:00:00'); const d2 = new Date(); d2.setHours(0, 0,
 return Math.max(1, Math.round((d2 - d1) / 86400000));
 }
 function memoFmt(ts) { const d = new Date(ts); const p = (n) => (n < 10 ? '0' + n : '' + n); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
-function memoShowMsg(t) { const el = document.getElementById('memo-msg'); if (el) { el.classList.add('fade'); setTimeout(() => { el.textContent = t; el.classList.remove('fade'); }, 200); } }
+function memoShowMsg(t) { const el = document.getElementById('memo-msg'); if (el) { el.classList.add('fade'); setTimeout(() => { el.textContent = t; el.classList.remove('fade'); }, 180); } }
+const DIARY_KEY = 'diary-days';
+function diaryAll() {
+const s = gStore(); if (!s) return {};
+try { const o = JSON.parse(s.get(DIARY_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+}
+function diarySave(o) { const s = gStore(); if (s) try { s.set(DIARY_KEY, JSON.stringify(o)); } catch (e) {} }
+function todoDayOf(it) { if (!it) return todayStr(); return it.day || memoDayStr(new Date(it.ts || Date.now())); }
+function moodMirror(day, mood, text) {
+try {
+const s = window.activeStore && window.activeStore(); if (!s) return;
+const md = JSON.parse(s.get('mood-diary') || '{}') || {};
+md.d = md.d || {};
+if (mood) md.d[day] = { m: mood, n: String(text || '').replace(/\s+/g, ' ').trim().slice(0, 40), ts: Date.now() };
+else delete md.d[day];
+s.set('mood-diary', JSON.stringify(md));
+} catch (e) {}
+}
+function diarySet(day, patch) {
+const all = diaryAll();
+const cur = all[day] || { mood: '', text: '', ts: 0 };
+const next = Object.assign({}, cur, patch, { ts: Date.now() });
+if (!next.mood && !String(next.text || '').trim()) delete all[day]; else all[day] = next;
+diarySave(all);
+moodMirror(day, next.mood, next.text);
+}
+function diaryMigrateMood() {
+try {
+const s = window.activeStore && window.activeStore(); if (!s) return;
+if (s.get('diary-mood-migrated') === '1') return;
+const md = JSON.parse(s.get('mood-diary') || '{}') || {};
+const d = md.d || {};
+const all = diaryAll(); let touched = false;
+Object.keys(d).forEach(date => {
+const e = d[date] || {}; if (!e.m) return;
+const ts = Number(e.ts) || 0;
+const cur = all[date] || null;
+if (!cur || (Number(cur.ts) || 0) < ts) {
+all[date] = { mood: e.m, text: (e.n || (cur && cur.text) || ''), ts: ts || (cur && cur.ts) || Date.now() };
+touched = true;
+}
+});
+if (touched) diarySave(all);
+s.set('diary-mood-migrated', '1');
+} catch (e) {}
+}
+diaryMigrateMood();
 function memoMergeById(a, b) {
 const map = {};
 a.forEach(x => { if (x && x.id) map[x.id] = x; });
@@ -161,26 +237,109 @@ try {
 document.addEventListener('mochi-restore-done', function h() {
 document.removeEventListener('mochi-restore-done', h);
 memoMigrateGlobal();
+diaryMigrateMood();
 if (!memoPage.hidden) memoRender();
 [600, 2000].forEach(ms => { try { setTimeout(memoMigrateGlobal, ms); } catch (e) {} });
 });
 } catch (e) {}
-function memoRender() {
-const items = memoItems();
+let diaryOpenDay = ''; // 当前书写中的日期（空＝在列表）
+let diaryDraft = '';   // 当前书写中的正文（防抖落盘的即时值）
+function fmtDayLabel(day) {
+const d = new Date(day + 'T00:00:00');
+return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_CN[d.getDay()];
+}
+function moodName(e) { const m = DIARY_MOODS.find(x => x.e === e); return m ? m.n : ''; }
+function renderDiaryList() {
 const list = document.getElementById('memo-list');
 if (!list) return;
-if (!items.length && window.mochiDataPending && window.mochiDataPending()) {
-list.innerHTML = window.mochiLoadingHtml('备忘');
-const emptyLoading = document.getElementById('memo-empty');
-if (emptyLoading) emptyLoading.hidden = true;
+const items = memoItems();
+const days = diaryAll();
+if (!Object.keys(days).length && !items.length && window.mochiDataPending && window.mochiDataPending()) {
+list.innerHTML = window.mochiLoadingHtml('日记');
+const el = document.getElementById('memo-empty'); if (el) el.hidden = true;
 return;
 }
+const daySet = {};
+Object.keys(days).forEach(k => { daySet[k] = 1; });
+items.forEach(it => { daySet[todoDayOf(it)] = 1; });
+const today = todayStr();
+const ordered = Object.keys(daySet).sort((a, b) => (a < b ? 1 : -1));
+if (!daySet[today]) ordered.unshift(today); // 今天永远有一张（方便直接写）
+const isEmpty = !Object.keys(days).length && !items.length;
+const empty = document.getElementById('memo-empty'); if (empty) empty.hidden = !isEmpty;
 list.innerHTML = '';
-const undone = items.filter(x => !x.done).length;
-const cnt = document.getElementById('memo-count');
-if (cnt) cnt.textContent = items.length ? ('共 ' + items.length + ' 条 · 待办 ' + undone) : '';
-const empty = document.getElementById('memo-empty');
-if (empty) empty.hidden = items.length > 0;
+ordered.forEach(day => {
+const en = days[day] || null;
+const todos = items.filter(it => todoDayOf(it) === day);
+const undone = todos.filter(x => !x.done).length;
+const card = document.createElement('div');
+card.className = 'diary-card' + (day === today ? ' diary-card-today' : '');
+const isToday = day === today;
+const mood = en && en.mood ? en.mood : '';
+let html = '<div class="dc-head">' +
+(mood ? '<span class="dc-mood" title="' + moodName(mood) + '">' + mood + '</span>' : '') +
+'<span class="dc-date">' + fmtDayLabel(day) + '</span>' +
+(isToday ? '<span class="dc-today">今天</span>' : '') +
+(mood ? '<span class="dc-mood-name">' + moodName(mood) + '</span>' : '') +
+'</div>';
+const tx = en && en.text ? String(en.text).trim() : '';
+if (tx) html += '<div class="dc-text">' + tx.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>';
+else if (todos.length) html += '<div class="dc-hint">这天只记了待办</div>';
+else html += '<div class="dc-hint">' + (isToday ? '今天还没写，点这里写一页…' : '这天没有正文') + '</div>';
+if (todos.length) {
+html += '<div class="dc-todos"><span class="dc-todo-chip">☑ 待办 ' + (todos.length - undone) + '/' + todos.length + '</span>' +
+todos.slice(0, 2).map(t => '<span class="dc-todo-mini">' + (t.done ? '✓ ' : '· ') + String(t.t || '') + '</span>').join('') +
+(todos.length > 2 ? '<span class="dc-todo-mini">…</span>' : '') + '</div>';
+}
+card.innerHTML = html;
+card.addEventListener('click', () => { if (editingNow()) return; diaryOpen(day); });
+list.appendChild(card);
+});
+list.insertAdjacentHTML('afterbegin', '');
+}
+function renderWrite() {
+const day = diaryOpenDay; if (!day) return;
+const en = diaryAll()[day] || null;
+const dateEl = document.getElementById('dw-date');
+if (dateEl) dateEl.textContent = fmtDayLabel(day) + (day === todayStr() ? ' · 今天' : '');
+const moods = document.getElementById('dw-moods');
+if (moods) {
+const cur = (en && en.mood) || '';
+moods.innerHTML = '';
+DIARY_MOODS.forEach(m => {
+const b = document.createElement('button');
+b.type = 'button'; b.className = 'dw-mood' + (cur === m.e ? ' on' : ''); b.textContent = m.e; b.title = m.n;
+b.addEventListener('click', () => {
+const all = diaryAll(); const nowMood = (all[day] && all[day].mood) || '';
+const next = nowMood === m.e ? '' : m.e;
+diarySet(day, { mood: next });
+vibrate(5);
+renderWrite();
+});
+moods.appendChild(b);
+});
+}
+const ta = document.getElementById('memo-inp');
+if (ta) {
+const curText = (en && en.text) || '';
+if (ta.value !== diaryDraft && document.activeElement !== ta) ta.value = curText;
+if (ta.value !== curText && !diaryDraft) ta.value = curText;
+autoGrow(ta);
+}
+const box = document.getElementById('dw-todo-list');
+if (box) { box.innerHTML = ''; const todos = memoItems().filter(it => todoDayOf(it) === day); renderTodoRows(box, todos, day); }
+const cnt = document.getElementById('dw-todo-count');
+if (cnt) {
+const todos = memoItems().filter(it => todoDayOf(it) === day);
+cnt.textContent = todos.length ? ('已完成 ' + todos.filter(x => x.done).length + '/' + todos.length) : '';
+}
+const delBtn = document.getElementById('dw-del');
+if (delBtn) delBtn.style.display = (diaryAll()[day] ? '' : 'none');
+}
+function autoGrow(ta) {
+try { ta.style.height = 'auto'; ta.style.height = Math.max(180, ta.scrollHeight) + 'px'; } catch (e) {}
+}
+function renderTodoRows(box, items, day) {
 const rank = (it) => (it.pin ? 8 : 0) + ((memoUrgent(it) && !it.done) ? 4 : 0) + (it.done ? 0 : 2);
 const rows = items.slice().sort((a, b) => rank(b) - rank(a));
 rows.forEach(it => {
@@ -207,7 +366,7 @@ const txt = document.createElement('div'); txt.className = 'mm-text'; txt.textCo
 txt.addEventListener('click', () => {
 if (editingNow()) return;
 if (!window.openModal) return;
-window.openModal('编辑备忘', it.t, (v) => {
+window.openModal('编辑待办', it.t, (v) => {
 const val = (v || '').trim(); if (!val) return;
 const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
 cur.t = val.slice(0, 500); cur.ts = Date.now(); memoSave(a); memoRender();
@@ -284,18 +443,59 @@ del.addEventListener('click', () => {
 if (editingNow()) return;
 if (!window.openModal) { memoSave(memoItems().filter(x => x.id !== it.id)); memoRender(); return; }
 const short = (it.t || '').length > 16 ? (it.t || '').slice(0, 16) + '…' : (it.t || '');
-window.openModal('删除这条备忘？', '', () => { memoSave(memoItems().filter(x => x.id !== it.id)); memoRender(); toast('已删除'); }, { noInput: true, staticText: '「' + short + '」删除后无法恢复。' });
+window.openModal('删除这条待办？', '', () => { memoSave(memoItems().filter(x => x.id !== it.id)); memoRender(); toast('已删除'); }, { noInput: true, staticText: '「' + short + '」删除后无法恢复。' });
 });
 row.appendChild(chk); row.appendChild(main); row.appendChild(dueBtn); row.appendChild(shr); row.appendChild(pin); row.appendChild(del);
-list.appendChild(row);
+box.appendChild(row);
 });
 }
-function memoAddFromInput() {
+function memoRender() {
+if (diaryOpenDay) renderWrite(); else renderDiaryList();
+}
+function diaryOpen(day) {
+diaryOpenDay = day;
+diaryDraft = (diaryAll()[day] && diaryAll()[day].text) || '';
+const w = document.getElementById('diary-write'); if (w) w.hidden = false;
+const ta = document.getElementById('memo-inp'); if (ta) ta.value = diaryDraft;
+renderWrite();
+try { const sc = document.getElementById('dw-scroll'); if (sc) sc.scrollTop = 0; } catch (e) {}
+}
+function diaryClose() {
+if (diaryOpenDay) {
+const ta = document.getElementById('memo-inp');
+const v = ta ? ta.value : diaryDraft;
+const en = diaryAll()[diaryOpenDay] || {};
+if (String(v || '') !== String(en.text || '')) diarySet(diaryOpenDay, { text: v || '' });
+}
+diaryOpenDay = ''; diaryDraft = '';
+const w = document.getElementById('diary-write'); if (w) w.hidden = true;
+renderDiaryList();
+}
+let diarySaveTimer = 0;
+function bindDiaryTextarea() {
+const ta = document.getElementById('memo-inp');
+if (!ta) return;
+const onInput = () => {
+if (!diaryOpenDay) return;
+diaryDraft = ta.value;
+autoGrow(ta);
+clearTimeout(diarySaveTimer);
+diarySaveTimer = setTimeout(() => {
+if (!diaryOpenDay) return;
+const en = diaryAll()[diaryOpenDay] || {};
+if (String(diaryDraft || '') !== String(en.text || '')) diarySet(diaryOpenDay, { text: diaryDraft || '' });
+}, 350);
+};
+ta.addEventListener('input', onInput);
+ta.addEventListener('blur', () => { clearTimeout(diarySaveTimer); if (diaryOpenDay && String(diaryDraft || '') !== String((diaryAll()[diaryOpenDay] || {}).text || '')) diarySet(diaryOpenDay, { text: diaryDraft || '' }); });
+}
+function todoAddFromInput() {
 if (editingNow()) return;
-const inp = document.getElementById('memo-inp'); if (!inp) return;
+const inp = document.getElementById('dw-todo-inp'); if (!inp) return;
 const v = (inp.value || '').trim(); if (!v) { toast('先写点内容吧'); return; }
+const day = diaryOpenDay || todayStr();
 const a = memoItems();
-a.unshift({ id: Date.now() + '-' + Math.floor(Math.random() * 1000), t: v.slice(0, 500), done: false, pin: false, due: null, ts: Date.now(), remind: { chat: memoAddRemindState.chat, sysDue: memoAddRemindState.sysDue, contact: memoAddRemindState.contact } });
+a.unshift({ id: Date.now() + '-' + Math.floor(Math.random() * 1000), t: v.slice(0, 500), done: false, pin: false, due: null, ts: Date.now(), day: day, remind: { chat: memoAddRemindState.chat, sysDue: memoAddRemindState.sysDue, contact: memoAddRemindState.contact } });
 memoSave(a); inp.value = ''; memoRender();
 if (window.chatAddIn) { try { window.chatAddIn(memoPick(DEF_MEMO_ASK).replace('{m}', memoClip(v, 16)), { tag: '备忘' }); } catch (e) {} }
 if (Math.random() < 0.25) memoShowMsg(memoPick(DEF_MEMO_ADD));
@@ -303,7 +503,7 @@ if (Math.random() < 0.25) memoShowMsg(memoPick(DEF_MEMO_ADD));
 function memoGreet() {
 const a = memoItems();
 const undone = a.filter(x => !x.done);
-if (!a.length) { memoShowMsg('把想做的事记下来，我帮你记着'); return; }
+if (!a.length && !Object.keys(diaryAll()).length) { memoShowMsg('把想做的事记下来，我帮你记着'); return; }
 if (undone.length >= 2 && Math.random() < 0.12) {
 const target = undone.slice().sort((x, y) => (x.ts || 0) - (y.ts || 0))[0];
 target.done = true; memoSave(a); vibrate([40, 30, 40]); memoRender();
@@ -324,16 +524,47 @@ if (stale.length && Math.random() < 0.3) { memoShowMsg('有 ' + stale.length + '
 if (undone.length) { if (Math.random() < 0.5) memoShowMsg('还有 ' + undone.length + ' 件没做完呢，慢慢来'); }
 else memoShowMsg(memoPick(DEF_MEMO_ALLDONE));
 }
-if (memoApp) memoApp.addEventListener('click', () => { if (editingNow()) return; openPage(memoPage); memoRender(); memoGreet(); setTimeout(memoSysDueCheck, 400); });
-document.getElementById('memo-back').addEventListener('click', () => backHome(memoPage));
-document.getElementById('memo-add-btn').addEventListener('click', memoAddFromInput);
-try { document.getElementById('memo-inp').addEventListener('keydown', (e) => { if (e && (e.key === 'Enter' || e.keyCode === 13)) { e.preventDefault(); memoAddFromInput(); } }); } catch (e) {}
+if (memoApp) memoApp.addEventListener('click', () => { if (editingNow()) return; openPage(memoPage); diaryOpenDay = ''; const w = document.getElementById('diary-write'); if (w) w.hidden = true; memoRender(); memoGreet(); setTimeout(memoSysDueCheck, 400); });
+document.getElementById('memo-back').addEventListener('click', () => {
+if (diaryOpenDay) { diaryClose(); return; } // 书写中先收起回列表，再按返回才离开
+backHome(memoPage);
+});
+['diary-fab', 'memo-empty-add'].forEach(id => {
+const b = document.getElementById(id);
+if (b) b.addEventListener('click', () => { if (editingNow()) return; diaryOpen(todayStr()); });
+});
+document.getElementById('dw-close').addEventListener('click', () => { if (editingNow()) return; diaryClose(); });
+document.getElementById('dw-done').addEventListener('click', () => {
+if (editingNow()) return;
+if (diaryOpenDay) {
+const ta = document.getElementById('memo-inp');
+const v = ta ? ta.value : diaryDraft;
+const en = diaryAll()[diaryOpenDay] || {};
+if (String(v || '') !== String(en.text || '')) diarySet(diaryOpenDay, { text: v || '' });
+}
+toast('收好啦');
+diaryClose();
+});
+document.getElementById('dw-del').addEventListener('click', () => {
+if (editingNow()) return;
+const day = diaryOpenDay; if (!day) return;
+if (!window.openModal) { diarySet(day, { mood: '', text: '' }); renderWrite(); return; }
+window.openModal('删掉 ' + fmtDayLabel(day) + ' 这一页？', '', () => {
+const all = diaryAll(); delete all[day]; diarySave(all); moodMirror(day, '', '');
+toast('已删掉这页'); diaryClose();
+}, { noInput: true, staticText: '这一页的心情和正文会清空（这天的待办还在）。' });
+});
+document.getElementById('dw-todo-btn').addEventListener('click', todoAddFromInput);
+try { document.getElementById('dw-todo-inp').addEventListener('keydown', (e) => { if (e && (e.key === 'Enter' || e.keyCode === 13)) { e.preventDefault(); todoAddFromInput(); } }); } catch (e) {}
+bindDiaryTextarea();
 document.getElementById('memo-cleardone').addEventListener('click', () => {
 if (editingNow()) return;
-const n = memoItems().filter(x => x.done).length;
+const day = diaryOpenDay;
+const scope = day ? memoItems().filter(x => todoDayOf(x) === day) : memoItems();
+const n = scope.filter(x => x.done).length;
 if (!n) { toast('没有已完成的'); return; }
-if (!window.openModal) { memoSave(memoItems().filter(x => !x.done)); memoRender(); return; }
-window.openModal('清掉已完成的？', '', () => { memoSave(memoItems().filter(x => !x.done)); memoRender(); toast('已清理 ' + n + ' 条'); }, { noInput: true, staticText: '将清除 ' + n + ' 条已完成备忘，无法恢复。' });
+if (!window.openModal) { memoSave(memoItems().filter(x => !(x.done && (!day || todoDayOf(x) === day)))); memoRender(); return; }
+window.openModal('清掉已完成的？', '', () => { memoSave(memoItems().filter(x => !(x.done && (!day || todoDayOf(x) === day)))); memoRender(); toast('已清理 ' + n + ' 条'); }, { noInput: true, staticText: '将清除 ' + n + ' 条已完成待办，无法恢复。' });
 });
 const memoSendBtn = document.getElementById('memo-send');
 if (memoSendBtn) {
@@ -473,7 +704,7 @@ setTimeout(memoRemindTick, 60000);
 setInterval(memoRemindTick, 240000); // 每 4 分钟一掷（同吃饭提醒），命中且当天未提醒过才发
 setInterval(memoSysDueCheck, 300000); // 到点弹窗每 5 分钟检查（必定触发，打开应用/回前台亦检查）
 document.addEventListener('mochi-fg-resume', function () { setTimeout(memoRemindTick, 2000 + Math.floor(Math.random() * 4000)); setTimeout(memoSysDueCheck, 1500); }); // 回前台补触发（同 ta-ask 通道）
-document.addEventListener('contact-switched', () => { if (!memoPage.hidden) memoRender(); });
+document.addEventListener('contact-switched', () => { diaryMigrateMood(); if (!memoPage.hidden) memoRender(); });
 })();
 if (window.__mochiLoaded) window.__mochiLoaded.push("memo-app.js");
 } catch (__e) { if (window.__mochiErrLoaded) window.__mochiErrLoaded.push("memo-app.js"); try { console.error("[JS] memo-app.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push("[memo-app.js] " + String(__e && __e.message || __e)); } })();

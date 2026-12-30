@@ -857,7 +857,7 @@ const RULES = [
 [/music-file:|music-favs/, '音乐', null],
 [/divine-history/, '占卜记录', arr => arr.length + ' 条'],
 [/cal-my-|records-/, '日历/纪念', null],
-[/memo-|myarc/, '备忘录/档案', null],
+[/memo-|myarc|diary-/, '日记本/档案', null],
 [/gc-profiles/, '群聊资料', null],
 [/period-|cycle-/, '经期记录', null],
 [/accounting|expense/, '记账', null],
