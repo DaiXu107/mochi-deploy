@@ -3278,6 +3278,26 @@ if (!wRec || wRec.special !== 'wish' || !window.giftBuyFromWishCard) { toast('�
 window.giftBuyFromWishCard(wRec, function (wishTxt) { chatWishSettled(wRec.wishGiftId, wishTxt); });
 return;
 }
+const sleepBtn = e.target.closest('.msg-sleep-go, .msg-sleep-no');
+if (sleepBtn) {
+e.stopPropagation();
+const sItem = sleepBtn.closest('.msg-sleep');
+const sIdx = sItem && sItem.dataset.idx !== undefined ? Number(sItem.dataset.idx) : -1;
+const sRec = sIdx >= 0 ? msgs[sIdx] : null;
+if (!sRec || sRec.special !== 'sleepask') return;
+if (sRec.sleepAskStatus && sRec.sleepAskStatus !== 'pending') return;
+const goSleep = sleepBtn.classList.contains('msg-sleep-go');
+sRec.sleepAskStatus = goSleep ? 'yes' : 'no';
+try { saveMsgs(); } catch (e) {}
+const sActs = sItem.querySelector('.msg-sleep-acts');
+if (sActs) sActs.outerHTML = sleepAskActsHtml(sRec);
+if (goSleep) {
+setTimeout(function () { try { if (window.openSleepRoom) window.openSleepRoom(); } catch (e) {} }, 420);
+} else {
+try { toast('今晚先不睡，再陪你聊一会儿'); } catch (e) {}
+}
+return;
+}
 const rpCard = e.target.closest('.msg-rp-card');
 if (rpCard) {
 if (rpPressSuppressClick) { rpPressSuppressClick = false; return; }
@@ -4626,6 +4646,16 @@ return done + msg;
 function wishDoneHtml(rec) {
 return '<div class="msg-wish-done">' + wishDoneInner(rec) + '</div>';
 }
+function sleepAskActsHtml(rec) {
+const st = rec && rec.sleepAskStatus;
+const F = function (x) { return window.taFit ? window.taFit(x) : x; };
+if (st === 'yes') return '<div class="msg-sleep-done">\u2713 ' + escTxt(F('好，一起去睡')) + '</div>';
+if (st === 'no') return '<div class="msg-sleep-done">' + escTxt(F('今晚先不睡')) + '</div>';
+return '<div class="msg-sleep-acts">' +
+'<button class="msg-sleep-no" type="button">' + escTxt(F('还不想睡')) + '</button>' +
+'<button class="msg-sleep-go" type="button">' + escTxt(F('一起去睡')) + '</button>' +
+'</div>';
+}
 function chatWishSettled(giftId, wishReply) {
 const rep = wishReply ? String(wishReply).trim() : '';
 try {
@@ -5039,6 +5069,22 @@ m.innerHTML = '<div class="msg-gift-card msg-wish-card">' +
 (wStill
 ? '<div class="msg-wish-acts"><button class="msg-wish-buy" type="button">' + T('送 TA') + '</button></div>'
 : wishDoneHtml(rec)) +
+favHeartHtml(rec) +
+'</div>';
+appendMsg(m);
+maybeScrollChatBottom(rec.side);
+return m;
+}
+if (rec.special === 'sleepask') {
+m.className = 'msg-gift msg-sleep';
+m.dataset.idx = __msgAt;
+m.innerHTML = '<div class="msg-sleep-card">' +
+'<div class="msg-sleep-tag">' + T('睡觉邀请') + '</div>' +
+'<div class="msg-sleep-emoji">\uD83C\uDF19</div>' +
+'<div class="msg-sleep-title">' + T('该睡觉啦') + '</div>' +
+'<div class="msg-sleep-divider"></div>' +
+'<div class="msg-sleep-text">' + escTxt(T(rec.text || '一起去睡觉吧')) + '</div>' +
+sleepAskActsHtml(rec) +
 favHeartHtml(rec) +
 '</div>';
 appendMsg(m);

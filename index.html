@@ -8230,6 +8230,18 @@ box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 rgba(92,58,20,.22);
 .msg-wish-buy:active { transform: scale(0.97); }
 .msg-wish-done { margin-top: 14px; font-size: 12.5px; color: #b5b5b5; letter-spacing: 0.5px; }
 .msg-wish-done .msg-wish-msg { margin-left: 5px; color: #a58a6b; word-break: break-word; }
+.msg-sleep-card { width: min(260px, 80vw); padding: 20px 18px 14px; border-radius: 20px; box-sizing: border-box; background: #fff; border: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); text-align: center; }
+.msg-sleep-tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: #eef1fb; color: #4a5a86; font-size: 10.5px; letter-spacing: 0.5px; white-space: nowrap; }
+.msg-sleep-emoji { width: 72px; height: 72px; line-height: 72px; margin: 12px auto 0; border-radius: 50%; background: #eef1fb; font-size: 36px; }
+.msg-sleep-title { font-size: 15px; font-weight: 600; color: #111; letter-spacing: 2px; margin-top: 12px; }
+.msg-sleep-divider { width: 46px; height: 1px; background: #e5e5e5; margin: 10px auto 0; }
+.msg-sleep-text { font-size: 13px; color: #8a8a8a; line-height: 1.75; margin-top: 10px; word-break: break-word; }
+.msg-sleep-acts { display: flex; gap: 10px; margin-top: 14px; }
+.msg-sleep-go, .msg-sleep-no { flex: 1; padding: 11px 0; border-radius: 13px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.15s; }
+.msg-sleep-go { background: #111; color: #fff; }
+.msg-sleep-no { background: #f2f2f5; color: #555; }
+.msg-sleep-go:active, .msg-sleep-no:active { transform: scale(0.97); }
+.msg-sleep-done { margin-top: 14px; font-size: 12.5px; color: #b5b5b5; letter-spacing: 0.5px; }
 .market-body { width:100%; padding: 0 0 90px; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
 .market-hero {
 margin: 14px 14px 4px; padding: 26px 22px 22px; border-radius: 22px;
@@ -14892,7 +14904,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798619287546" data-version="v8.37">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798620750564" data-version="v8.37">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -27321,4 +27333,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ my9vhgca -->
+<!-- __MOCHI_EOF__ my9wct7o -->

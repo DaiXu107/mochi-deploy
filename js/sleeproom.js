@@ -23,6 +23,9 @@ var n = el ? String(el.textContent || '').trim() : '';
 if (!n || n === 'TA' || n === 'ta') return '';
 return n.slice(0, 12);
 }
+function storeSet(key, val) {
+try { var s = window.activeStore && window.activeStore(); if (s) s.set(key, val); } catch (e) {}
+}
 function storeGet(key) {
 try {
 var s = window.activeStore && window.activeStore();
@@ -181,6 +184,41 @@ cardCache = { key: cid, at: now, list: out };
 return out.slice();
 }
 window.mochiSleepRoomCards = sleepRoomCards;
+var SLEEP_INVITE_LINES = [
+'到睡觉的点啦，一起去睡觉吧～',
+'夜深了，别熬了，一起去睡眠小屋躺着吧。',
+'困不困？该睡觉啦，我陪你一起。',
+'已经很晚了，来睡觉吧，明天再聊。',
+'到点啦，去跟被窝约个会——一起睡好不好？'
+];
+function sleepInviteDayKey(d) {
+return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function sleepInviteTick() {
+try {
+if (opened) return;
+if (window.nightModeActive && window.nightModeActive()) return;
+if (!window.chatAddGift) return;
+var now = Date.now();
+var d = new Date(now);
+var key = sleepInviteDayKey(d);
+if (storeGet('sleep-invite-day') === key) return;
+var plan = null;
+try { plan = JSON.parse(storeGet('sleep-invite-plan') || 'null'); } catch (e) { plan = null; }
+if (!plan || plan.day !== key) {
+var base = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 0, 0, 0).getTime();
+plan = { day: key, at: base + Math.floor(Math.random() * 60) * 60000 };
+storeSet('sleep-invite-plan', JSON.stringify(plan));
+}
+if (now < plan.at) return;
+if (now > plan.at + 60 * 60000) return; // 错过 23 点这一小时：今天不补
+if (window.chatRateLimitFull && window.chatRateLimitFull()) return;
+var line = SLEEP_INVITE_LINES[Math.floor(Math.random() * SLEEP_INVITE_LINES.length)];
+window.chatAddGift({ side: 'in', special: 'sleepask', text: line, sleepAskStatus: 'pending', ts: now });
+storeSet('sleep-invite-day', key);
+} catch (e) {}
+}
+window.__sleepInviteTick = sleepInviteTick;
 function buildUrl() {
 var p = new URLSearchParams();
 p.set('embed', '1');
@@ -250,6 +288,12 @@ document.addEventListener('contact-switched', function () { cardCache.at = 0; })
 document.addEventListener('keydown', function (e) {
 if (opened && e.key === 'Escape') close();
 });
+try {
+setInterval(sleepInviteTick, 60000);
+setTimeout(sleepInviteTick, 6000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sleepInviteTick(); });
+document.addEventListener('contact-switched', function () { sleepInviteTick(); });
+} catch (e) {}
 window.openSleepRoom = open;
 window.closeSleepRoom = close;
 window.__sleepRoomOpened = function () { return opened; };
