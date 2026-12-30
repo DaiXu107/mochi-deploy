@@ -11245,6 +11245,12 @@ font-size: 12.5px; line-height: 1.65; color: #4a3038; font-style: italic;
 [data-theme="dark"] .diary-tab { background:rgba(255,255,255,.06); color:#b9adb0; }
 [data-theme="dark"] .diary-tab.sel { background:#2a2426; border-color:#f0a1ab; color:#f0c5cc; }
 .diary-body[hidden] { display:none; }
+.diary-empty-ico { background:#fff url("./assets/diary/my-note-kitty.png") center / contain no-repeat; box-shadow:none; width:130px; height:112px; border-radius:0; }
+.diary-card { overflow:hidden; }
+.diary-card::after { content:""; position:absolute; right:2px; bottom:0; width:52px; height:45px; background:url("./assets/diary/my-note-kitty.png") center / contain no-repeat; opacity:.55; pointer-events:none; }
+.diary-write::after { content:""; position:absolute; right:8px; bottom:6px; width:84px; height:72px; background:url("./assets/diary/my-note-kitty.png") center / contain no-repeat; opacity:.95; pointer-events:none; z-index:1; }
+.dw-scroll { padding-bottom: 92px; }
+[data-theme="dark"] .diary-card::after, [data-theme="dark"] .diary-write::after, [data-theme="dark"] .diary-empty-ico { filter: saturate(.85) brightness(.9); }
 .narc-scroll { flex:1; overflow-y:auto; box-sizing:border-box; padding:12px 14px 120px; scrollbar-width:none; -ms-overflow-style:none; }
 .narc-scroll::-webkit-scrollbar { display:none; }
 .narc-chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none; }
@@ -15082,7 +15088,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798641359531" data-version="v8.45">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798641693881" data-version="v8.45">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -27529,4 +27535,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mya8mj6z -->
+<!-- __MOCHI_EOF__ mya8tp6h -->
