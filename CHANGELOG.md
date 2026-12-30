@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（二十八续）**：首页壁纸放大到边框贴手机边（用户：「壁纸怎么做成这样了，放大一点让图案边框挨在手机边框」）——原图四周白边占 5% 左右所以框没贴边；`paper-016.png` 裁到图案外沿（bbox x45..1187 / y89..2109，留 4px 余量 → 1151×2029），`#page-memo` 仍 `100% 100%` 铺满，`.diary-body` 内边距调整为 44/42/92/42 对齐新虚线框。
+
 - **2026-12-30（二十七续）**：日记本首页壁纸换成用户给的整页手账纸（`张小姐设计师素材店_016.png` → `assets/diary/paper-016.png`）——撤掉 017 顶部横幅，改为 `#page-memo` 整页底层壁纸（粉色框线 + 左侧页签 + 右侧睡兔，`100% 100%` 铺满），列表卡片浮在虚线框内（`.diary-body` padding 46/44/96）；深色主题压暗。
 
 - **2026-12-30（二十六续）**：删掉书写页的「收好」按钮（用户：「收好和收起无区别，删去收好」）——正文本来就边写边存、收起时也会补存一次，按钮重复；header 现在只剩 ‹ 收起 / 日期 / 字 / ⋯，`#dw-done` 监听一并移除。
