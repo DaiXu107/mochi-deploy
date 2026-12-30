@@ -2059,7 +2059,7 @@
     ].join('\n');
   }
   const BCP_MINT_PAL = {
-    mint: { grad: 'radial-gradient(circle at 50% 42%, #dff6e3 0%, #ecfaf0 50%, #f8fdf9 100%)', bd: '#86d9c6', ink: '#23524b', shadow: 'rgba(134,217,198,.22)', dash: 'rgba(134,217,198,.55)', s1: 'cat-mint1.png', s2: 'cat-mint2.png', r1: '-6deg', r2: '8deg', s1s: '40px' },
+    mint: { grad: 'radial-gradient(circle at 50% 42%, #dcf5ff 0%, #e9faff 50%, #f7fdff 100%)', bd: '#86d9c6', ink: '#23524b', shadow: 'rgba(134,217,198,.22)', dash: 'rgba(134,217,198,.55)', s1: 'cat-mint1.png', s2: 'cat-mint2.png', r1: '-6deg', r2: '8deg', s1s: '40px' },
     pink: { grad: 'radial-gradient(circle at 50% 42%, #fee5e4 0%, #ffeef0 50%, #fff8f8 100%)', bd: '#f4a7a8', ink: '#5a2b2b', shadow: 'rgba(244,167,168,.20)', dash: 'rgba(244,167,168,.55)', s1: 'cat-pink1.png', s2: 'cat-pink2.png', r1: '6deg', r2: '-8deg', s1s: '34px' }
   };
   function bcpMintCss(inKey, outKey) {
