@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（四十一续）**：联系人卡片的心情图标也换成他当天的心情 emoji（用户：「联系人的那个黑心爱心也用他当天的心情 emoji」）——`#cal-mood-ico` 优先显示 `moodDiaryTaMood(selDate)` 的 emoji（和格子里那颗一致），那天没互动没有 TA 心情时退回原来的分类矢量图标；emoji 态加 `.emoji` 字号 24px。
+
 - **2026-12-30（四十续）**：日历「我的」卡片去掉按钮，点哪改哪（用户：「我的心情点击 emoji 直接可以编辑，日记、待办、留言也一样，不设置另外的按键。点击即可跳转或编辑」）——删掉「写日记」「编辑」两个按钮（`#cal-diary-btn` / `#cal-edit-btn`）；我的心情行 `#cal-me-mood` 点击弹 9 个心情 pills（当前选中的带 ✓），选定写进 `diary-days[selDate].mood` 并同步当前桌面 `mood-diary`；我的日记整块点击 → `memoOpenDiary(selDate)` 跳日记本那天（没写的显示「…点这里去写」）；待办行点本体（勾圈仍是勾选）与空态「这一天没有待办，点这里去日记本写一条」都跳日记本；我的留言点文字直接弹编辑框、写到当前选中的日期（原来只允许今天）；`.cal-tap` 加手型与按住淡出反馈。
 
 - **2026-12-30（三十九续）**：「我的」卡片顶部加同款心情状态模块（用户：「我的卡片上面也放个和联系人一样的心情状态模块」）——`#cal-me-card` 头部 `.cal-row`：图标框里放日记本当天的心情 emoji + 心情名字（甜蜜/开心…）+ 一句摘要（当天日记正文前 26 字，没有就「今天记下了这个心情」）；没记心情时占位淡色 🙂 +「还没记心情 / 在日记本里选一个今天的心情」；`renderMeMood()` 随 render 刷新。
