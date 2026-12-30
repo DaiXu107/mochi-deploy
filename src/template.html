@@ -3547,6 +3547,11 @@
             <div class="gs-row"><span>TA 主动申请撤销拒收概率</span><div class="stepper" data-k="ta-reject-request-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ta-reject-request-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-sub">你拒收 TA 的普通消息后，TA 有概率主动发一条「可以不要拒收吗」的申请；你点那条消息旁的红色感叹号即可同意。0 = 永不主动申请，100 = 每次被拒收都申请。</div>
           </div>
+          <div class="gs-title">翻译（神秘话语）</div>
+          <div class="set-group glass">
+            <div class="gs-row"><span>神秘话语出现概率</span><div class="stepper" data-k="ta-xeno-prob" data-min="0" data-max="100" data-step="1"><button class="stp-min">−</button><input class="stp-val" id="ta-xeno-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-sub">开启翻译功能（聊天设置里，每个联系人单独开）后：TA 的普通文字消息按这个概率变成异星乱码，气泡右边出现「译」小按钮，点一下在下方显示译文（TA 原本那句，本来就从字卡库出）。默认 1%，0 = 不出乱码。</div>
+          </div>
           <div class="gs-title">回复机制（默认＝mochi 原机制）</div>
           <div class="set-group glass">
             <div class="gs-row"><span>连发的算一轮（nova 式回复）</span><label class="toggle"><input type="checkbox" id="turn-en"><span class="tk"></span></label></div>
@@ -7776,6 +7781,12 @@
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
           <div class="txt">启用拒收功能<span class="sub">关闭后本联系人不参与拒收；各项概率在总设置 → 回复设置 → 聊天里调</span></div>
           <label class="toggle"><input type="checkbox" id="cs-reject-en"><span class="tk"></span></label>
+        </div>
+
+        <div class="set-row" id="cs-translate-row">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2"/><path d="M11 5c-.8 3.2-3 6-6.5 8"/><path d="M6.5 9.5c1.5 1.8 3.3 3 5.5 3.8"/><path d="M13 20l3.8-9 3.8 9M14.3 17h5"/></svg></div>
+          <div class="txt">启用翻译功能<span class="sub">开启后 TA 的普通文字消息会按概率变成异星乱码，气泡右边出现「译」按钮，点开显示译文；概率在总设置 → 回复设置 → 聊天 → 翻译里调（默认 1%）</span></div>
+          <label class="toggle"><input type="checkbox" id="cs-translate-en"><span class="tk"></span></label>
         </div>
       </div>
       <!-- v3.12.x：隐藏联系人的表情包开关（默认关闭，全局生效）。开启后聊天与朋友圈的

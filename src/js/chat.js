@@ -4826,11 +4826,81 @@ if (ctl2 && ctl2.okText) ctl2.okText('撤销拒收');
 });
 b.appendChild(btn);
 }
+// ===== 2026-12-30：翻译 / 神秘话语（二改新功能）=====
+// 总开关：聊天设置 → 启用翻译功能（每联系人，cs-translate-en='1' 才生效，默认关）；
+// 概率：回复设置·聊天 → 翻译 → 神秘话语出现概率（ta-xeno-prob，默认 1）。
+// 触发：TA 的普通文字消息（in 侧、无 special/type/parts/tag）入队后按概率把正文换成异星乱码，
+// 并在 rec.xeno = { real: 原句, open: false } 记下真实语句；气泡右边出「译」小按钮，点了把
+// rec.xeno.open 置 true 并在气泡下方显示译文（微信式）。真实语句本来就是字卡库抽出来的那句。
+const XENO_GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛝᚸᛥᛪ';
+function xenoGarbled(s) {
+  var out = '';
+  var str = String(s == null ? '' : s);
+  for (var i = 0; i < str.length; i++) {
+    var ch = str[i];
+    if (ch === '\n') { out += '\n'; continue; }
+    if (/\s/.test(ch)) { out += ' '; continue; }
+    if (/[，。！？、；：…—,.!?;:()（）「」“”"'’]/.test(ch)) { out += ch; continue; }
+    out += XENO_GLYPHS[Math.floor(Math.random() * XENO_GLYPHS.length)];
+  }
+  return out || 'ᚠᚢᚦ';
+}
+function xenoMaybe(rec) {
+  try {
+    if (!rec || rec.side !== 'in') return;
+    if (rec.special || rec.type || rec.parts || rec.retracted || rec.tag) return;
+    if (rec.nightAllow) return; // 系统回声 / 回执类（领红包捎话等）不翻
+    if (rec.xeno) return;
+    if (typeof rec.text !== 'string' || !rec.text.trim()) return;
+    var tx = rec.text;
+    if (tx.indexOf('@@m:') >= 0 || tx.indexOf('|||') >= 0 || tx.indexOf('data:') === 0) return;
+    var en = false; try { en = store.get('cs-translate-en') === '1'; } catch (e) {}
+    if (!en) return;
+    var pv = 1;
+    try { var c = cfg(); var v = c && c['ta-xeno-prob']; if (v !== undefined && v !== null && v !== '') pv = parseInt(v, 10) || 0; } catch (e2) {}
+    if (pv <= 0 || Math.random() * 100 >= pv) return;
+    rec.xeno = { real: tx, open: false };
+    rec.text = xenoGarbled(tx);
+  } catch (e3) {}
+}
+function decorateXenoMsg(m, rec) {
+  try {
+    if (!m || !rec || !rec.xeno || !rec.xeno.real) return;
+    var b = m.querySelector('.msg-bubble');
+    if (!b) return;
+    var oldBtn = b.querySelector('.msg-xeno-btn');
+    if (!rec.xeno.open) {
+      if (!oldBtn) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'msg-xeno-btn';
+        btn.textContent = '译';
+        btn.title = '翻译这条神秘话语';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          rec.xeno.open = true;
+          try { saveMsgs(); } catch (e2) {}
+          decorateXenoMsg(m, rec);
+        });
+        b.appendChild(btn);
+      }
+    } else if (oldBtn) {
+      oldBtn.remove(); // 译过了就把按钮收掉
+    }
+    if (rec.xeno.open && !b.querySelector('.msg-xeno-tr')) {
+      var d = document.createElement('div');
+      d.className = 'msg-xeno-tr';
+      d.textContent = '翻译：' + String(rec.xeno.real);
+      b.appendChild(d);
+    }
+  } catch (e) {}
+}
 function appendMsg(m) {
 try {
 const ri = Number(m.dataset.idx);
 const rr = (ri >= 0 && msgs[ri]) ? msgs[ri] : null;
 if (rr && rr.rejected) decorateRejectedMsg(m, rr);
+if (rr && rr.xeno) decorateXenoMsg(m, rr);
 } catch (e) {}
 if (!batchRendering && chatVisible() && !document.hidden) enterMsgOnce(m); // #1151b · #1181a：闸口从「页面没被切走」补成「用户真的看得见」——浏览器后台期 chatVisible() 仍为真，而 #913 的暂停类会把这些气泡的入场动画冻在第 0 帧（fill:both＝opacity:0、动画永不结束、类永不摘除），攒一整段后台后在回前台那一瞬集体补播＝用户实报「切回来记录弹跳闪一下才恢复正常」
 if (batchDefer) {
@@ -7745,6 +7815,7 @@ return null;
 }
 }
 msgs.push(rec);
+try { xenoMaybe(rec); } catch (eXeno) {} // 2026-12-30：翻译/神秘话语（按概率把 TA 这句换成乱码，记下原句）
 // #1341 限流的两处记账（都只在「真落进 msgs」这一刻做，被上面任一去重闸退回时都不做）：
 // ① 你自己发出一条＝给用户说话那一刻盖章（out 侧所有入口都收在这里：文字/表情/字卡/语音/拍一拍）；
 // ② 这一发是靠保底落地的＝把这份窗口（同一次 rlUserSpokeAt）的保底用掉，每发用户消息至多一次。
