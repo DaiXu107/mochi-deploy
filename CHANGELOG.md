@@ -7,6 +7,8 @@
 
 - **2026-12-30（续）**：**星际大富翁人数跟入口绑定**（用户：三人局只允许群聊模式选，单人聊天只能两人局、群聊模式只能三人局）。① mochi 侧：`chat.js` 的 `GROUP_MORE_ITEM_IDS` 放行 `more-starmono`（群聊模式「更多功能」面板能看到「星际大富翁」）；`group-chat.js` 的 `keepInGroup` 加它（群聊里点它不切回聊天页，留在群聊上下文里开全屏层）；`star-monopoly.js` 的 `gameUrl()` 改为跟上下文：`window.gcIsVisible()` 为真（群聊）→ 传 `players=3` + `me`（群聊昵称 `gc-profiles.me.name` 优先）+ `ta`/`p3`（`gcActiveMembers()` 前两名群成员名）；单聊 → `players=2` + `me`/`ta`（联系名，同前）。② 游戏侧：`data.ts` 新增 `hostFixedPlayers()`（读 `?players=2|3`）、`hostPlayerNames()` 增加 `p3`；`Home.tsx` 的 `Title` 把「本次航程」人数选项按 `fixedCount` 锁死（只画那一个已选中的「N 位舰长」按钮，选不了另一边）；不带参数打开（独立访问）照旧 2/3 可选。验证：`?players=2` 只出「2 位舰长」、`?players=3` 只出「3 位舰长」、无参数两个都在；单聊入口 src=`?ta=…&players=2`、群聊入口 src=`?ta=…&players=3` 且仍停在群聊页、标题页只有 3 位舰长。源码：`src/js/star-monopoly.js`、`src/js/chat.js`、`src/js/group-chat.js`、`games-src/star-monopoly/src/game/data.ts`、`games-src/star-monopoly/src/pages/Home.tsx`。
 
+- **2026-12-30（十二续）**：兔子右脸颊圆弧线宽由 10px 调细到 6.5px（用户：「这个弧度好，但是太粗了，细一点点」）——同一条贝塞尔 `(221,82) (230,95) (228,112) (213,123)` 重画蒙版，`lineWidth 10 → 6.5`；重新实色化 `bunny-lavender.png` / `bunny-blue.png` 并重画两张预览图。
+
 - **2026-12-30（十一续）**：兔子右脸颊末端由直直往下改成向内收的圆弧（用户：「太方了，我要圆一点的衔接」）——蒙版从 `e28dbdd^` 恢复后重画：9→10px 白线，三次贝塞尔 `(221,82) (230,95) (228,112) (213,123)`，从脸颊顺势向下再向内收，落到下边缘；实色化改两处：底边封条只盖 `x∈[60,212]`、种子加上左右两列（右侧圆弧外留开口），并在填充后按「每行最右真实描边以右不填」清掉弧线外侧，避免弧外出现白块；重生成 `bunny-lavender.png`/`bunny-blue.png` + 两张预览图。
 
 - **2026-12-30（十续）**：兔子右脸颊线条末端往下延伸一点（用户：「把兔子右边脸线条末端往下延伸一丢丢，衔接的会更好看」）——在 `bunny-mask.png` 上用 9px 白线沿原弧度续画：`(226,90) → 二次曲线 → (226,121)`，线条落到下边缘（原来在 y≈100 处被裁断）；再按原流程实色化重生成 `bunny-lavender.png` / `bunny-blue.png`，两张预览图重画。
