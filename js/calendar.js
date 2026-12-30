@@ -466,6 +466,26 @@ el.style.cursor = '';
 el.onclick = null;
 }
 }
+const ME_MOOD_NAMES = { '😊': '开心', '🥰': '甜蜜', '😄': '快乐', '😌': '平静', '🤒': '不舒服', '😔': '低落', '😢': '难过', '😡': '烦躁', '😴': '疲惫' };
+function renderMeMood() {
+const ico = document.getElementById('cal-me-mood-ico');
+const nm = document.getElementById('cal-me-mood-name');
+const ds = document.getElementById('cal-me-mood-desc');
+if (!ico || !nm || !ds) return;
+const day = diaryAllMap()[selDate];
+const mood = day && day.mood ? day.mood : '';
+if (mood) {
+ico.textContent = mood;
+ico.classList.remove('empty');
+nm.textContent = ME_MOOD_NAMES[mood] || '我的心情';
+ds.textContent = day.text ? String(day.text).replace(/\s+/g, ' ').slice(0, 26) : '今天记下了这个心情';
+} else {
+ico.textContent = '🙂';
+ico.classList.add('empty');
+nm.textContent = calEmptyTxt('还没记心情');
+ds.textContent = '在日记本里选一个今天的心情';
+}
+}
 function renderTodosForDay() {
 const box = document.getElementById('cal-todo-list');
 if (!box) return;
@@ -589,6 +609,7 @@ if (qtEl) qtEl.textContent = (store.get('lbl-partner') || 'TA') + ' 的情话';
 renderMyMessage();
 renderDayNotes(dd, isFuture);
 try { renderDiaryPreview(); } catch (eD) {}
+try { renderMeMood(); } catch (eM) {}
 try { renderTodosForDay(); } catch (eT) {}
 renderGrid();
 }

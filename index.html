@@ -8154,6 +8154,8 @@ right: calc(50% - 120px);
 .cal-curve-stats { font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.7; }
 .cal-mood-link { text-align:center; padding:8px 0 22px; font-size:12px; color:var(--muted); cursor:pointer; }
 [data-theme="dark"] .cal-grid .cal-cell.sel { background:rgba(255,255,255,.10); }
+#cal-me-mood-ico { font-size:22px; line-height:1; }
+#cal-me-mood-ico.empty { background:rgba(0,0,0,.08); opacity:.5; }
 .msg-gift { align-self: center; width: 100%; display: flex; justify-content: center; margin: 8px 0; }
 .msg-gift-card {
 width: min(260px, 80vw); padding: 22px 18px 14px; border-radius: 20px; box-sizing: border-box;
@@ -15052,7 +15054,7 @@ animation: fr-load 1.1s ease-in-out infinite;
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1798637094104" data-version="v8.43">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798637253076" data-version="v8.43">
         <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -19037,8 +19039,15 @@ animation: fr-load 1.1s ease-in-out infinite;
           </div>
         </div>
 
-        <!-- 我这边单独一张卡：我的日记 / 待办 / 我的留言 -->
+        <!-- 我这边单独一张卡：我的心情 / 我的日记 / 待办 / 我的留言 -->
         <div class="cal-card glass cal-day-card" id="cal-me-card">
+          <div class="cal-row">
+            <span class="cal-mood-ico" id="cal-me-mood-ico"></span>
+            <div class="cal-row-main">
+              <div class="cal-mood-name" id="cal-me-mood-name">—</div>
+              <div class="cal-mood-desc" id="cal-me-mood-desc"></div>
+            </div>
+          </div>
           <div class="cal-sec">
             <div class="cal-sec-head">
               <div class="cal-sec-title">我的日记</div>
@@ -27487,4 +27496,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mya633yw -->
+<!-- __MOCHI_EOF__ mya66ims -->
