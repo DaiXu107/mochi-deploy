@@ -162,7 +162,7 @@
 .dw-more-tip { font-size: 11px; color: #b79a9a; margin-bottom: 6px; }
 .dw-todos .memo-remind-chips { margin: 0 0 8px; }
 /* 待办 = 便利贴：两列贴纸，点本体弹菜单，只有勾圆圈留在便签上 */
-.dw-todo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dw-todo-list { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .dw-note { position: relative; min-height: 74px; padding: 13px 26px 12px 10px; border-radius: 10px; background: #fff8e9; border: 1px solid rgba(219,150,158,.28); box-shadow: 2px 3px 6px rgba(180,120,110,.14); display: flex; align-items: flex-start; gap: 6px; cursor: pointer; transform: rotate(-.6deg); overflow: hidden; }
 .dw-note::after { content: ""; position: absolute; right: -4px; bottom: -6px; width: 58px; height: 58px; background: url("./assets/diary/note-010.png") center / cover no-repeat; opacity: .55; pointer-events: none; border-radius: 8px; }
 .dw-note.alt { background: #fff3f5; transform: rotate(.7deg); }
@@ -183,3 +183,19 @@
 [data-theme="dark"] .dw-font-menu { background: #2a2426; border-color: #5a4448; }
 [data-theme="dark"] .df-lab, [data-theme="dark"] .df-prev { color: #eadcdd; }
 [data-theme="dark"] .dw-note-tx { color: #eadcdd; }
+
+
+/* ===== 2026-12-30（改）：一整张便利贴装一张清单（素材 note-010/007 正方形便签；一页 5 条，满了续下一张） ===== */
+.dw-sheet { position: relative; width: min(300px, 100%); aspect-ratio: 1 / 1; box-sizing: border-box; padding: 16% 12% 15% 12%; display: flex; flex-direction: column; justify-content: center; gap: 4px; background: #fff6f8 url("./assets/diary/note-010.png") center / 100% 100% no-repeat; border-radius: 12px; box-shadow: 2px 4px 8px rgba(180,120,130,.16); transform: rotate(-.5deg); }
+.dw-sheet.alt { background-image: url("./assets/diary/note-007.png"); transform: rotate(.5deg); }
+.dw-sheet-empty { align-items: center; justify-content: center; font-size: 12px; color: #b79a9a; text-align: center; padding: 16% 20%; }
+.dw-sheet-row { display: flex; align-items: flex-start; gap: 6px; padding: 4px 6px; border-radius: 8px; background: rgba(255,255,255,.62); cursor: pointer; }
+.dw-sheet-row.done { opacity: .55; }
+.dw-sheet-row.done .dw-sheet-tx { text-decoration: line-through; }
+.dw-sheet-row.urgent { background: rgba(255,232,232,.8); }
+.dw-sheet-tx { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; color: #5a4646; word-break: break-word; white-space: pre-wrap; }
+.dw-sheet-due { display: inline-block; margin-left: 5px; font-size: 10px; color: #b08a6b; white-space: nowrap; }
+.dw-sheet-due.overdue { color: #d05a5a; font-weight: 600; }
+.dw-sheet-due.today { color: #d98a2b; font-weight: 600; }
+[data-theme="dark"] .dw-sheet-row { background: rgba(40,32,34,.66); }
+[data-theme="dark"] .dw-sheet-tx { color: #eadcdd; }

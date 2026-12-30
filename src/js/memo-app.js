@@ -445,44 +445,57 @@
     // 真正看得见的是它 → 横线书写区的最小高度也要给到它，不然只有两行高
     try { const box = document.querySelector('#diary-write .ce-box[data-for="memo-inp"]'); if (box) box.style.minHeight = '210px'; } catch (e) {}
   }
-  // 2026-12-30：待办改成「便利贴」——一张便签一件事，点便签本体弹菜单（改字/截止/提醒/置顶/发送/删除），
-  // 只有勾圆圈留在便签上直接点；原来一排小图标（截止/分享/置顶/删除/提醒标记）全部收进菜单，界面才干净。
+  // 2026-12-30（改）：一张便利贴 = 一张清单纸（素材 note-010/007 正方形便签），里面列多件待办；
+  // 一页放 5 条，多了自动续到下一张便利贴。点某一行弹菜单（改字/截止/提醒/置顶/发送/删除），
+  // 勾圆圈留在行上直接点。置顶项排前面（不再画图钉 emoji）。
+  const SHEET_MAX = 5;
   function renderTodoRows(box, items, day) {
     const rank = (it) => (it.pin ? 8 : 0) + ((memoUrgent(it) && !it.done) ? 4 : 0) + (it.done ? 0 : 2);
     const rows = items.slice().sort((a, b) => rank(b) - rank(a));
-    rows.forEach((it, idx) => {
-      const note = document.createElement('div');
-      note.className = 'dw-note' + (it.done ? ' done' : '') + (it.pin ? ' pinned' : '') + ((it.skin || idx) % 2 ? ' alt' : '');
-      if (memoUrgent(it)) note.classList.add('urgent');
-      const chk = document.createElement('span');
-      chk.className = 'dw-note-chk';
-      chk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      chk.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (editingNow()) return;
-        const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
-        cur.done = !cur.done; memoSave(a);
-        if (cur.done) vibrate(8);
-        memoRender();
-        if (cur.done) {
-          const arr = memoItems();
-          if (arr.length && arr.every(x => x.done)) { vibrate([60, 40, 60]); memoShowMsg(memoPick(DEF_MEMO_ALLDONE)); }
-          else if (Math.random() < 0.35) memoShowMsg(memoPick(DEF_MEMO_DONE));
-          if (memoSendOn() && window.chatAddIn) { try { window.chatAddIn('✓ 完成啦：「' + cur.t + '」'); } catch (e) {} }
+    if (!rows.length) {
+      const sh = document.createElement('div'); sh.className = 'dw-sheet dw-sheet-empty';
+      sh.textContent = '还没有待办，在下面写一件贴上来吧';
+      box.appendChild(sh);
+      return;
+    }
+    for (let start = 0; start < rows.length; start += SHEET_MAX) {
+      const chunk = rows.slice(start, start + SHEET_MAX);
+      const sheet = document.createElement('div');
+      sheet.className = 'dw-sheet' + ((start / SHEET_MAX) % 2 ? ' alt' : '');
+      chunk.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'dw-sheet-row' + (it.done ? ' done' : '') + (memoUrgent(it) ? ' urgent' : '');
+        const chk = document.createElement('span');
+        chk.className = 'dw-note-chk';
+        chk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        chk.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (editingNow()) return;
+          const a = memoItems(); const cur = a.find(x => x.id === it.id); if (!cur) return;
+          cur.done = !cur.done; memoSave(a);
+          if (cur.done) vibrate(8);
+          memoRender();
+          if (cur.done) {
+            const arr = memoItems();
+            if (arr.length && arr.every(x => x.done)) { vibrate([60, 40, 60]); memoShowMsg(memoPick(DEF_MEMO_ALLDONE)); }
+            else if (Math.random() < 0.35) memoShowMsg(memoPick(DEF_MEMO_DONE));
+            if (memoSendOn() && window.chatAddIn) { try { window.chatAddIn('✓ 完成啦：「' + cur.t + '」'); } catch (e) {} }
+          }
+        });
+        const tx = document.createElement('div'); tx.className = 'dw-sheet-tx';
+        const urg = memoUrgent(it);
+        tx.textContent = it.t || '';
+        if (it.due && !it.done) {
+          const due = document.createElement('span'); due.className = 'dw-sheet-due' + (urg ? ' ' + urg : '');
+          due.textContent = urg === 'overdue' ? ('过期 ' + memoOverdueDays(it.due) + ' 天') : (urg === 'today' ? '今天截止' : (it.due.slice(5) + ' 截止'));
+          tx.appendChild(due);
         }
+        row.appendChild(chk); row.appendChild(tx);
+        row.addEventListener('click', () => { if (editingNow()) return; openNoteMenu(it); });
+        sheet.appendChild(row);
       });
-      const tx = document.createElement('div'); tx.className = 'dw-note-tx'; tx.textContent = it.t || '';
-      note.appendChild(chk); note.appendChild(tx);
-      const urg = memoUrgent(it);
-      if (it.due && !it.done) {
-        const tag = document.createElement('div'); tag.className = 'dw-note-due' + (urg ? ' ' + urg : '');
-        tag.textContent = urg === 'overdue' ? ('过期 ' + memoOverdueDays(it.due) + ' 天') : (urg === 'today' ? '今天截止' : (it.due.slice(5) + ' 截止'));
-        note.appendChild(tag);
-      }
-      if (it.pin) { const p = document.createElement('span'); p.className = 'dw-note-pin'; p.textContent = '📌'; note.appendChild(p); }
-      note.addEventListener('click', () => { if (editingNow()) return; openNoteMenu(it); });
-      box.appendChild(note);
-    });
+      box.appendChild(sheet);
+    }
   }
   // 便利贴菜单：一次只问「要对这张便签做什么」，选完再进对应的小设置
   function openNoteMenu(it) {
